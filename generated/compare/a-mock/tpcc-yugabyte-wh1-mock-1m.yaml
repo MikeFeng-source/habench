@@ -1,0 +1,51 @@
+# A-suite MOCK — yugabyte TPC-C / warehouses=1 / ~1min / no HA
+# Purpose: flow / connectivity / cgroup / report-format smoke (NOT formal matrix numbers)
+# db=yugabyte scene=tpcc ha=false duration≈60s warehouses=1
+#
+# Run:
+#   ./runExperiment.sh ../../generated/compare/a-mock/tpcc-yugabyte-wh1-mock-1m.yaml
+#
+experiment:
+  name: tpcc-yugabyte-wh1-mock-1m
+  databaseId: yugabyte
+  driver:
+    type: tpcc
+    propertiesFile: ../../generated/compare/a-mock/props.yugabyte.wh1.stress
+    prepareSchema: true
+    recreateSchema: false
+  governor:
+    enabled: false
+  phases:
+    warmingUpSec: 10
+    steadySec: 40
+    postSteadySec: 10
+    recoveryStableSec: 10
+    recoveryTimeoutSec: 120
+    degradeDetectTimeoutSec: 30
+  chaos:
+    enabled: false
+    mode: noop
+    # SSH used by report.collectHw / collectHostMetrics (lab port 2233)
+    sshUser: root
+    sshPort: 2233
+  snapshot:
+    enabled: false
+  verify:
+    enabled: false
+  report:
+    enabled: true
+    collectHw: false
+    collectHostMetrics: false
+    hostSampleIntervalSec: 5
+    onFailed: false
+  connectionStrategy: multi-host
+  connectionRetries: 5
+  connectionRetryDelayMs: 2000
+  connections:
+    - name: cluster
+      url: jdbc:postgresql://10.110.105.75:5433,10.110.105.76:5433,10.110.105.77:5433/yugabyte?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=30&loginTimeout=30&socketTimeout=300
+      driver: org.postgresql.Driver
+      user: yugabyte
+      password: yugabyte
+      role: primary
+      failover: on-error

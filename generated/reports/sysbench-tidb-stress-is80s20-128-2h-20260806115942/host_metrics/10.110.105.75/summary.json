@@ -1,0 +1,13 @@
+{
+  "host": "server75",
+  "experiment_id": "sysbench-tidb-stress-is80s20-128-2h-20260806115942",
+  "data_paths": ["/data/fyx/ssd/tidb_data"],
+  "disk_device": "sdc",
+  "interval_sec": 15,
+  "started_at_ms": 1785988809503,
+  "stopped_at_ms": 1785995931997,
+  "bytes_before": {"/data/fyx/ssd/tidb_data":21756880420,"_total":21756880420},
+  "bytes_after": {"/data/fyx/ssd/tidb_data":21960201736,"_total":21960201736},
+  "disk_read_bytes_total": 29024329,
+  "disk_write_bytes_total": 121065701419
+}

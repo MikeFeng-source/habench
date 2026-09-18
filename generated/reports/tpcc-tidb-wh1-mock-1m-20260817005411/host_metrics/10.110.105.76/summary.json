@@ -1,0 +1,13 @@
+{
+  "host": "server76",
+  "experiment_id": "tpcc-tidb-wh1-mock-1m-20260817005411",
+  "data_paths": ["/data/fyx/ssd/tidb_data"],
+  "disk_device": "dm-0",
+  "interval_sec": 5,
+  "started_at_ms": 1786928054003,
+  "stopped_at_ms": 1786928135422,
+  "bytes_before": {"/data/fyx/ssd/tidb_data":22765022688,"_total":22765022688},
+  "bytes_after": {"/data/fyx/ssd/tidb_data":22866950716,"_total":22866950716},
+  "disk_read_bytes_total": 47562759,
+  "disk_write_bytes_total": 406429700
+}

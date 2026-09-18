@@ -1,0 +1,77 @@
+# OPTIONAL vendor: Sysbench on KaiwuDB-style local 3-node (ports 26367–26369).
+# Neutral multi-endpoint sample: profiles/experiment-sysbench-cluster-local.example.yaml
+#
+#   ./runExperiment.sh profiles/vendor/experiment-sysbench-kaiwudb-cluster-local.example.yaml
+#
+experiment:
+  name: sysbench-cluster-local
+  driver:
+    type: sysbench
+    propertiesFile: props.cluster.local
+    sysbench:
+      tables: 4
+      tableSize: 10000
+      threads: 16
+      reportIntervalSec: 10
+      rangeSize: 100
+      recreateSchema: true
+      tablePrefix: sbtest
+      mix:
+        pointSelect: 10
+        simpleRange: 15
+        sumRange: 5
+        orderRange: 5
+        distinctRange: 5
+        indexUpdate: 15
+        nonIndexUpdate: 15
+        delete: 15
+        insert: 15
+  governor:
+    enabled: true
+    targetTps: 500
+    adjustIntervalSec: 10
+    minThinkMultiplier: 0.1
+    maxThinkMultiplier: 50
+  phases:
+    warmingUpSec: 60
+    steadySec: 60
+    postSteadySec: 45
+    rampupMinsOverride: 1
+    recoveryStableSec: 30
+    recoveryTimeoutSec: 300
+    degradeDetectTimeoutSec: 60
+  chaos:
+    enabled: true
+    mode: noop
+  snapshot:
+    enabled: true
+    tables:
+      - sbtest1
+      - sbtest2
+      - sbtest3
+      - sbtest4
+  verify:
+    enabled: true
+    maxRowDelta: 500
+  connections:
+    # Primary: seed node n1 (26367). JDBC uses PG wire protocol.
+    - name: db-n1
+      url: jdbc:postgresql://127.0.0.1:26367/defaultdb?sslmode=disable
+      driver: org.postgresql.Driver
+      user: root
+      password: ""
+      role: primary
+      failover: on-error
+    # Optional alternates (documented; experiment driver uses first endpoint today):
+    # - name: db-n2
+    #   url: jdbc:postgresql://127.0.0.1:26368/defaultdb?sslmode=disable
+    #   driver: org.postgresql.Driver
+    #   user: root
+    #   password: ""
+    #   role: standby
+    # - name: db-n3
+    #   url: jdbc:postgresql://127.0.0.1:26369/defaultdb?sslmode=disable
+    #   driver: org.postgresql.Driver
+    #   user: root
+    #   password: ""
+    #   role: standby

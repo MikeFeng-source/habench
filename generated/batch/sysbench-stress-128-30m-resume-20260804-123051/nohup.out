@@ -1,0 +1,696 @@
+[2026-08-04 12:30:51 +0800] resume start batch=/home/blackhole/project/go/src/github.com/benchmark/generated/batch/sysbench-stress-128-30m-resume-20260804-123051
+[2026-08-04 12:30:51 +0800] ==== BEGIN KaiwuDB (sysbench-kaiwudb-stress-128-30m) ====
+UI at http://127.0.0.1:8080 — running experiment in standalone JVM with metrics ingest
+2026-08-04 12:30:52,939  INFO - Starting orchestrated experiment 'sysbench-kaiwudb-stress-128-30m'
+2026-08-04 12:30:53,119  INFO - UiIngestClient pushing metrics/state to http://127.0.0.1:8080
+SLF4J: No SLF4J providers were found.
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#noProviders for further details.
+SLF4J: Class path contains SLF4J bindings targeting slf4j-api versions prior to 1.8.
+SLF4J: Ignoring binding found at [jar:file:/home/blackhole/project/go/src/github.com/benchmark/target/lib/log4j-slf4j-impl-2.14.1.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#ignoredBindings for an explanation.
+2026-08-04 12:30:53,357  INFO - Preflight database OK [cluster] jdbc:postgresql://10.110.105.75:26267,10.110.105.76:26268,10.110.105.77:26269/defaultdb?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=10&loginTimeout=10&socketTimeout=120
+2026-08-04 12:30:53,358  INFO - Experiment preflight passed for 'sysbench-kaiwudb-stress-128-30m'
+2026-08-04 12:30:53,374  INFO - Experiment 'sysbench-kaiwudb-stress-128-30m-20260804123053' -> CREATED (experiment created)
+2026-08-04 12:30:53,375  INFO - Experiment 'sysbench-kaiwudb-stress-128-30m-20260804123053' -> PREPARING (driver.prepare())
+2026-08-04 12:30:53,376  INFO - Sysbench mix weights: point_select=10 simple_range=15 sum_range=5 order_range=5 distinct_range=5 index_update=15 non_index_update=15 delete=15 insert=15
+2026-08-04 12:30:53,377  INFO - SysbenchLoadDriver prepare tables=4 tableSize=10000
+2026-08-04 12:31:07,575  INFO - SysbenchSchema loaded 10000 rows into sbtest1
+2026-08-04 12:31:21,343  INFO - SysbenchSchema loaded 10000 rows into sbtest2
+2026-08-04 12:31:34,004  INFO - SysbenchSchema loaded 10000 rows into sbtest3
+2026-08-04 12:31:46,639  INFO - SysbenchSchema loaded 10000 rows into sbtest4
+2026-08-04 12:31:48,120  INFO - host metrics start root@10.110.105.75: started pid=2684756 out=/data/fyx/habenchmark/host_metrics/sysbench-kaiwudb-stress-128-30m-20260804123053/10.110.105.75 disk=sdc
+2026-08-04 12:31:49,640  INFO - host metrics start root@10.110.105.76: started pid=2577351 out=/data/fyx/habenchmark/host_metrics/sysbench-kaiwudb-stress-128-30m-20260804123053/10.110.105.76 disk=ubuntu--vg-ubuntu--lv
+2026-08-04 12:31:51,066  INFO - host metrics start root@10.110.105.77: started pid=1490215 out=/data/fyx/habenchmark/host_metrics/sysbench-kaiwudb-stress-128-30m-20260804123053/10.110.105.77 disk=ubuntu--vg-sda
+2026-08-04 12:31:51,069  INFO - Experiment 'sysbench-kaiwudb-stress-128-30m-20260804123053' -> WARMING_UP (starting load + governor)
+2026-08-04 12:31:51,069  INFO - Sysbench mix weights: point_select=10 simple_range=15 sum_range=5 order_range=5 distinct_range=5 index_update=15 non_index_update=15 delete=15 insert=15
+2026-08-04 12:31:51,092  INFO - SysbenchLoadDriver started rateMode=unlimited targetTps=0.0 threads=128
+2026-08-04 12:32:01,092  INFO - SysbenchLoadDriver TPM baseline set, totalTx=823
+2026-08-04 12:32:11,093  INFO - SysbenchLoadDriver TPS=22.0 totalTx=1043
+2026-08-04 12:32:11,094  INFO - Warmup complete (early): phase=RUNNING tps=22.0
+2026-08-04 12:32:11,095  INFO - Experiment 'sysbench-kaiwudb-stress-128-30m-20260804123053' -> STEADY (baseline window)
+2026-08-04 12:32:21,094  INFO - SysbenchLoadDriver TPS=25.6 totalTx=1299
+2026-08-04 12:32:31,094  INFO - SysbenchLoadDriver TPS=35.5 totalTx=1654
+2026-08-04 12:32:41,094  INFO - SysbenchLoadDriver TPS=89.7 totalTx=2551
+2026-08-04 12:32:51,095  INFO - SysbenchLoadDriver TPS=53.7 totalTx=3088
+2026-08-04 12:33:01,095  INFO - SysbenchLoadDriver TPS=42.4 totalTx=3512
+2026-08-04 12:33:11,096  INFO - SysbenchLoadDriver TPS=32.9 totalTx=3841
+2026-08-04 12:33:21,096  INFO - SysbenchLoadDriver TPS=118.6 totalTx=5027
+2026-08-04 12:33:31,096  INFO - SysbenchLoadDriver TPS=112.9 totalTx=6156
+2026-08-04 12:33:41,097  INFO - SysbenchLoadDriver TPS=34.3 totalTx=6499
+2026-08-04 12:33:51,097  INFO - SysbenchLoadDriver TPS=200.5 totalTx=8504
+2026-08-04 12:34:01,098  INFO - SysbenchLoadDriver TPS=253.6 totalTx=11040
+2026-08-04 12:34:11,098  INFO - SysbenchLoadDriver TPS=370.0 totalTx=14740
+2026-08-04 12:34:21,099  INFO - SysbenchLoadDriver TPS=444.5 totalTx=19185
+2026-08-04 12:34:31,099  INFO - SysbenchLoadDriver TPS=494.5 totalTx=24130
+2026-08-04 12:34:41,099  INFO - SysbenchLoadDriver TPS=419.3 totalTx=28323
+2026-08-04 12:34:51,100  INFO - SysbenchLoadDriver TPS=422.5 totalTx=32548
+2026-08-04 12:35:01,100  INFO - SysbenchLoadDriver TPS=297.6 totalTx=35524
+2026-08-04 12:35:11,101  INFO - SysbenchLoadDriver TPS=54.6 totalTx=36070
+2026-08-04 12:35:21,101  INFO - SysbenchLoadDriver TPS=110.2 totalTx=37172
+2026-08-04 12:35:31,101  INFO - SysbenchLoadDriver TPS=178.4 totalTx=38956
+2026-08-04 12:35:41,102  INFO - SysbenchLoadDriver TPS=285.3 totalTx=41809
+2026-08-04 12:35:51,102  INFO - SysbenchLoadDriver TPS=139.1 totalTx=43200
+2026-08-04 12:36:01,103  INFO - SysbenchLoadDriver TPS=256.0 totalTx=45760
+2026-08-04 12:36:11,103  INFO - SysbenchLoadDriver TPS=219.0 totalTx=47950
+2026-08-04 12:36:21,103  INFO - SysbenchLoadDriver TPS=36.6 totalTx=48316
+2026-08-04 12:36:31,104  INFO - SysbenchLoadDriver TPS=215.4 totalTx=50470
+2026-08-04 12:36:41,104  INFO - SysbenchLoadDriver TPS=198.4 totalTx=52454
+2026-08-04 12:36:51,104  INFO - SysbenchLoadDriver TPS=321.7 totalTx=55671
+2026-08-04 12:37:01,105  INFO - SysbenchLoadDriver TPS=394.6 totalTx=59617
+2026-08-04 12:37:11,105  INFO - SysbenchLoadDriver TPS=466.1 totalTx=64278
+2026-08-04 12:37:21,106  INFO - SysbenchLoadDriver TPS=478.6 totalTx=69064
+2026-08-04 12:37:31,106  INFO - SysbenchLoadDriver TPS=350.9 totalTx=72573
+2026-08-04 12:37:41,106  INFO - SysbenchLoadDriver TPS=380.3 totalTx=76376
+2026-08-04 12:37:51,107  INFO - SysbenchLoadDriver TPS=290.5 totalTx=79281
+2026-08-04 12:38:01,107  INFO - SysbenchLoadDriver TPS=381.5 totalTx=83096
+2026-08-04 12:38:11,107  INFO - SysbenchLoadDriver TPS=430.9 totalTx=87405
+2026-08-04 12:38:21,108  INFO - SysbenchLoadDriver TPS=554.6 totalTx=92952
+2026-08-04 12:38:31,108  INFO - SysbenchLoadDriver TPS=551.4 totalTx=98466
+2026-08-04 12:38:41,109  INFO - SysbenchLoadDriver TPS=619.5 totalTx=104661
+2026-08-04 12:38:51,109  INFO - SysbenchLoadDriver TPS=633.8 totalTx=111000
+2026-08-04 12:39:01,109  INFO - SysbenchLoadDriver TPS=696.1 totalTx=117961
+2026-08-04 12:39:11,110  INFO - SysbenchLoadDriver TPS=691.6 totalTx=124878
+2026-08-04 12:39:21,110  INFO - SysbenchLoadDriver TPS=618.1 totalTx=131059
+2026-08-04 12:39:31,111  INFO - SysbenchLoadDriver TPS=325.8 totalTx=134317
+2026-08-04 12:39:41,111  INFO - SysbenchLoadDriver TPS=378.7 totalTx=138104
+2026-08-04 12:39:51,111  INFO - SysbenchLoadDriver TPS=594.0 totalTx=144044
+2026-08-04 12:40:01,112  INFO - SysbenchLoadDriver TPS=504.5 totalTx=149090
+2026-08-04 12:40:11,112  INFO - SysbenchLoadDriver TPS=523.6 totalTx=154326
+2026-08-04 12:40:21,113  INFO - SysbenchLoadDriver TPS=653.8 totalTx=160864
+2026-08-04 12:40:31,113  INFO - SysbenchLoadDriver TPS=715.5 totalTx=168020
+2026-08-04 12:40:41,113  INFO - SysbenchLoadDriver TPS=763.8 totalTx=175658
+2026-08-04 12:40:51,114  INFO - SysbenchLoadDriver TPS=846.2 totalTx=184121
+2026-08-04 12:41:01,114  INFO - SysbenchLoadDriver TPS=852.7 totalTx=192648
+2026-08-04 12:41:11,114  INFO - SysbenchLoadDriver TPS=774.9 totalTx=200397
+2026-08-04 12:41:21,115  INFO - SysbenchLoadDriver TPS=695.5 totalTx=207353
+2026-08-04 12:41:31,115  INFO - SysbenchLoadDriver TPS=159.1 totalTx=208944
+2026-08-04 12:41:41,116  INFO - SysbenchLoadDriver TPS=198.8 totalTx=210932
+2026-08-04 12:41:51,116  INFO - SysbenchLoadDriver TPS=393.2 totalTx=214864
+2026-08-04 12:42:01,116  INFO - SysbenchLoadDriver TPS=423.3 totalTx=219097
+2026-08-04 12:42:11,117  INFO - SysbenchLoadDriver TPS=332.4 totalTx=222421
+2026-08-04 12:42:21,117  INFO - SysbenchLoadDriver TPS=929.5 totalTx=231716
+2026-08-04 12:42:31,118  INFO - SysbenchLoadDriver TPS=1030.4 totalTx=242020
+2026-08-04 12:42:41,118  INFO - SysbenchLoadDriver TPS=1103.7 totalTx=253058
+2026-08-04 12:42:51,118  INFO - SysbenchLoadDriver TPS=1125.3 totalTx=264311
+2026-08-04 12:43:01,119  INFO - SysbenchLoadDriver TPS=1165.1 totalTx=275963
+2026-08-04 12:43:11,119  INFO - SysbenchLoadDriver TPS=1239.1 totalTx=288354
+2026-08-04 12:43:21,120  INFO - SysbenchLoadDriver TPS=965.2 totalTx=298006
+2026-08-04 12:43:31,120  INFO - SysbenchLoadDriver TPS=738.5 totalTx=305392
+2026-08-04 12:43:41,120  INFO - SysbenchLoadDriver TPS=1176.7 totalTx=317159
+2026-08-04 12:43:51,121  INFO - SysbenchLoadDriver TPS=1302.4 totalTx=330184
+2026-08-04 12:44:01,121  INFO - SysbenchLoadDriver TPS=953.9 totalTx=339723
+2026-08-04 12:44:11,121  INFO - SysbenchLoadDriver TPS=1398.5 totalTx=353708
+2026-08-04 12:44:21,122  INFO - SysbenchLoadDriver TPS=1570.5 totalTx=369415
+2026-08-04 12:44:31,122  INFO - SysbenchLoadDriver TPS=1508.9 totalTx=384504
+2026-08-04 12:44:41,123  INFO - SysbenchLoadDriver TPS=1334.9 totalTx=397854
+2026-08-04 12:44:51,124  INFO - SysbenchLoadDriver TPS=1521.8 totalTx=413072
+2026-08-04 12:45:01,124  INFO - SysbenchLoadDriver TPS=1378.6 totalTx=426859
+2026-08-04 12:45:11,124  INFO - SysbenchLoadDriver TPS=1827.1 totalTx=445130
+2026-08-04 12:45:21,124  INFO - SysbenchLoadDriver TPS=1972.7 totalTx=464857
+2026-08-04 12:45:31,125  INFO - SysbenchLoadDriver TPS=2002.8 totalTx=484887
+2026-08-04 12:45:41,125  INFO - SysbenchLoadDriver TPS=1237.4 totalTx=497261
+2026-08-04 12:45:51,126  INFO - SysbenchLoadDriver TPS=1870.4 totalTx=515965
+2026-08-04 12:46:01,126  INFO - SysbenchLoadDriver TPS=2257.3 totalTx=538540
+2026-08-04 12:46:11,126  INFO - SysbenchLoadDriver TPS=2400.4 totalTx=562544
+2026-08-04 12:46:21,127  INFO - SysbenchLoadDriver TPS=2726.1 totalTx=589808
+2026-08-04 12:46:31,127  INFO - SysbenchLoadDriver TPS=2617.9 totalTx=615987
+2026-08-04 12:46:41,127  INFO - SysbenchLoadDriver TPS=3108.6 totalTx=647073
+2026-08-04 12:46:51,128  INFO - SysbenchLoadDriver TPS=2998.1 totalTx=677057
+2026-08-04 12:47:01,128  INFO - SysbenchLoadDriver TPS=1895.5 totalTx=696012
+2026-08-04 12:47:11,129  INFO - SysbenchLoadDriver TPS=1544.8 totalTx=711460
+2026-08-04 12:47:21,129  INFO - SysbenchLoadDriver TPS=2637.8 totalTx=737841
+2026-08-04 12:47:31,129  INFO - SysbenchLoadDriver TPS=3199.4 totalTx=769835
+2026-08-04 12:47:41,130  INFO - SysbenchLoadDriver TPS=2911.9 totalTx=798954
+2026-08-04 12:47:51,130  INFO - SysbenchLoadDriver TPS=2820.0 totalTx=827157
+2026-08-04 12:48:01,130  INFO - SysbenchLoadDriver TPS=2716.4 totalTx=854321
+2026-08-04 12:48:11,131  INFO - SysbenchLoadDriver TPS=2333.3 totalTx=877654
+2026-08-04 12:48:21,131  INFO - SysbenchLoadDriver TPS=2809.2 totalTx=905749
+2026-08-04 12:48:31,131  INFO - SysbenchLoadDriver TPS=2413.5 totalTx=929884
+2026-08-04 12:48:41,132  INFO - SysbenchLoadDriver TPS=2542.8 totalTx=955312
+2026-08-04 12:48:51,132  INFO - SysbenchLoadDriver TPS=3121.4 totalTx=986529
+2026-08-04 12:49:01,132  INFO - SysbenchLoadDriver TPS=2537.2 totalTx=1011901
+2026-08-04 12:49:11,133  INFO - SysbenchLoadDriver TPS=1769.0 totalTx=1029593
+2026-08-04 12:49:21,133  INFO - SysbenchLoadDriver TPS=2546.3 totalTx=1055056
+2026-08-04 12:49:31,133  INFO - SysbenchLoadDriver TPS=2810.3 totalTx=1083159
+2026-08-04 12:49:41,134  INFO - SysbenchLoadDriver TPS=2354.2 totalTx=1106703
+2026-08-04 12:49:51,134  INFO - SysbenchLoadDriver TPS=2969.4 totalTx=1136397
+2026-08-04 12:50:01,135  INFO - SysbenchLoadDriver TPS=3095.8 totalTx=1167355
+2026-08-04 12:50:11,135  INFO - SysbenchLoadDriver TPS=3088.8 totalTx=1198246
+2026-08-04 12:50:21,135  INFO - SysbenchLoadDriver TPS=3284.5 totalTx=1231091
+2026-08-04 12:50:31,136  INFO - SysbenchLoadDriver TPS=3648.2 totalTx=1267573
+2026-08-04 12:50:41,136  INFO - SysbenchLoadDriver TPS=3898.4 totalTx=1306561
+2026-08-04 12:50:51,136  INFO - SysbenchLoadDriver TPS=2662.5 totalTx=1333186
+2026-08-04 12:51:01,137  INFO - SysbenchLoadDriver TPS=2090.2 totalTx=1354088
+2026-08-04 12:51:11,137  INFO - SysbenchLoadDriver TPS=2935.6 totalTx=1383447
+2026-08-04 12:51:21,137  INFO - SysbenchLoadDriver TPS=3069.1 totalTx=1414138
+2026-08-04 12:51:31,138  INFO - SysbenchLoadDriver TPS=1191.6 totalTx=1426054
+2026-08-04 12:51:41,138  INFO - SysbenchLoadDriver TPS=911.1 totalTx=1435166
+2026-08-04 12:51:51,138  INFO - SysbenchLoadDriver TPS=1117.1 totalTx=1446337
+2026-08-04 12:52:01,139  INFO - SysbenchLoadDriver TPS=1178.5 totalTx=1458123
+2026-08-04 12:52:11,139  INFO - SysbenchLoadDriver TPS=1377.7 totalTx=1471900
+2026-08-04 12:52:21,139  INFO - SysbenchLoadDriver TPS=2265.4 totalTx=1494554
+2026-08-04 12:52:31,140  INFO - SysbenchLoadDriver TPS=2153.1 totalTx=1516085
+2026-08-04 12:52:41,140  INFO - SysbenchLoadDriver TPS=1829.7 totalTx=1534384
+2026-08-04 12:52:51,140  INFO - SysbenchLoadDriver TPS=1064.8 totalTx=1545032
+2026-08-04 12:53:01,141  INFO - SysbenchLoadDriver TPS=445.5 totalTx=1549487
+2026-08-04 12:53:11,141  INFO - SysbenchLoadDriver TPS=482.5 totalTx=1554312
+2026-08-04 12:53:21,141  INFO - SysbenchLoadDriver TPS=394.8 totalTx=1558260
+2026-08-04 12:53:31,142  INFO - SysbenchLoadDriver TPS=324.2 totalTx=1561502
+2026-08-04 12:53:41,142  INFO - SysbenchLoadDriver TPS=135.9 totalTx=1562861
+2026-08-04 12:53:51,142  INFO - SysbenchLoadDriver TPS=95.0 totalTx=1563811
+2026-08-04 12:54:01,143  INFO - SysbenchLoadDriver TPS=758.6 totalTx=1571398
+2026-08-04 12:54:11,143  INFO - SysbenchLoadDriver TPS=1436.2 totalTx=1585760
+2026-08-04 12:54:21,143  INFO - SysbenchLoadDriver TPS=2262.2 totalTx=1608382
+2026-08-04 12:54:31,144  INFO - SysbenchLoadDriver TPS=2012.4 totalTx=1628508
+2026-08-04 12:54:41,144  INFO - SysbenchLoadDriver TPS=1123.5 totalTx=1639743
+2026-08-04 12:54:51,145  INFO - SysbenchLoadDriver TPS=2110.4 totalTx=1660847
+2026-08-04 12:55:01,145  INFO - SysbenchLoadDriver TPS=1140.0 totalTx=1672248
+2026-08-04 12:55:11,145  INFO - SysbenchLoadDriver TPS=1959.7 totalTx=1691845
+2026-08-04 12:55:21,146  INFO - SysbenchLoadDriver TPS=870.3 totalTx=1700549
+2026-08-04 12:55:31,146  INFO - SysbenchLoadDriver TPS=1603.4 totalTx=1716583
+2026-08-04 12:55:41,146  INFO - SysbenchLoadDriver TPS=1603.5 totalTx=1732618
+2026-08-04 12:55:51,147  INFO - SysbenchLoadDriver TPS=1958.4 totalTx=1752204
+2026-08-04 12:56:01,147  INFO - SysbenchLoadDriver TPS=865.8 totalTx=1760862
+2026-08-04 12:56:11,148  INFO - SysbenchLoadDriver TPS=1741.2 totalTx=1778274
+2026-08-04 12:56:21,148  INFO - SysbenchLoadDriver TPS=1999.2 totalTx=1798268
+2026-08-04 12:56:31,148  INFO - SysbenchLoadDriver TPS=2134.1 totalTx=1819609
+2026-08-04 12:56:41,148  INFO - SysbenchLoadDriver TPS=2026.3 totalTx=1839872
+2026-08-04 12:56:51,149  INFO - SysbenchLoadDriver TPS=1332.7 totalTx=1853200
+2026-08-04 12:57:01,149  INFO - SysbenchLoadDriver TPS=1184.2 totalTx=1865042
+2026-08-04 12:57:11,149  INFO - SysbenchLoadDriver TPS=1904.0 totalTx=1884082
+2026-08-04 12:57:21,150  INFO - SysbenchLoadDriver TPS=1725.5 totalTx=1901339
+2026-08-04 12:57:31,150  INFO - SysbenchLoadDriver TPS=2590.7 totalTx=1927246
+2026-08-04 12:57:41,150  INFO - SysbenchLoadDriver TPS=1726.2 totalTx=1944508
+2026-08-04 12:57:51,151  INFO - SysbenchLoadDriver TPS=2527.4 totalTx=1969785
+2026-08-04 12:58:01,151  INFO - SysbenchLoadDriver TPS=2717.0 totalTx=1996955
+2026-08-04 12:58:11,151  INFO - SysbenchLoadDriver TPS=2177.2 totalTx=2018727
+2026-08-04 12:58:21,152  INFO - SysbenchLoadDriver TPS=2604.2 totalTx=2044772
+2026-08-04 12:58:31,153  INFO - SysbenchLoadDriver TPS=2794.9 totalTx=2072724
+2026-08-04 12:58:41,153  INFO - SysbenchLoadDriver TPS=3898.5 totalTx=2111709
+2026-08-04 12:58:51,153  INFO - SysbenchLoadDriver TPS=3425.7 totalTx=2145966
+2026-08-04 12:59:01,154  INFO - SysbenchLoadDriver TPS=3150.3 totalTx=2177472
+2026-08-04 12:59:11,154  INFO - SysbenchLoadDriver TPS=3373.5 totalTx=2211207
+2026-08-04 12:59:21,154  INFO - SysbenchLoadDriver TPS=2597.4 totalTx=2237181
+2026-08-04 12:59:31,155  INFO - SysbenchLoadDriver TPS=1537.3 totalTx=2252556
+2026-08-04 12:59:41,095  INFO - Sampling steady TPS baseline over 20s (10 samples, skip leading zeros)
+2026-08-04 12:59:41,155  INFO - SysbenchLoadDriver TPS=2375.5 totalTx=2276311
+2026-08-04 12:59:51,155  INFO - SysbenchLoadDriver TPS=2348.4 totalTx=2299795
+2026-08-04 12:59:59,097  INFO - Steady TPS baseline: avg=2280.8 from 10 sample(s) over ~20s
+2026-08-04 12:59:59,099  INFO - Experiment 'sysbench-kaiwudb-stress-128-30m-20260804123053' -> STEADY_POST (post-steady without fault)
+2026-08-04 13:00:01,156  INFO - SysbenchLoadDriver TPS=2645.5 totalTx=2326253
+2026-08-04 13:00:11,156  INFO - SysbenchLoadDriver TPS=2607.4 totalTx=2352327
+2026-08-04 13:00:21,157  INFO - SysbenchLoadDriver TPS=3001.4 totalTx=2382341
+2026-08-04 13:00:29,100  INFO - Experiment 'sysbench-kaiwudb-stress-128-30m-20260804123053' -> VERIFYING (consistency + RPO/RTO)
+2026-08-04 13:00:29,105  INFO - Experiment 'sysbench-kaiwudb-stress-128-30m-20260804123053' -> COMPLETED (experiment completed)
+2026-08-04 13:00:31,157  INFO - SysbenchLoadDriver TPS=3569.6 totalTx=2418041
+2026-08-04 13:00:34,032  INFO - Host metrics fetched to /home/blackhole/project/go/src/github.com/benchmark/target/../generated/reports/sysbench-kaiwudb-stress-128-30m-20260804123053/host_metrics (datadir_size=/home/blackhole/project/go/src/github.com/benchmark/target/../generated/reports/sysbench-kaiwudb-stress-128-30m-20260804123053/datadir_size.json)
+2026-08-04 13:00:34,034  INFO - Experiment 'sysbench-kaiwudb-stress-128-30m-20260804123053' completed, report written to habenchmark-results/sysbench-kaiwudb-stress-128-30m-20260804123053_20260804_130034/report.json
+2026-08-04 13:00:34,037  INFO - Generating experiment report: python3 /home/blackhole/project/go/src/github.com/benchmark/target/../.cursor/skills/habenchmark-ha-report/scripts/generate_ha_report.py --ui-url http://127.0.0.1:8080/#/experiment --experiment-yaml /home/blackhole/project/go/src/github.com/benchmark/generated/compare/sysbench-stress/sysbench-kaiwudb-stress-128-30m.yaml --benchmark-log /home/blackhole/project/go/src/github.com/benchmark/target/run/benchmark.log --collect-hw --kwbase-home /data/fyx/kaiwudb -o /home/blackhole/project/go/src/github.com/benchmark/target/../generated/reports/sysbench-kaiwudb-stress-128-30m-20260804123053/report.md
+2026-08-04 13:00:34,121  INFO - [report] collect-hw: root@10.110.105.75:2233
+2026-08-04 13:00:41,134  INFO - [report] collect-hw: root@10.110.105.76:2233
+2026-08-04 13:00:41,157  INFO - SysbenchLoadDriver TPS=1312.6 totalTx=2431167
+2026-08-04 13:00:45,215  INFO - [report] collect-hw: root@10.110.105.77:2233
+2026-08-04 13:00:51,158  INFO - SysbenchLoadDriver TPS=604.9 totalTx=2437216
+2026-08-04 13:00:55,467  INFO - [report] tps: clipped to STEADY/measurement window [1785817931094 .. 1785819629102] (excluded pre-window bleed)
+2026-08-04 13:01:01,061  INFO - [report] /home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-kaiwudb-stress-128-30m-20260804123053/report.md
+2026-08-04 13:01:01,061  INFO - [report] /home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-kaiwudb-stress-128-30m-20260804123053/report.html
+2026-08-04 13:01:01,119  INFO - Experiment report written: /home/blackhole/project/go/src/github.com/benchmark/target/../generated/reports/sysbench-kaiwudb-stress-128-30m-20260804123053/report.html
+2026-08-04 13:01:01,119  INFO - SysbenchLoadDriver TPS=504.4 totalTx=2442241
+2026-08-04 13:01:01,119  INFO - SysbenchLoadDriver stopped
+2026-08-04 13:01:01,119  INFO - Experiment 'sysbench-kaiwudb-stress-128-30m-20260804123053' finished in phase COMPLETED
+[2026-08-04 13:01:01 +0800] report: /home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-kaiwudb-stress-128-30m-20260804123053
+[2026-08-04 13:01:01 +0800] ==== END KaiwuDB (OK) ====
+[2026-08-04 13:01:01 +0800] ==== BEGIN OceanBase (sysbench-oceanbase-stress-128-30m) ====
+UI at http://127.0.0.1:8080 — running experiment in standalone JVM with metrics ingest
+2026-08-04 13:01:03,086  INFO - Starting orchestrated experiment 'sysbench-oceanbase-stress-128-30m'
+2026-08-04 13:01:03,296  INFO - UiIngestClient pushing metrics/state to http://127.0.0.1:8080
+SLF4J: No SLF4J providers were found.
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#noProviders for further details.
+SLF4J: Class path contains SLF4J bindings targeting slf4j-api versions prior to 1.8.
+SLF4J: Ignoring binding found at [jar:file:/home/blackhole/project/go/src/github.com/benchmark/target/lib/log4j-slf4j-impl-2.14.1.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#ignoredBindings for an explanation.
+2026-08-04 13:01:03,662  INFO - Preflight database OK [db-n1] jdbc:mysql://10.110.105.75:2881/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&cachePrepStmts=true&prepStmtCacheSize=256&prepStmtCacheSqlLimit=2048&rewriteBatchedStatements=true&useUnicode=true&characterEncoding=utf-8&connectTimeout=2000&socketTimeout=120000
+2026-08-04 13:01:03,907  INFO - Preflight database OK [db-n2] jdbc:mysql://10.110.105.76:2881/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&cachePrepStmts=true&prepStmtCacheSize=256&prepStmtCacheSqlLimit=2048&rewriteBatchedStatements=true&useUnicode=true&characterEncoding=utf-8&connectTimeout=2000&socketTimeout=120000
+2026-08-04 13:01:04,034  INFO - Preflight database OK [db-n3] jdbc:mysql://10.110.105.77:2881/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&cachePrepStmts=true&prepStmtCacheSize=256&prepStmtCacheSqlLimit=2048&rewriteBatchedStatements=true&useUnicode=true&characterEncoding=utf-8&connectTimeout=2000&socketTimeout=120000
+2026-08-04 13:01:04,175  INFO - Preflight JDBC load-balance open OK strategy=ROUND_ROBIN endpoints=3
+2026-08-04 13:01:04,176  INFO - Experiment preflight passed for 'sysbench-oceanbase-stress-128-30m'
+2026-08-04 13:01:04,190  INFO - Experiment 'sysbench-oceanbase-stress-128-30m-20260804130104' -> CREATED (experiment created)
+2026-08-04 13:01:04,192  INFO - Experiment 'sysbench-oceanbase-stress-128-30m-20260804130104' -> PREPARING (driver.prepare())
+2026-08-04 13:01:04,193  INFO - Sysbench mix weights: point_select=10 simple_range=15 sum_range=5 order_range=5 distinct_range=5 index_update=15 non_index_update=15 delete=15 insert=15
+2026-08-04 13:01:04,193  INFO - SysbenchLoadDriver prepare tables=4 tableSize=10000
+2026-08-04 13:01:17,968  INFO - SysbenchSchema loaded 10000 rows into sbtest1
+2026-08-04 13:01:25,184  INFO - SysbenchSchema loaded 10000 rows into sbtest2
+2026-08-04 13:01:34,750  INFO - SysbenchSchema loaded 10000 rows into sbtest3
+2026-08-04 13:01:50,004  INFO - SysbenchSchema loaded 10000 rows into sbtest4
+2026-08-04 13:01:51,760  INFO - host metrics start root@10.110.105.75: started pid=2717562 out=/data/fyx/habenchmark/host_metrics/sysbench-oceanbase-stress-128-30m-20260804130104/10.110.105.75 disk=sdc
+2026-08-04 13:01:53,443  INFO - host metrics start root@10.110.105.76: started pid=2579564 out=/data/fyx/habenchmark/host_metrics/sysbench-oceanbase-stress-128-30m-20260804130104/10.110.105.76 disk=ubuntu--vg-ubuntu--lv
+2026-08-04 13:01:54,938  INFO - host metrics start root@10.110.105.77: started pid=1493361 out=/data/fyx/habenchmark/host_metrics/sysbench-oceanbase-stress-128-30m-20260804130104/10.110.105.77 disk=ubuntu--vg-sda
+2026-08-04 13:01:54,940  INFO - Experiment 'sysbench-oceanbase-stress-128-30m-20260804130104' -> WARMING_UP (starting load + governor)
+2026-08-04 13:01:54,940  INFO - Sysbench mix weights: point_select=10 simple_range=15 sum_range=5 order_range=5 distinct_range=5 index_update=15 non_index_update=15 delete=15 insert=15
+2026-08-04 13:01:54,999  INFO - SysbenchLoadDriver started rateMode=unlimited targetTps=0.0 threads=128
+2026-08-04 13:02:05,000  INFO - SysbenchLoadDriver TPM baseline set, totalTx=0
+2026-08-04 13:02:15,000  INFO - SysbenchLoadDriver TPS=13.9 totalTx=139
+2026-08-04 13:02:15,001  INFO - Warmup complete (early): phase=RUNNING tps=13.9
+2026-08-04 13:02:15,003  INFO - Experiment 'sysbench-oceanbase-stress-128-30m-20260804130104' -> STEADY (baseline window)
+2026-08-04 13:02:25,001  INFO - SysbenchLoadDriver TPS=46.8 totalTx=607
+2026-08-04 13:02:35,006  INFO - SysbenchLoadDriver TPS=146.7 totalTx=2075
+2026-08-04 13:02:45,007  INFO - SysbenchLoadDriver TPS=92.4 totalTx=2999
+2026-08-04 13:02:55,009  INFO - SysbenchLoadDriver TPS=19.1 totalTx=3190
+2026-08-04 13:03:05,010  INFO - SysbenchLoadDriver TPS=130.5 totalTx=4495
+2026-08-04 13:03:15,010  INFO - SysbenchLoadDriver TPS=157.1 totalTx=6066
+2026-08-04 13:03:25,011  INFO - SysbenchLoadDriver TPS=166.1 totalTx=7727
+2026-08-04 13:03:35,011  INFO - SysbenchLoadDriver TPS=125.4 totalTx=8981
+2026-08-04 13:03:45,011  INFO - SysbenchLoadDriver TPS=107.1 totalTx=10052
+2026-08-04 13:03:55,012  INFO - SysbenchLoadDriver TPS=63.7 totalTx=10689
+2026-08-04 13:04:05,012  INFO - SysbenchLoadDriver TPS=30.1 totalTx=10990
+2026-08-04 13:04:15,012  INFO - SysbenchLoadDriver TPS=69.7 totalTx=11687
+2026-08-04 13:04:25,013  INFO - SysbenchLoadDriver TPS=27.6 totalTx=11963
+2026-08-04 13:04:35,013  INFO - SysbenchLoadDriver TPS=25.8 totalTx=12221
+2026-08-04 13:04:45,014  INFO - SysbenchLoadDriver TPS=110.1 totalTx=13322
+2026-08-04 13:04:55,014  INFO - SysbenchLoadDriver TPS=161.7 totalTx=14939
+2026-08-04 13:05:05,014  INFO - SysbenchLoadDriver TPS=82.4 totalTx=15763
+2026-08-04 13:05:15,015  INFO - SysbenchLoadDriver TPS=141.2 totalTx=17175
+2026-08-04 13:05:25,015  INFO - SysbenchLoadDriver TPS=39.5 totalTx=17570
+2026-08-04 13:05:35,016  INFO - SysbenchLoadDriver TPS=64.7 totalTx=18217
+2026-08-04 13:05:45,016  INFO - SysbenchLoadDriver TPS=147.0 totalTx=19687
+2026-08-04 13:05:55,017  INFO - SysbenchLoadDriver TPS=81.8 totalTx=20505
+2026-08-04 13:06:05,017  INFO - SysbenchLoadDriver TPS=20.4 totalTx=20709
+2026-08-04 13:06:15,017  INFO - SysbenchLoadDriver TPS=39.4 totalTx=21103
+2026-08-04 13:06:25,018  INFO - SysbenchLoadDriver TPS=41.4 totalTx=21517
+2026-08-04 13:06:35,018  INFO - SysbenchLoadDriver TPS=124.9 totalTx=22766
+2026-08-04 13:06:45,019  INFO - SysbenchLoadDriver TPS=324.3 totalTx=26009
+2026-08-04 13:06:55,019  INFO - SysbenchLoadDriver TPS=365.8 totalTx=29667
+2026-08-04 13:07:05,019  INFO - SysbenchLoadDriver TPS=248.1 totalTx=32148
+2026-08-04 13:07:15,020  INFO - SysbenchLoadDriver TPS=230.6 totalTx=34454
+2026-08-04 13:07:25,020  INFO - SysbenchLoadDriver TPS=282.4 totalTx=37278
+2026-08-04 13:07:35,021  INFO - SysbenchLoadDriver TPS=259.4 totalTx=39872
+2026-08-04 13:07:45,021  INFO - SysbenchLoadDriver TPS=177.3 totalTx=41645
+2026-08-04 13:07:55,021  INFO - SysbenchLoadDriver TPS=162.5 totalTx=43270
+2026-08-04 13:08:05,022  INFO - SysbenchLoadDriver TPS=159.8 totalTx=44868
+2026-08-04 13:08:15,022  INFO - SysbenchLoadDriver TPS=257.1 totalTx=47439
+2026-08-04 13:08:25,023  INFO - SysbenchLoadDriver TPS=393.5 totalTx=51374
+2026-08-04 13:08:35,023  INFO - SysbenchLoadDriver TPS=407.7 totalTx=55451
+2026-08-04 13:08:45,023  INFO - SysbenchLoadDriver TPS=424.2 totalTx=59693
+2026-08-04 13:08:55,024  INFO - SysbenchLoadDriver TPS=450.5 totalTx=64198
+2026-08-04 13:09:05,024  INFO - SysbenchLoadDriver TPS=208.7 totalTx=66285
+2026-08-04 13:09:15,025  INFO - SysbenchLoadDriver TPS=286.0 totalTx=69145
+2026-08-04 13:09:25,025  INFO - SysbenchLoadDriver TPS=205.9 totalTx=71204
+2026-08-04 13:09:35,025  INFO - SysbenchLoadDriver TPS=492.0 totalTx=76124
+2026-08-04 13:09:45,026  INFO - SysbenchLoadDriver TPS=532.8 totalTx=81453
+2026-08-04 13:09:55,026  INFO - SysbenchLoadDriver TPS=596.5 totalTx=87418
+2026-08-04 13:10:05,027  INFO - SysbenchLoadDriver TPS=483.9 totalTx=92257
+2026-08-04 13:10:15,027  INFO - SysbenchLoadDriver TPS=461.0 totalTx=96867
+2026-08-04 13:10:25,027  INFO - SysbenchLoadDriver TPS=617.8 totalTx=103045
+2026-08-04 13:10:35,028  INFO - SysbenchLoadDriver TPS=628.3 totalTx=109328
+2026-08-04 13:10:45,028  INFO - SysbenchLoadDriver TPS=645.2 totalTx=115781
+2026-08-04 13:10:55,028  INFO - SysbenchLoadDriver TPS=574.4 totalTx=121525
+2026-08-04 13:11:05,029  INFO - SysbenchLoadDriver TPS=614.0 totalTx=127665
+2026-08-04 13:11:15,029  INFO - SysbenchLoadDriver TPS=658.5 totalTx=134251
+2026-08-04 13:11:25,029  INFO - SysbenchLoadDriver TPS=686.1 totalTx=141112
+2026-08-04 13:11:35,030  INFO - SysbenchLoadDriver TPS=464.7 totalTx=145759
+2026-08-04 13:11:45,030  INFO - SysbenchLoadDriver TPS=684.4 totalTx=152603
+2026-08-04 13:11:55,031  INFO - SysbenchLoadDriver TPS=505.4 totalTx=157657
+2026-08-04 13:12:05,031  INFO - SysbenchLoadDriver TPS=211.3 totalTx=159770
+2026-08-04 13:12:15,031  INFO - SysbenchLoadDriver TPS=669.2 totalTx=166462
+2026-08-04 13:12:25,032  INFO - SysbenchLoadDriver TPS=823.1 totalTx=174693
+2026-08-04 13:12:35,032  INFO - SysbenchLoadDriver TPS=783.9 totalTx=182533
+2026-08-04 13:12:45,032  INFO - SysbenchLoadDriver TPS=831.3 totalTx=190846
+2026-08-04 13:12:55,033  INFO - SysbenchLoadDriver TPS=954.0 totalTx=200387
+2026-08-04 13:13:05,033  INFO - SysbenchLoadDriver TPS=903.6 totalTx=209423
+2026-08-04 13:13:15,033  INFO - SysbenchLoadDriver TPS=991.4 totalTx=219337
+2026-08-04 13:13:25,034  INFO - SysbenchLoadDriver TPS=1027.6 totalTx=229614
+2026-08-04 13:13:35,034  INFO - SysbenchLoadDriver TPS=1032.1 totalTx=239935
+2026-08-04 13:13:45,035  INFO - SysbenchLoadDriver TPS=1081.6 totalTx=250751
+2026-08-04 13:13:55,035  INFO - SysbenchLoadDriver TPS=1136.0 totalTx=262112
+2026-08-04 13:14:05,035  INFO - SysbenchLoadDriver TPS=1173.1 totalTx=273843
+2026-08-04 13:14:15,036  INFO - SysbenchLoadDriver TPS=1225.2 totalTx=286096
+2026-08-04 13:14:25,036  INFO - SysbenchLoadDriver TPS=1286.3 totalTx=298959
+2026-08-04 13:14:35,037  INFO - SysbenchLoadDriver TPS=1309.5 totalTx=312054
+2026-08-04 13:14:45,037  INFO - SysbenchLoadDriver TPS=1432.7 totalTx=326382
+2026-08-04 13:14:55,037  INFO - SysbenchLoadDriver TPS=1478.3 totalTx=341165
+2026-08-04 13:15:05,038  INFO - SysbenchLoadDriver TPS=1544.1 totalTx=356606
+2026-08-04 13:15:15,038  INFO - SysbenchLoadDriver TPS=1502.9 totalTx=371637
+2026-08-04 13:15:25,038  INFO - SysbenchLoadDriver TPS=1703.7 totalTx=388674
+2026-08-04 13:15:35,039  INFO - SysbenchLoadDriver TPS=1770.6 totalTx=406380
+2026-08-04 13:15:45,039  INFO - SysbenchLoadDriver TPS=1589.3 totalTx=422275
+2026-08-04 13:15:55,039  INFO - SysbenchLoadDriver TPS=1782.4 totalTx=440099
+2026-08-04 13:16:05,040  INFO - SysbenchLoadDriver TPS=1444.4 totalTx=454544
+2026-08-04 13:16:15,040  INFO - SysbenchLoadDriver TPS=1871.1 totalTx=473255
+2026-08-04 13:16:25,041  INFO - SysbenchLoadDriver TPS=1812.7 totalTx=491382
+2026-08-04 13:16:35,041  INFO - SysbenchLoadDriver TPS=1821.3 totalTx=509597
+2026-08-04 13:16:45,041  INFO - SysbenchLoadDriver TPS=2015.6 totalTx=529753
+2026-08-04 13:16:55,042  INFO - SysbenchLoadDriver TPS=2276.9 totalTx=552522
+2026-08-04 13:17:05,042  INFO - SysbenchLoadDriver TPS=892.1 totalTx=561444
+2026-08-04 13:17:15,042  INFO - SysbenchLoadDriver TPS=1750.8 totalTx=578952
+2026-08-04 13:17:25,043  INFO - SysbenchLoadDriver TPS=2756.1 totalTx=606513
+2026-08-04 13:17:35,043  INFO - SysbenchLoadDriver TPS=2950.5 totalTx=636021
+2026-08-04 13:17:45,043  INFO - SysbenchLoadDriver TPS=3064.0 totalTx=666661
+2026-08-04 13:17:55,044  INFO - SysbenchLoadDriver TPS=3465.4 totalTx=701315
+2026-08-04 13:18:05,044  INFO - SysbenchLoadDriver TPS=3136.9 totalTx=732687
+2026-08-04 13:18:15,044  INFO - SysbenchLoadDriver TPS=3543.5 totalTx=768122
+2026-08-04 13:18:25,045  INFO - SysbenchLoadDriver TPS=3529.2 totalTx=803418
+2026-08-04 13:18:35,045  INFO - SysbenchLoadDriver TPS=3400.3 totalTx=837421
+2026-08-04 13:18:45,045  INFO - SysbenchLoadDriver TPS=3037.2 totalTx=867793
+2026-08-04 13:18:55,046  INFO - SysbenchLoadDriver TPS=3433.1 totalTx=902127
+2026-08-04 13:19:05,046  INFO - SysbenchLoadDriver TPS=3325.3 totalTx=935380
+2026-08-04 13:19:15,046  INFO - SysbenchLoadDriver TPS=3317.4 totalTx=968554
+2026-08-04 13:19:25,047  INFO - SysbenchLoadDriver TPS=2874.8 totalTx=997305
+2026-08-04 13:19:35,047  INFO - SysbenchLoadDriver TPS=2750.5 totalTx=1024810
+2026-08-04 13:19:45,048  INFO - SysbenchLoadDriver TPS=2918.9 totalTx=1053999
+2026-08-04 13:19:55,048  INFO - SysbenchLoadDriver TPS=3343.4 totalTx=1087436
+2026-08-04 13:20:05,048  INFO - SysbenchLoadDriver TPS=3696.4 totalTx=1124400
+2026-08-04 13:20:15,049  INFO - SysbenchLoadDriver TPS=3456.4 totalTx=1158967
+2026-08-04 13:20:25,049  INFO - SysbenchLoadDriver TPS=3510.3 totalTx=1194070
+2026-08-04 13:20:35,049  INFO - SysbenchLoadDriver TPS=3986.5 totalTx=1233935
+2026-08-04 13:20:45,050  INFO - SysbenchLoadDriver TPS=3724.8 totalTx=1271187
+2026-08-04 13:20:55,050  INFO - SysbenchLoadDriver TPS=3418.5 totalTx=1305372
+2026-08-04 13:21:05,050  INFO - SysbenchLoadDriver TPS=3461.0 totalTx=1339982
+2026-08-04 13:21:15,051  INFO - SysbenchLoadDriver TPS=3702.5 totalTx=1377011
+2026-08-04 13:21:25,051  INFO - SysbenchLoadDriver TPS=3398.8 totalTx=1410999
+2026-08-04 13:21:35,051  INFO - SysbenchLoadDriver TPS=4005.1 totalTx=1451050
+2026-08-04 13:21:45,052  INFO - SysbenchLoadDriver TPS=4167.6 totalTx=1492730
+2026-08-04 13:21:55,052  INFO - SysbenchLoadDriver TPS=4385.9 totalTx=1536589
+2026-08-04 13:22:05,052  INFO - SysbenchLoadDriver TPS=4020.4 totalTx=1576793
+2026-08-04 13:22:15,053  INFO - SysbenchLoadDriver TPS=4130.1 totalTx=1618098
+2026-08-04 13:22:25,053  INFO - SysbenchLoadDriver TPS=3778.4 totalTx=1655882
+2026-08-04 13:22:35,053  INFO - SysbenchLoadDriver TPS=3711.6 totalTx=1692998
+2026-08-04 13:22:45,054  INFO - SysbenchLoadDriver TPS=3781.4 totalTx=1730816
+2026-08-04 13:22:55,054  INFO - SysbenchLoadDriver TPS=3712.5 totalTx=1767941
+2026-08-04 13:23:05,054  INFO - SysbenchLoadDriver TPS=3590.8 totalTx=1803849
+2026-08-04 13:23:15,055  INFO - SysbenchLoadDriver TPS=4457.6 totalTx=1848425
+2026-08-04 13:23:25,055  INFO - SysbenchLoadDriver TPS=4295.4 totalTx=1891383
+2026-08-04 13:23:35,055  INFO - SysbenchLoadDriver TPS=3816.0 totalTx=1929543
+2026-08-04 13:23:45,056  INFO - SysbenchLoadDriver TPS=3874.7 totalTx=1968290
+2026-08-04 13:23:55,056  INFO - SysbenchLoadDriver TPS=4698.2 totalTx=2015277
+2026-08-04 13:24:05,056  INFO - SysbenchLoadDriver TPS=4696.7 totalTx=2062244
+2026-08-04 13:24:15,057  INFO - SysbenchLoadDriver TPS=4514.8 totalTx=2107392
+2026-08-04 13:24:25,057  INFO - SysbenchLoadDriver TPS=4157.7 totalTx=2148973
+2026-08-04 13:24:35,057  INFO - SysbenchLoadDriver TPS=4253.0 totalTx=2191503
+2026-08-04 13:24:45,058  INFO - SysbenchLoadDriver TPS=3925.1 totalTx=2230754
+2026-08-04 13:24:55,058  INFO - SysbenchLoadDriver TPS=4149.2 totalTx=2272250
+2026-08-04 13:25:05,058  INFO - SysbenchLoadDriver TPS=4637.9 totalTx=2318629
+2026-08-04 13:25:15,059  INFO - SysbenchLoadDriver TPS=4601.7 totalTx=2364646
+2026-08-04 13:25:25,059  INFO - SysbenchLoadDriver TPS=4177.8 totalTx=2406428
+2026-08-04 13:25:35,059  INFO - SysbenchLoadDriver TPS=4343.3 totalTx=2449861
+2026-08-04 13:25:45,060  INFO - SysbenchLoadDriver TPS=3907.1 totalTx=2488936
+2026-08-04 13:25:55,060  INFO - SysbenchLoadDriver TPS=4210.0 totalTx=2531036
+2026-08-04 13:26:05,060  INFO - SysbenchLoadDriver TPS=4417.5 totalTx=2575211
+2026-08-04 13:26:15,061  INFO - SysbenchLoadDriver TPS=4025.0 totalTx=2615465
+2026-08-04 13:26:25,061  INFO - SysbenchLoadDriver TPS=4543.0 totalTx=2660895
+2026-08-04 13:26:35,061  INFO - SysbenchLoadDriver TPS=4124.5 totalTx=2702140
+2026-08-04 13:26:45,062  INFO - SysbenchLoadDriver TPS=4378.7 totalTx=2745931
+2026-08-04 13:26:55,062  INFO - SysbenchLoadDriver TPS=4310.9 totalTx=2789040
+2026-08-04 13:27:05,062  INFO - SysbenchLoadDriver TPS=4080.4 totalTx=2829844
+2026-08-04 13:27:15,064  INFO - SysbenchLoadDriver TPS=4400.9 totalTx=2873862
+2026-08-04 13:27:25,064  INFO - SysbenchLoadDriver TPS=4522.4 totalTx=2919086
+2026-08-04 13:27:35,065  INFO - SysbenchLoadDriver TPS=4570.4 totalTx=2964790
+2026-08-04 13:27:45,065  INFO - SysbenchLoadDriver TPS=4441.2 totalTx=3009206
+2026-08-04 13:27:55,065  INFO - SysbenchLoadDriver TPS=4320.8 totalTx=3052414
+2026-08-04 13:28:05,066  INFO - SysbenchLoadDriver TPS=4354.7 totalTx=3095961
+2026-08-04 13:28:15,066  INFO - SysbenchLoadDriver TPS=4112.1 totalTx=3137086
+2026-08-04 13:28:25,066  INFO - SysbenchLoadDriver TPS=4104.3 totalTx=3178129
+2026-08-04 13:28:35,066  INFO - SysbenchLoadDriver TPS=4376.5 totalTx=3221894
+2026-08-04 13:28:45,067  INFO - SysbenchLoadDriver TPS=4644.1 totalTx=3268340
+2026-08-04 13:28:55,067  INFO - SysbenchLoadDriver TPS=4178.5 totalTx=3310125
+2026-08-04 13:29:05,067  INFO - SysbenchLoadDriver TPS=4504.7 totalTx=3355172
+2026-08-04 13:29:15,068  INFO - SysbenchLoadDriver TPS=4474.2 totalTx=3399918
+2026-08-04 13:29:25,068  INFO - SysbenchLoadDriver TPS=4802.2 totalTx=3447940
+2026-08-04 13:29:35,068  INFO - SysbenchLoadDriver TPS=4502.7 totalTx=3492967
+2026-08-04 13:29:45,003  INFO - Sampling steady TPS baseline over 20s (10 samples, skip leading zeros)
+2026-08-04 13:29:45,069  INFO - SysbenchLoadDriver TPS=4062.8 totalTx=3533599
+2026-08-04 13:29:55,069  INFO - SysbenchLoadDriver TPS=4299.7 totalTx=3576596
+2026-08-04 13:30:03,005  INFO - Steady TPS baseline: avg=4201.5 from 10 sample(s) over ~20s
+2026-08-04 13:30:03,007  INFO - Experiment 'sysbench-oceanbase-stress-128-30m-20260804130104' -> STEADY_POST (post-steady without fault)
+2026-08-04 13:30:05,070  INFO - SysbenchLoadDriver TPS=4217.9 totalTx=3618775
+2026-08-04 13:30:15,070  INFO - SysbenchLoadDriver TPS=4200.2 totalTx=3660781
+2026-08-04 13:30:25,070  INFO - SysbenchLoadDriver TPS=4527.9 totalTx=3706060
+2026-08-04 13:30:33,008  INFO - Experiment 'sysbench-oceanbase-stress-128-30m-20260804130104' -> VERIFYING (consistency + RPO/RTO)
+2026-08-04 13:30:33,010  INFO - Experiment 'sysbench-oceanbase-stress-128-30m-20260804130104' -> COMPLETED (experiment completed)
+2026-08-04 13:30:35,071  INFO - SysbenchLoadDriver TPS=4562.1 totalTx=3751681
+2026-08-04 13:30:37,225  INFO - Host metrics fetched to /home/blackhole/project/go/src/github.com/benchmark/target/../generated/reports/sysbench-oceanbase-stress-128-30m-20260804130104/host_metrics (datadir_size=/home/blackhole/project/go/src/github.com/benchmark/target/../generated/reports/sysbench-oceanbase-stress-128-30m-20260804130104/datadir_size.json)
+2026-08-04 13:30:37,226  INFO - Experiment 'sysbench-oceanbase-stress-128-30m-20260804130104' completed, report written to habenchmark-results/sysbench-oceanbase-stress-128-30m-20260804130104_20260804_133037/report.json
+2026-08-04 13:30:37,229  INFO - Generating experiment report: python3 /home/blackhole/project/go/src/github.com/benchmark/target/../.cursor/skills/habenchmark-ha-report/scripts/generate_ha_report.py --ui-url http://127.0.0.1:8080/#/experiment --experiment-yaml /home/blackhole/project/go/src/github.com/benchmark/generated/compare/sysbench-stress/sysbench-oceanbase-stress-128-30m.yaml --benchmark-log /home/blackhole/project/go/src/github.com/benchmark/target/run/benchmark.log --collect-hw --kwbase-home /data/fyx/kaiwudb -o /home/blackhole/project/go/src/github.com/benchmark/target/../generated/reports/sysbench-oceanbase-stress-128-30m-20260804130104/report.md
+2026-08-04 13:30:37,310  INFO - [report] collect-hw: root@10.110.105.75:2233
+2026-08-04 13:30:38,267  INFO - [report] collect-hw: root@10.110.105.76:2233
+2026-08-04 13:30:43,207  INFO - [report] collect-hw: root@10.110.105.77:2233
+2026-08-04 13:30:44,184  INFO - [report] tps: clipped to STEADY/measurement window [1785819735001 .. 1785821433009] (excluded pre-window bleed)
+2026-08-04 13:30:45,071  INFO - SysbenchLoadDriver TPS=4294.8 totalTx=3794633
+2026-08-04 13:30:49,454  INFO - [report] /home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-oceanbase-stress-128-30m-20260804130104/report.md
+2026-08-04 13:30:49,454  INFO - [report] /home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-oceanbase-stress-128-30m-20260804130104/report.html
+2026-08-04 13:30:49,506  INFO - Experiment report written: /home/blackhole/project/go/src/github.com/benchmark/target/../generated/reports/sysbench-oceanbase-stress-128-30m-20260804130104/report.html
+2026-08-04 13:30:49,506  INFO - SysbenchLoadDriver TPS=4598.9 totalTx=3815029
+2026-08-04 13:30:49,507  INFO - SysbenchLoadDriver stopped
+2026-08-04 13:30:49,507  INFO - Experiment 'sysbench-oceanbase-stress-128-30m-20260804130104' finished in phase COMPLETED
+[2026-08-04 13:30:49 +0800] report: /home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-oceanbase-stress-128-30m-20260804130104
+[2026-08-04 13:30:49 +0800] ==== END OceanBase (OK) ====
+[2026-08-04 13:30:49 +0800] ==== BEGIN CockroachDB (sysbench-cockroachdb-stress-128-30m) ====
+UI at http://127.0.0.1:8080 — running experiment in standalone JVM with metrics ingest
+2026-08-04 13:30:51,401  INFO - Starting orchestrated experiment 'sysbench-cockroachdb-stress-128-30m'
+2026-08-04 13:30:51,551  INFO - UiIngestClient pushing metrics/state to http://127.0.0.1:8080
+SLF4J: No SLF4J providers were found.
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#noProviders for further details.
+SLF4J: Class path contains SLF4J bindings targeting slf4j-api versions prior to 1.8.
+SLF4J: Ignoring binding found at [jar:file:/home/blackhole/project/go/src/github.com/benchmark/target/lib/log4j-slf4j-impl-2.14.1.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#ignoredBindings for an explanation.
+2026-08-04 13:30:51,751  INFO - Preflight database OK [cluster] jdbc:postgresql://10.110.105.75:26367,10.110.105.76:26368,10.110.105.77:26369/defaultdb?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=2&loginTimeout=2&socketTimeout=120
+2026-08-04 13:30:51,752  INFO - Experiment preflight passed for 'sysbench-cockroachdb-stress-128-30m'
+2026-08-04 13:30:51,767  INFO - Experiment 'sysbench-cockroachdb-stress-128-30m-20260804133051' -> CREATED (experiment created)
+2026-08-04 13:30:51,769  INFO - Experiment 'sysbench-cockroachdb-stress-128-30m-20260804133051' -> PREPARING (driver.prepare())
+2026-08-04 13:30:51,770  INFO - Sysbench mix weights: point_select=10 simple_range=15 sum_range=5 order_range=5 distinct_range=5 index_update=15 non_index_update=15 delete=15 insert=15
+2026-08-04 13:30:51,770  INFO - SysbenchLoadDriver prepare tables=4 tableSize=10000
+2026-08-04 13:31:04,128  INFO - SysbenchSchema loaded 10000 rows into sbtest1
+2026-08-04 13:31:14,186  INFO - SysbenchSchema loaded 10000 rows into sbtest2
+2026-08-04 13:31:22,766  INFO - SysbenchSchema loaded 10000 rows into sbtest3
+2026-08-04 13:31:31,552  INFO - SysbenchSchema loaded 10000 rows into sbtest4
+2026-08-04 13:31:32,778  INFO - host metrics start root@10.110.105.75: started pid=2751601 out=/data/fyx/habenchmark/host_metrics/sysbench-cockroachdb-stress-128-30m-20260804133051/10.110.105.75 disk=sdc
+2026-08-04 13:31:33,968  INFO - host metrics start root@10.110.105.76: started pid=2583878 out=/data/fyx/habenchmark/host_metrics/sysbench-cockroachdb-stress-128-30m-20260804133051/10.110.105.76 disk=ubuntu--vg-ubuntu--lv
+2026-08-04 13:31:35,123  INFO - host metrics start root@10.110.105.77: started pid=1496084 out=/data/fyx/habenchmark/host_metrics/sysbench-cockroachdb-stress-128-30m-20260804133051/10.110.105.77 disk=ubuntu--vg-sda
+2026-08-04 13:31:35,125  INFO - Experiment 'sysbench-cockroachdb-stress-128-30m-20260804133051' -> WARMING_UP (starting load + governor)
+2026-08-04 13:31:35,126  INFO - Sysbench mix weights: point_select=10 simple_range=15 sum_range=5 order_range=5 distinct_range=5 index_update=15 non_index_update=15 delete=15 insert=15
+2026-08-04 13:31:35,151  INFO - SysbenchLoadDriver started rateMode=unlimited targetTps=0.0 threads=128
+2026-08-04 13:31:45,151  INFO - SysbenchLoadDriver TPM baseline set, totalTx=4305
+2026-08-04 13:31:55,152  INFO - SysbenchLoadDriver TPS=467.9 totalTx=8984
+2026-08-04 13:31:55,152  INFO - Warmup complete (early): phase=RUNNING tps=467.9
+2026-08-04 13:31:55,154  INFO - Experiment 'sysbench-cockroachdb-stress-128-30m-20260804133051' -> STEADY (baseline window)
+2026-08-04 13:32:05,152  INFO - SysbenchLoadDriver TPS=498.9 totalTx=13973
+2026-08-04 13:32:15,153  INFO - SysbenchLoadDriver TPS=481.8 totalTx=18791
+2026-08-04 13:32:25,153  INFO - SysbenchLoadDriver TPS=493.7 totalTx=23728
+2026-08-04 13:32:35,153  INFO - SysbenchLoadDriver TPS=521.1 totalTx=28939
+2026-08-04 13:32:45,154  INFO - SysbenchLoadDriver TPS=515.6 totalTx=34096
+2026-08-04 13:32:55,154  INFO - SysbenchLoadDriver TPS=538.1 totalTx=39477
+2026-08-04 13:33:05,155  INFO - SysbenchLoadDriver TPS=540.9 totalTx=44886
+2026-08-04 13:33:15,155  INFO - SysbenchLoadDriver TPS=536.9 totalTx=50256
+2026-08-04 13:33:25,155  INFO - SysbenchLoadDriver TPS=520.6 totalTx=55462
+2026-08-04 13:33:35,156  INFO - SysbenchLoadDriver TPS=526.8 totalTx=60731
+2026-08-04 13:33:45,156  INFO - SysbenchLoadDriver TPS=614.7 totalTx=66878
+2026-08-04 13:33:55,156  INFO - SysbenchLoadDriver TPS=597.1 totalTx=72849
+2026-08-04 13:34:05,157  INFO - SysbenchLoadDriver TPS=615.1 totalTx=79001
+2026-08-04 13:34:15,157  INFO - SysbenchLoadDriver TPS=632.4 totalTx=85325
+2026-08-04 13:34:25,158  INFO - SysbenchLoadDriver TPS=624.2 totalTx=91567
+2026-08-04 13:34:35,158  INFO - SysbenchLoadDriver TPS=635.0 totalTx=97918
+2026-08-04 13:34:45,158  INFO - SysbenchLoadDriver TPS=645.3 totalTx=104371
+2026-08-04 13:34:55,159  INFO - SysbenchLoadDriver TPS=650.3 totalTx=110875
+2026-08-04 13:35:05,159  INFO - SysbenchLoadDriver TPS=714.1 totalTx=118016
+2026-08-04 13:35:15,160  INFO - SysbenchLoadDriver TPS=672.5 totalTx=124741
+2026-08-04 13:35:25,160  INFO - SysbenchLoadDriver TPS=741.1 totalTx=132153
+2026-08-04 13:35:35,160  INFO - SysbenchLoadDriver TPS=729.7 totalTx=139450
+2026-08-04 13:35:45,161  INFO - SysbenchLoadDriver TPS=734.7 totalTx=146798
+2026-08-04 13:35:55,161  INFO - SysbenchLoadDriver TPS=795.9 totalTx=154757
+2026-08-04 13:36:05,162  INFO - SysbenchLoadDriver TPS=807.9 totalTx=162836
+2026-08-04 13:36:15,162  INFO - SysbenchLoadDriver TPS=831.0 totalTx=171147
+2026-08-04 13:36:25,162  INFO - SysbenchLoadDriver TPS=872.3 totalTx=179870
+2026-08-04 13:36:35,163  INFO - SysbenchLoadDriver TPS=877.3 totalTx=188644
+2026-08-04 13:36:45,163  INFO - SysbenchLoadDriver TPS=930.7 totalTx=197951
+2026-08-04 13:36:55,163  INFO - SysbenchLoadDriver TPS=971.7 totalTx=207668
+2026-08-04 13:37:05,164  INFO - SysbenchLoadDriver TPS=977.7 totalTx=217446
+2026-08-04 13:37:15,164  INFO - SysbenchLoadDriver TPS=1002.5 totalTx=227471
+2026-08-04 13:37:25,164  INFO - SysbenchLoadDriver TPS=1122.9 totalTx=238700
+2026-08-04 13:37:35,165  INFO - SysbenchLoadDriver TPS=1096.4 totalTx=249665
+2026-08-04 13:37:45,165  INFO - SysbenchLoadDriver TPS=1114.8 totalTx=260813
+2026-08-04 13:37:55,165  INFO - SysbenchLoadDriver TPS=1147.4 totalTx=272287
+2026-08-04 13:38:05,166  INFO - SysbenchLoadDriver TPS=1183.7 totalTx=284125
+2026-08-04 13:38:15,166  INFO - SysbenchLoadDriver TPS=1250.2 totalTx=296627
+2026-08-04 13:38:25,167  INFO - SysbenchLoadDriver TPS=1353.3 totalTx=310160
+2026-08-04 13:38:35,167  INFO - SysbenchLoadDriver TPS=1343.6 totalTx=323597
+2026-08-04 13:38:45,167  INFO - SysbenchLoadDriver TPS=1408.1 totalTx=337678
+2026-08-04 13:38:55,168  INFO - SysbenchLoadDriver TPS=1458.3 totalTx=352261
+2026-08-04 13:39:05,168  INFO - SysbenchLoadDriver TPS=1488.4 totalTx=367146
+2026-08-04 13:39:15,168  INFO - SysbenchLoadDriver TPS=1584.6 totalTx=382992
+2026-08-04 13:39:25,169  INFO - SysbenchLoadDriver TPS=1708.0 totalTx=400072
+2026-08-04 13:39:35,169  INFO - SysbenchLoadDriver TPS=1777.7 totalTx=417851
+2026-08-04 13:39:45,169  INFO - SysbenchLoadDriver TPS=1866.5 totalTx=436516
+2026-08-04 13:39:55,170  INFO - SysbenchLoadDriver TPS=1952.5 totalTx=456043
+2026-08-04 13:40:05,170  INFO - SysbenchLoadDriver TPS=2103.1 totalTx=477074
+2026-08-04 13:40:15,170  INFO - SysbenchLoadDriver TPS=2176.2 totalTx=498836
+2026-08-04 13:40:25,171  INFO - SysbenchLoadDriver TPS=2084.7 totalTx=519685
+2026-08-04 13:40:35,171  INFO - SysbenchLoadDriver TPS=2247.0 totalTx=542155
+2026-08-04 13:40:45,171  INFO - SysbenchLoadDriver TPS=2551.0 totalTx=567665
+2026-08-04 13:40:55,172  INFO - SysbenchLoadDriver TPS=2474.2 totalTx=592407
+2026-08-04 13:41:05,172  INFO - SysbenchLoadDriver TPS=2668.9 totalTx=619099
+2026-08-04 13:41:15,172  INFO - SysbenchLoadDriver TPS=2664.3 totalTx=645742
+2026-08-04 13:41:25,173  INFO - SysbenchLoadDriver TPS=2927.0 totalTx=675012
+2026-08-04 13:41:35,173  INFO - SysbenchLoadDriver TPS=2542.8 totalTx=700443
+2026-08-04 13:41:45,173  INFO - SysbenchLoadDriver TPS=2786.3 totalTx=728306
+2026-08-04 13:41:55,174  INFO - SysbenchLoadDriver TPS=2442.4 totalTx=752730
+2026-08-04 13:42:05,174  INFO - SysbenchLoadDriver TPS=2572.2 totalTx=778455
+2026-08-04 13:42:15,174  INFO - SysbenchLoadDriver TPS=2741.9 totalTx=805874
+2026-08-04 13:42:25,175  INFO - SysbenchLoadDriver TPS=2946.5 totalTx=835339
+2026-08-04 13:42:35,175  INFO - SysbenchLoadDriver TPS=3128.8 totalTx=866630
+2026-08-04 13:42:45,175  INFO - SysbenchLoadDriver TPS=3122.2 totalTx=897852
+2026-08-04 13:42:55,176  INFO - SysbenchLoadDriver TPS=3142.4 totalTx=929279
+2026-08-04 13:43:05,176  INFO - SysbenchLoadDriver TPS=3305.5 totalTx=962334
+2026-08-04 13:43:15,176  INFO - SysbenchLoadDriver TPS=3332.2 totalTx=995656
+2026-08-04 13:43:25,177  INFO - SysbenchLoadDriver TPS=3309.8 totalTx=1028757
+2026-08-04 13:43:35,177  INFO - SysbenchLoadDriver TPS=2839.0 totalTx=1057147
+2026-08-04 13:43:45,177  INFO - SysbenchLoadDriver TPS=3088.4 totalTx=1088031
+2026-08-04 13:43:55,178  INFO - SysbenchLoadDriver TPS=3100.6 totalTx=1119040
+2026-08-04 13:44:05,178  INFO - SysbenchLoadDriver TPS=3137.1 totalTx=1150411
+2026-08-04 13:44:15,178  INFO - SysbenchLoadDriver TPS=3056.1 totalTx=1180972
+2026-08-04 13:44:25,179  INFO - SysbenchLoadDriver TPS=3284.1 totalTx=1213816
+2026-08-04 13:44:35,179  INFO - SysbenchLoadDriver TPS=2708.0 totalTx=1240896
+2026-08-04 13:44:45,179  INFO - SysbenchLoadDriver TPS=3110.0 totalTx=1271996
+2026-08-04 13:44:55,180  INFO - SysbenchLoadDriver TPS=2769.9 totalTx=1299698
+2026-08-04 13:45:05,180  INFO - SysbenchLoadDriver TPS=2563.6 totalTx=1325334
+2026-08-04 13:45:15,180  INFO - SysbenchLoadDriver TPS=3094.3 totalTx=1356277
+2026-08-04 13:45:25,181  INFO - SysbenchLoadDriver TPS=3142.7 totalTx=1387707
+2026-08-04 13:45:35,181  INFO - SysbenchLoadDriver TPS=909.9 totalTx=1396806
+2026-08-04 13:45:45,182  INFO - SysbenchLoadDriver TPS=3151.5 totalTx=1428321
+2026-08-04 13:45:55,182  INFO - SysbenchLoadDriver TPS=2481.2 totalTx=1453135
+2026-08-04 13:46:05,182  INFO - SysbenchLoadDriver TPS=2457.9 totalTx=1477714
+2026-08-04 13:46:15,183  INFO - SysbenchLoadDriver TPS=2150.4 totalTx=1499220
+2026-08-04 13:46:25,183  INFO - SysbenchLoadDriver TPS=2446.1 totalTx=1523681
+2026-08-04 13:46:35,183  INFO - SysbenchLoadDriver TPS=2641.4 totalTx=1550095
+2026-08-04 13:46:45,184  INFO - SysbenchLoadDriver TPS=2377.7 totalTx=1573874
+2026-08-04 13:46:55,184  INFO - SysbenchLoadDriver TPS=2061.9 totalTx=1594493
+2026-08-04 13:47:05,185  INFO - SysbenchLoadDriver TPS=1756.7 totalTx=1612062
+2026-08-04 13:47:15,186  INFO - SysbenchLoadDriver TPS=2993.4 totalTx=1641999
+2026-08-04 13:47:25,186  INFO - SysbenchLoadDriver TPS=2734.5 totalTx=1669344
+2026-08-04 13:47:35,187  INFO - SysbenchLoadDriver TPS=2430.4 totalTx=1693648
+2026-08-04 13:47:45,188  INFO - SysbenchLoadDriver TPS=3088.2 totalTx=1724536
+2026-08-04 13:47:55,191  INFO - SysbenchLoadDriver TPS=2895.6 totalTx=1753501
+2026-08-04 13:48:05,191  INFO - SysbenchLoadDriver TPS=2836.3 totalTx=1781864
+2026-08-04 13:48:15,192  INFO - SysbenchLoadDriver TPS=2413.7 totalTx=1806003
+2026-08-04 13:48:25,192  INFO - SysbenchLoadDriver TPS=2600.8 totalTx=1832011
+2026-08-04 13:48:35,192  INFO - SysbenchLoadDriver TPS=2442.8 totalTx=1856439
+2026-08-04 13:48:45,193  INFO - SysbenchLoadDriver TPS=2775.1 totalTx=1884193
+2026-08-04 13:48:55,193  INFO - SysbenchLoadDriver TPS=2813.2 totalTx=1912325
+2026-08-04 13:49:05,194  INFO - SysbenchLoadDriver TPS=3033.0 totalTx=1942655
+2026-08-04 13:49:15,194  INFO - SysbenchLoadDriver TPS=3257.9 totalTx=1975237
+2026-08-04 13:49:25,194  INFO - SysbenchLoadDriver TPS=2582.6 totalTx=2001063
+2026-08-04 13:49:35,195  INFO - SysbenchLoadDriver TPS=2201.3 totalTx=2023076
+2026-08-04 13:49:45,195  INFO - SysbenchLoadDriver TPS=2770.9 totalTx=2050788
+2026-08-04 13:49:55,195  INFO - SysbenchLoadDriver TPS=2595.5 totalTx=2076743
+2026-08-04 13:50:05,197  INFO - SysbenchLoadDriver TPS=3578.9 totalTx=2112539
+2026-08-04 13:50:15,197  INFO - SysbenchLoadDriver TPS=3528.7 totalTx=2147826
+2026-08-04 13:50:25,198  INFO - SysbenchLoadDriver TPS=3269.4 totalTx=2180520
+2026-08-04 13:50:35,198  INFO - SysbenchLoadDriver TPS=3343.3 totalTx=2213956
+2026-08-04 13:50:45,198  INFO - SysbenchLoadDriver TPS=2603.2 totalTx=2239988
+2026-08-04 13:50:55,198  INFO - SysbenchLoadDriver TPS=3126.2 totalTx=2271250
+2026-08-04 13:51:05,199  INFO - SysbenchLoadDriver TPS=2773.8 totalTx=2298991
+2026-08-04 13:51:15,199  INFO - SysbenchLoadDriver TPS=2663.7 totalTx=2325628
+2026-08-04 13:51:25,199  INFO - SysbenchLoadDriver TPS=2995.4 totalTx=2355582
+2026-08-04 13:51:35,200  INFO - SysbenchLoadDriver TPS=3061.4 totalTx=2386199
+2026-08-04 13:51:45,200  INFO - SysbenchLoadDriver TPS=3287.1 totalTx=2419070
+2026-08-04 13:51:55,200  INFO - SysbenchLoadDriver TPS=3457.6 totalTx=2453646
+2026-08-04 13:52:05,201  INFO - SysbenchLoadDriver TPS=3751.6 totalTx=2491166
+2026-08-04 13:52:15,201  INFO - SysbenchLoadDriver TPS=3343.6 totalTx=2524602
+2026-08-04 13:52:25,201  INFO - SysbenchLoadDriver TPS=2967.6 totalTx=2554278
+2026-08-04 13:52:35,202  INFO - SysbenchLoadDriver TPS=3180.5 totalTx=2586086
+2026-08-04 13:52:45,202  INFO - SysbenchLoadDriver TPS=2553.6 totalTx=2611622
+2026-08-04 13:52:55,203  INFO - SysbenchLoadDriver TPS=2741.4 totalTx=2639036
+2026-08-04 13:53:05,203  INFO - SysbenchLoadDriver TPS=2784.6 totalTx=2666885
+2026-08-04 13:53:15,203  INFO - SysbenchLoadDriver TPS=2971.4 totalTx=2696599
+2026-08-04 13:53:25,203  INFO - SysbenchLoadDriver TPS=2590.2 totalTx=2722501
+2026-08-04 13:53:35,204  INFO - SysbenchLoadDriver TPS=2332.4 totalTx=2745827
+2026-08-04 13:53:45,204  INFO - SysbenchLoadDriver TPS=1912.3 totalTx=2764950
+2026-08-04 13:53:55,205  INFO - SysbenchLoadDriver TPS=2861.7 totalTx=2793567
+2026-08-04 13:54:05,205  INFO - SysbenchLoadDriver TPS=2690.7 totalTx=2820477
+2026-08-04 13:54:15,205  INFO - SysbenchLoadDriver TPS=2722.8 totalTx=2847705
+2026-08-04 13:54:25,206  INFO - SysbenchLoadDriver TPS=2441.2 totalTx=2872117
+2026-08-04 13:54:35,206  INFO - SysbenchLoadDriver TPS=2850.2 totalTx=2900622
+2026-08-04 13:54:45,206  INFO - SysbenchLoadDriver TPS=2007.2 totalTx=2920694
+2026-08-04 13:54:55,207  INFO - SysbenchLoadDriver TPS=2692.7 totalTx=2947624
+2026-08-04 13:55:05,207  INFO - SysbenchLoadDriver TPS=2056.6 totalTx=2968190
+2026-08-04 13:55:15,207  INFO - SysbenchLoadDriver TPS=2840.2 totalTx=2996592
+2026-08-04 13:55:25,208  INFO - SysbenchLoadDriver TPS=3393.9 totalTx=3030531
+2026-08-04 13:55:35,208  INFO - SysbenchLoadDriver TPS=2996.5 totalTx=3060499
+2026-08-04 13:55:45,208  INFO - SysbenchLoadDriver TPS=3121.5 totalTx=3091714
+2026-08-04 13:55:55,209  INFO - SysbenchLoadDriver TPS=3001.7 totalTx=3121731
+2026-08-04 13:56:05,209  INFO - SysbenchLoadDriver TPS=2504.3 totalTx=3146777
+2026-08-04 13:56:15,209  INFO - SysbenchLoadDriver TPS=2729.0 totalTx=3174067
+2026-08-04 13:56:25,210  INFO - SysbenchLoadDriver TPS=2283.3 totalTx=3196902
+2026-08-04 13:56:35,210  INFO - SysbenchLoadDriver TPS=1974.7 totalTx=3216649
+2026-08-04 13:56:45,210  INFO - SysbenchLoadDriver TPS=3046.5 totalTx=3247114
+2026-08-04 13:56:55,211  INFO - SysbenchLoadDriver TPS=2976.7 totalTx=3276884
+2026-08-04 13:57:05,211  INFO - SysbenchLoadDriver TPS=2266.9 totalTx=3299553
+2026-08-04 13:57:15,212  INFO - SysbenchLoadDriver TPS=2614.5 totalTx=3325698
+2026-08-04 13:57:25,212  INFO - SysbenchLoadDriver TPS=2666.3 totalTx=3352364
+2026-08-04 13:57:35,212  INFO - SysbenchLoadDriver TPS=1485.2 totalTx=3367216
+2026-08-04 13:57:45,212  INFO - SysbenchLoadDriver TPS=1392.1 totalTx=3381137
+2026-08-04 13:57:55,213  INFO - SysbenchLoadDriver TPS=1894.6 totalTx=3400085
+2026-08-04 13:58:05,213  INFO - SysbenchLoadDriver TPS=2418.6 totalTx=3424271
+2026-08-04 13:58:15,214  INFO - SysbenchLoadDriver TPS=845.0 totalTx=3432722
+2026-08-04 13:58:25,214  INFO - SysbenchLoadDriver TPS=2374.4 totalTx=3456466
+2026-08-04 13:58:35,214  INFO - SysbenchLoadDriver TPS=2589.6 totalTx=3482362
+2026-08-04 13:58:45,215  INFO - SysbenchLoadDriver TPS=2127.3 totalTx=3503637
+2026-08-04 13:58:55,215  INFO - SysbenchLoadDriver TPS=2713.9 totalTx=3530776
+2026-08-04 13:59:05,215  INFO - SysbenchLoadDriver TPS=2700.9 totalTx=3557785
+2026-08-04 13:59:15,216  INFO - SysbenchLoadDriver TPS=2645.0 totalTx=3584238
+2026-08-04 13:59:25,154  INFO - Sampling steady TPS baseline over 20s (10 samples, skip leading zeros)
+2026-08-04 13:59:25,216  INFO - SysbenchLoadDriver TPS=3131.0 totalTx=3615548
+2026-08-04 13:59:35,216  INFO - SysbenchLoadDriver TPS=3545.6 totalTx=3651004
+2026-08-04 13:59:43,156  INFO - Steady TPS baseline: avg=3248.2 from 10 sample(s) over ~20s
+2026-08-04 13:59:43,161  INFO - Experiment 'sysbench-cockroachdb-stress-128-30m-20260804133051' -> STEADY_POST (post-steady without fault)
+2026-08-04 13:59:45,217  INFO - SysbenchLoadDriver TPS=3587.6 totalTx=3686880
+2026-08-04 13:59:55,219  INFO - SysbenchLoadDriver TPS=2882.7 totalTx=3715716
+2026-08-04 14:00:05,219  INFO - SysbenchLoadDriver TPS=2797.5 totalTx=3743691
+2026-08-04 14:00:13,162  INFO - Experiment 'sysbench-cockroachdb-stress-128-30m-20260804133051' -> VERIFYING (consistency + RPO/RTO)
+2026-08-04 14:00:13,164  INFO - Experiment 'sysbench-cockroachdb-stress-128-30m-20260804133051' -> COMPLETED (experiment completed)
+2026-08-04 14:00:15,220  INFO - SysbenchLoadDriver TPS=3428.1 totalTx=3777975
+2026-08-04 14:00:17,741  INFO - Host metrics fetched to /home/blackhole/project/go/src/github.com/benchmark/target/../generated/reports/sysbench-cockroachdb-stress-128-30m-20260804133051/host_metrics (datadir_size=/home/blackhole/project/go/src/github.com/benchmark/target/../generated/reports/sysbench-cockroachdb-stress-128-30m-20260804133051/datadir_size.json)
+2026-08-04 14:00:17,742  INFO - Experiment 'sysbench-cockroachdb-stress-128-30m-20260804133051' completed, report written to habenchmark-results/sysbench-cockroachdb-stress-128-30m-20260804133051_20260804_140017/report.json
+2026-08-04 14:00:17,745  INFO - Generating experiment report: python3 /home/blackhole/project/go/src/github.com/benchmark/target/../.cursor/skills/habenchmark-ha-report/scripts/generate_ha_report.py --ui-url http://127.0.0.1:8080/#/experiment --experiment-yaml /home/blackhole/project/go/src/github.com/benchmark/generated/compare/sysbench-stress/sysbench-cockroachdb-stress-128-30m.yaml --benchmark-log /home/blackhole/project/go/src/github.com/benchmark/target/run/benchmark.log --collect-hw --kwbase-home /data/fyx/kaiwudb -o /home/blackhole/project/go/src/github.com/benchmark/target/../generated/reports/sysbench-cockroachdb-stress-128-30m-20260804133051/report.md
+2026-08-04 14:00:17,824  INFO - [report] collect-hw: root@10.110.105.75:2233
+2026-08-04 14:00:19,461  INFO - [report] collect-hw: root@10.110.105.76:2233
+2026-08-04 14:00:21,308  INFO - [report] collect-hw: root@10.110.105.77:2233
+2026-08-04 14:00:23,092  INFO - [report] tps: clipped to STEADY/measurement window [1785821515152 .. 1785823213164] (excluded pre-window bleed)
+2026-08-04 14:00:25,220  INFO - SysbenchLoadDriver TPS=3283.6 totalTx=3810811
+2026-08-04 14:00:28,835  INFO - [report] /home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-cockroachdb-stress-128-30m-20260804133051/report.md
+2026-08-04 14:00:28,835  INFO - [report] /home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-cockroachdb-stress-128-30m-20260804133051/report.html
+2026-08-04 14:00:28,902  INFO - Experiment report written: /home/blackhole/project/go/src/github.com/benchmark/target/../generated/reports/sysbench-cockroachdb-stress-128-30m-20260804133051/report.html
+2026-08-04 14:00:28,902  INFO - SysbenchLoadDriver TPS=3303.4 totalTx=3822974
+2026-08-04 14:00:28,903  INFO - SysbenchLoadDriver stopped
+2026-08-04 14:00:28,903  INFO - Experiment 'sysbench-cockroachdb-stress-128-30m-20260804133051' finished in phase COMPLETED
+[2026-08-04 14:00:29 +0800] report: /home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-cockroachdb-stress-128-30m-20260804133051
+[2026-08-04 14:00:29 +0800] ==== END CockroachDB (OK) ====
+[2026-08-04 14:00:29 +0800] ==== BEGIN Yugabyte (sysbench-yugabyte-stress-128-30m) ====
+UI at http://127.0.0.1:8080 — running experiment in standalone JVM with metrics ingest
+2026-08-04 14:00:30,824  INFO - Starting orchestrated experiment 'sysbench-yugabyte-stress-128-30m'
+2026-08-04 14:00:30,986  INFO - UiIngestClient pushing metrics/state to http://127.0.0.1:8080
+SLF4J: No SLF4J providers were found.
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#noProviders for further details.
+SLF4J: Class path contains SLF4J bindings targeting slf4j-api versions prior to 1.8.
+SLF4J: Ignoring binding found at [jar:file:/home/blackhole/project/go/src/github.com/benchmark/target/lib/log4j-slf4j-impl-2.14.1.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#ignoredBindings for an explanation.
+Exception in thread "main" com.github.habenchmark.control.preflight.ExperimentPreflightException: preflight failed (1 issue(s)):
+1. [DATABASE] cluster: 致命错误: 数据库系统在恢复模式中
+	at com.github.habenchmark.control.preflight.ExperimentPreflightChecker.validate(ExperimentPreflightChecker.java:84)
+	at com.github.habenchmark.control.orchestrator.ExperimentOrchestrator.run(ExperimentOrchestrator.java:68)
+	at com.github.habenchmark.control.ExperimentRunner.run(ExperimentRunner.java:41)
+	at com.github.habenchmark.control.ExperimentRunner.run(ExperimentRunner.java:34)
+	at com.github.habenchmark.HABenchmark.main(HABenchmark.java:59)
+[2026-08-04 14:00:32 +0800] ERROR: Yugabyte exit=1
+[2026-08-04 14:00:32 +0800] ==== END Yugabyte (FAIL) ====
+[2026-08-04 14:00:32 +0800] compare -> /home/blackhole/project/go/src/github.com/benchmark/generated/reports/compare-sysbench-stress-128-30m-7db-20260804-140032 (6 dbs)
+wrote /home/blackhole/project/go/src/github.com/benchmark/generated/reports/compare-sysbench-stress-128-30m-7db-20260804-140032/compare.html
+wrote /home/blackhole/project/go/src/github.com/benchmark/generated/reports/compare-sysbench-stress-128-30m-7db-20260804-140032/compare.md
+wrote /home/blackhole/project/go/src/github.com/benchmark/generated/reports/compare-sysbench-stress-128-30m-7db-20260804-140032/compare.json
+[2026-08-04 14:00:33 +0800] resume done failed=1
+KaiwuDB|sysbench-kaiwudb-stress-128-30m|OK|rc=0|/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-kaiwudb-stress-128-30m-20260804123053
+OceanBase|sysbench-oceanbase-stress-128-30m|OK|rc=0|/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-oceanbase-stress-128-30m-20260804130104
+CockroachDB|sysbench-cockroachdb-stress-128-30m|OK|rc=0|/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-cockroachdb-stress-128-30m-20260804133051
+Yugabyte|sysbench-yugabyte-stress-128-30m|FAIL|rc=1|

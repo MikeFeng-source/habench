@@ -1,0 +1,7 @@
+PostgreSQL|sysbench-postgresql-stress-32-1h|FAIL|rc=1|
+MySQL|sysbench-mysql-stress-32-1h|FAIL|rc=1|
+TiDB|sysbench-tidb-stress-32-1h|FAIL|rc=1|
+KaiwuDB|sysbench-kaiwudb-stress-32-1h|FAIL|rc=1|
+OceanBase|sysbench-oceanbase-stress-32-1h|FAIL|rc=1|
+CockroachDB|sysbench-cockroachdb-stress-32-1h|FAIL|rc=1|
+Yugabyte|sysbench-yugabyte-stress-32-1h|FAIL|rc=1|

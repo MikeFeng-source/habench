@@ -1,0 +1,56 @@
+# Sysbench insert-only + accounting HA + noop (CI / Failsafe).
+experiment:
+  name: sysbench-accounting-smoke
+  driver:
+    type: sysbench
+    sysbench:
+      tables: 1
+      tableSize: 50
+      threads: 2
+      reportIntervalSec: 5
+      rangeSize: 50
+      recreateSchema: true
+      tablePrefix: sbtest
+      mix:
+        pointSelect: 0
+        simpleRange: 0
+        sumRange: 0
+        orderRange: 0
+        distinctRange: 0
+        indexUpdate: 0
+        nonIndexUpdate: 0
+        delete: 0
+        insert: 100
+  governor:
+    enabled: false
+  phases:
+    warmingUpSec: 2
+    steadySec: 6
+    postSteadySec: 2
+    recoveryStableSec: 3
+    recoveryTimeoutSec: 30
+    degradeDetectTimeoutSec: 15
+    quiesceDrainSec: 2
+  chaos:
+    enabled: true
+    mode: noop
+  snapshot:
+    enabled: true
+    tables:
+      - sbtest1
+  verify:
+    enabled: true
+    maxRowDelta: 0
+    maxRpoRequests: -1
+    accountingHa: true
+  connectionStrategy: failover
+  connectionRetries: 3
+  connectionRetryDelayMs: 500
+  connections:
+    - name: smoke-pg
+      url: jdbc:postgresql://127.0.0.1:5432/postgres?sslmode=disable
+      driver: org.postgresql.Driver
+      user: test
+      password: test
+      role: primary
+      failover: on-error

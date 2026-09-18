@@ -1,0 +1,663 @@
+{
+  "generated_at": "2026-08-05T22:02:42.066049+08:00",
+  "rows": [
+    {
+      "label": "PostgreSQL",
+      "db_name": "PostgreSQL",
+      "experiment_id": "sysbench-postgresql-stress-32-2h-20260805075810",
+      "steady_tps": null,
+      "tps_avg": 1550.8,
+      "tps_max": 2050.6,
+      "tps_min": null,
+      "sql_ops_avg": 1524.730355884424,
+      "sql_ops_max": 2380.3333333333335,
+      "sql_select_avg": 531.9913671599726,
+      "sql_insert_avg": 394.32310312426546,
+      "sql_update_avg": 398.9364928353292,
+      "sql_delete_avg": 199.47939276485744,
+      "sql_lat_max_avg": 98.1697791872211,
+      "sql_lat_max_peak": 1318.0,
+      "statement_count": 9,
+      "statement_top": [
+        {
+          "type": "SELECT",
+          "count": 553729,
+          "failed": 0,
+          "lat_ms": 18.5,
+          "rows_mean": 2.4,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ? ORDER BY c"
+        },
+        {
+          "type": "SELECT",
+          "count": 1662037,
+          "failed": 0,
+          "lat_ms": 18.5,
+          "rows_mean": 2.4,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "type": "INSERT",
+          "count": 3283340,
+          "failed": 0,
+          "lat_ms": 17.5,
+          "rows_mean": 1.0,
+          "query": "INSERT INTO sbtest? (id, k, c, pad) VALUES (?, ?, ?, ?)"
+        },
+        {
+          "type": "SELECT",
+          "count": 553154,
+          "failed": 0,
+          "lat_ms": 17.3,
+          "rows_mean": 1.0,
+          "query": "SELECT SUM(k) FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "type": "SELECT",
+          "count": 552979,
+          "failed": 0,
+          "lat_ms": 17.3,
+          "rows_mean": 0.2,
+          "query": "SELECT DISTINCT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "type": "UPDATE",
+          "count": 1660766,
+          "failed": 0,
+          "lat_ms": 17.2,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET c = ? WHERE id = ?"
+        },
+        {
+          "type": "DELETE",
+          "count": 1662054,
+          "failed": 0,
+          "lat_ms": 17.0,
+          "rows_mean": 0.0,
+          "query": "DELETE FROM sbtest? WHERE id = ?"
+        },
+        {
+          "type": "UPDATE",
+          "count": 1661171,
+          "failed": 0,
+          "lat_ms": 17.0,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET k = k + 1 WHERE id = ?"
+        },
+        {
+          "type": "SELECT",
+          "count": 1109086,
+          "failed": 0,
+          "lat_ms": 16.9,
+          "rows_mean": 0.0,
+          "query": "SELECT c FROM sbtest? WHERE id = ?"
+        }
+      ],
+      "conclusion": "峰值 TPS 2050.6 · 平均 TPS 1550.8",
+      "report_dir": "/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-postgresql-stress-32-2h-20260805075810"
+    },
+    {
+      "label": "MySQL",
+      "db_name": "MySQL",
+      "experiment_id": "sysbench-mysql-stress-32-2h-20260805095720",
+      "steady_tps": null,
+      "tps_avg": 1658.2,
+      "tps_max": 2073.0,
+      "tps_min": null,
+      "sql_ops_avg": 1626.6168134836723,
+      "sql_ops_max": 2403.15,
+      "sql_select_avg": 567.5110171482261,
+      "sql_insert_avg": 420.8539523138363,
+      "sql_update_avg": 425.40523843082013,
+      "sql_delete_avg": 212.84660559079154,
+      "sql_lat_max_avg": 90.0654216584449,
+      "sql_lat_max_peak": 1300.5,
+      "statement_count": 9,
+      "statement_top": [
+        {
+          "type": "INSERT",
+          "count": 3501238,
+          "failed": 0,
+          "lat_ms": 17.1,
+          "rows_mean": 1.0,
+          "query": "INSERT INTO sbtest? (id, k, c, pad) VALUES (?, ?, ?, ?)"
+        },
+        {
+          "type": "SELECT",
+          "count": 590088,
+          "failed": 0,
+          "lat_ms": 17.0,
+          "rows_mean": 2.3,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ? ORDER BY c"
+        },
+        {
+          "type": "SELECT",
+          "count": 1771478,
+          "failed": 0,
+          "lat_ms": 16.8,
+          "rows_mean": 2.2,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "type": "SELECT",
+          "count": 589374,
+          "failed": 0,
+          "lat_ms": 16.0,
+          "rows_mean": 0.2,
+          "query": "SELECT DISTINCT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "type": "UPDATE",
+          "count": 1769773,
+          "failed": 0,
+          "lat_ms": 15.9,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET c = ? WHERE id = ?"
+        },
+        {
+          "type": "SELECT",
+          "count": 589748,
+          "failed": 0,
+          "lat_ms": 15.8,
+          "rows_mean": 1.0,
+          "query": "SELECT SUM(k) FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "type": "UPDATE",
+          "count": 1769860,
+          "failed": 0,
+          "lat_ms": 15.8,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET k = k + 1 WHERE id = ?"
+        },
+        {
+          "type": "DELETE",
+          "count": 1770872,
+          "failed": 0,
+          "lat_ms": 15.7,
+          "rows_mean": 0.0,
+          "query": "DELETE FROM sbtest? WHERE id = ?"
+        },
+        {
+          "type": "SELECT",
+          "count": 1181164,
+          "failed": 0,
+          "lat_ms": 15.7,
+          "rows_mean": 0.0,
+          "query": "SELECT c FROM sbtest? WHERE id = ?"
+        }
+      ],
+      "conclusion": "峰值 TPS 2073.0 · 平均 TPS 1658.2",
+      "report_dir": "/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-mysql-stress-32-2h-20260805095720"
+    },
+    {
+      "label": "TiDB",
+      "db_name": "TiDB",
+      "experiment_id": "sysbench-tidb-stress-32-2h-20260805115636",
+      "steady_tps": null,
+      "tps_avg": 1482.8,
+      "tps_max": 1907.4,
+      "tps_min": null,
+      "sql_ops_avg": 1453.447617370888,
+      "sql_ops_max": 2229.166666666667,
+      "sql_select_avg": 507.2454049295787,
+      "sql_insert_avg": 375.67839788732243,
+      "sql_update_avg": 380.29292840375416,
+      "sql_delete_avg": 190.23088615023306,
+      "sql_lat_max_avg": 99.10146713615022,
+      "sql_lat_max_peak": 2303.5,
+      "statement_count": 9,
+      "statement_top": [
+        {
+          "type": "SELECT",
+          "count": 528396,
+          "failed": 0,
+          "lat_ms": 19.7,
+          "rows_mean": 2.5,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ? ORDER BY c"
+        },
+        {
+          "type": "SELECT",
+          "count": 1585993,
+          "failed": 0,
+          "lat_ms": 19.6,
+          "rows_mean": 2.5,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "type": "INSERT",
+          "count": 3131300,
+          "failed": 0,
+          "lat_ms": 18.8,
+          "rows_mean": 1.0,
+          "query": "INSERT INTO sbtest? (id, k, c, pad) VALUES (?, ?, ?, ?)"
+        },
+        {
+          "type": "SELECT",
+          "count": 527525,
+          "failed": 0,
+          "lat_ms": 18.5,
+          "rows_mean": 0.2,
+          "query": "SELECT DISTINCT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "type": "SELECT",
+          "count": 527900,
+          "failed": 0,
+          "lat_ms": 18.3,
+          "rows_mean": 1.0,
+          "query": "SELECT SUM(k) FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "type": "UPDATE",
+          "count": 1584431,
+          "failed": 0,
+          "lat_ms": 17.8,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET c = ? WHERE id = ?"
+        },
+        {
+          "type": "DELETE",
+          "count": 1585939,
+          "failed": 0,
+          "lat_ms": 17.6,
+          "rows_mean": 0.0,
+          "query": "DELETE FROM sbtest? WHERE id = ?"
+        },
+        {
+          "type": "UPDATE",
+          "count": 1584671,
+          "failed": 0,
+          "lat_ms": 17.6,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET k = k + 1 WHERE id = ?"
+        },
+        {
+          "type": "SELECT",
+          "count": 1058541,
+          "failed": 0,
+          "lat_ms": 17.0,
+          "rows_mean": 0.0,
+          "query": "SELECT c FROM sbtest? WHERE id = ?"
+        }
+      ],
+      "conclusion": "峰值 TPS 1907.4 · 平均 TPS 1482.8",
+      "report_dir": "/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-tidb-stress-32-2h-20260805115636"
+    },
+    {
+      "label": "KaiwuDB",
+      "db_name": "KaiwuDB",
+      "experiment_id": "sysbench-kaiwudb-stress-32-2h-20260805135558",
+      "steady_tps": null,
+      "tps_avg": 1269.3,
+      "tps_max": 1851.8,
+      "tps_min": null,
+      "sql_ops_avg": 1252.4221420187787,
+      "sql_ops_max": 2155.7000000000003,
+      "sql_select_avg": 437.3946361502344,
+      "sql_insert_avg": 323.2396361502337,
+      "sql_update_avg": 327.7241842722996,
+      "sql_delete_avg": 164.06368544600883,
+      "sql_lat_max_avg": 144.5075704225352,
+      "sql_lat_max_peak": 2480.5,
+      "statement_count": 9,
+      "statement_top": [
+        {
+          "type": "SELECT",
+          "count": 453468,
+          "failed": 0,
+          "lat_ms": 22.9,
+          "rows_mean": 3.0,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ? ORDER BY c"
+        },
+        {
+          "type": "SELECT",
+          "count": 1361423,
+          "failed": 0,
+          "lat_ms": 22.0,
+          "rows_mean": 2.9,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "type": "INSERT",
+          "count": 2681616,
+          "failed": 0,
+          "lat_ms": 21.8,
+          "rows_mean": 1.0,
+          "query": "INSERT INTO sbtest? (id, k, c, pad) VALUES (?, ?, ?, ?)"
+        },
+        {
+          "type": "SELECT",
+          "count": 453578,
+          "failed": 0,
+          "lat_ms": 21.6,
+          "rows_mean": 1.0,
+          "query": "SELECT SUM(k) FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "type": "UPDATE",
+          "count": 1359949,
+          "failed": 0,
+          "lat_ms": 21.5,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET c = ? WHERE id = ?"
+        },
+        {
+          "type": "UPDATE",
+          "count": 1359466,
+          "failed": 0,
+          "lat_ms": 21.4,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET k = k + 1 WHERE id = ?"
+        },
+        {
+          "type": "SELECT",
+          "count": 452642,
+          "failed": 0,
+          "lat_ms": 20.9,
+          "rows_mean": 0.2,
+          "query": "SELECT DISTINCT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "type": "DELETE",
+          "count": 1361124,
+          "failed": 0,
+          "lat_ms": 20.5,
+          "rows_mean": 0.0,
+          "query": "DELETE FROM sbtest? WHERE id = ?"
+        },
+        {
+          "type": "SELECT",
+          "count": 908899,
+          "failed": 0,
+          "lat_ms": 20.3,
+          "rows_mean": 0.0,
+          "query": "SELECT c FROM sbtest? WHERE id = ?"
+        }
+      ],
+      "conclusion": "峰值 TPS 1851.8 · 平均 TPS 1269.3",
+      "report_dir": "/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-kaiwudb-stress-32-2h-20260805135558"
+    },
+    {
+      "label": "OceanBase",
+      "db_name": "OceanBase",
+      "experiment_id": "sysbench-oceanbase-stress-32-2h-20260805155528",
+      "steady_tps": null,
+      "tps_avg": 1204.4,
+      "tps_max": 1791.6,
+      "tps_min": null,
+      "sql_ops_avg": 1185.5349718111297,
+      "sql_ops_max": 2104.0666666666666,
+      "sql_select_avg": 414.08241719520964,
+      "sql_insert_avg": 305.792224571293,
+      "sql_update_avg": 310.3519908386171,
+      "sql_delete_avg": 155.52754645965507,
+      "sql_lat_max_avg": 190.1606765327696,
+      "sql_lat_max_peak": 8436.0,
+      "statement_count": 9,
+      "statement_top": [
+        {
+          "type": "SELECT",
+          "count": 429957,
+          "failed": 0,
+          "lat_ms": 24.2,
+          "rows_mean": 3.1,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ? ORDER BY c"
+        },
+        {
+          "type": "SELECT",
+          "count": 1290389,
+          "failed": 0,
+          "lat_ms": 24.0,
+          "rows_mean": 3.1,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "type": "SELECT",
+          "count": 428658,
+          "failed": 0,
+          "lat_ms": 22.7,
+          "rows_mean": 0.2,
+          "query": "SELECT DISTINCT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "type": "SELECT",
+          "count": 429796,
+          "failed": 0,
+          "lat_ms": 22.6,
+          "rows_mean": 1.0,
+          "query": "SELECT SUM(k) FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "type": "UPDATE",
+          "count": 1289002,
+          "failed": 0,
+          "lat_ms": 22.5,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET c = ? WHERE id = ?"
+        },
+        {
+          "type": "UPDATE",
+          "count": 1288606,
+          "failed": 0,
+          "lat_ms": 22.4,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET k = k + 1 WHERE id = ?"
+        },
+        {
+          "type": "DELETE",
+          "count": 1289989,
+          "failed": 0,
+          "lat_ms": 22.3,
+          "rows_mean": 0.0,
+          "query": "DELETE FROM sbtest? WHERE id = ?"
+        },
+        {
+          "type": "SELECT",
+          "count": 861015,
+          "failed": 0,
+          "lat_ms": 22.3,
+          "rows_mean": 0.0,
+          "query": "SELECT c FROM sbtest? WHERE id = ?"
+        },
+        {
+          "type": "INSERT",
+          "count": 2539289,
+          "failed": 0,
+          "lat_ms": 22.2,
+          "rows_mean": 1.0,
+          "query": "INSERT INTO sbtest? (id, k, c, pad) VALUES (?, ?, ?, ?)"
+        }
+      ],
+      "conclusion": "峰值 TPS 1791.6 · 平均 TPS 1204.4",
+      "report_dir": "/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-oceanbase-stress-32-2h-20260805155528"
+    },
+    {
+      "label": "CockroachDB",
+      "db_name": "CockroachDB",
+      "experiment_id": "sysbench-cockroachdb-stress-32-2h-20260805175446",
+      "steady_tps": null,
+      "tps_avg": 1586.9,
+      "tps_max": 1808.7,
+      "tps_min": null,
+      "sql_ops_avg": 1353.4697087150505,
+      "sql_ops_max": 1882.35,
+      "sql_select_avg": 480.3422950434575,
+      "sql_insert_avg": 334.30375851538435,
+      "sql_update_avg": 358.5341143998103,
+      "sql_delete_avg": 180.2895407564005,
+      "sql_lat_max_avg": 89.42905802208125,
+      "sql_lat_max_peak": 1409.5,
+      "statement_count": 9,
+      "statement_top": [
+        {
+          "type": "SELECT",
+          "count": 500822,
+          "failed": 65809,
+          "lat_ms": 18.5,
+          "rows_mean": 2.7,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ? ORDER BY c"
+        },
+        {
+          "type": "SELECT",
+          "count": 1504023,
+          "failed": 196874,
+          "lat_ms": 18.3,
+          "rows_mean": 2.6,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "type": "INSERT",
+          "count": 2789433,
+          "failed": 374826,
+          "lat_ms": 17.8,
+          "rows_mean": 1.0,
+          "query": "INSERT INTO sbtest? (id, k, c, pad) VALUES (?, ?, ?, ?)"
+        },
+        {
+          "type": "SELECT",
+          "count": 499972,
+          "failed": 66008,
+          "lat_ms": 17.2,
+          "rows_mean": 1.0,
+          "query": "SELECT SUM(k) FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "type": "SELECT",
+          "count": 499705,
+          "failed": 66104,
+          "lat_ms": 17.2,
+          "rows_mean": 0.2,
+          "query": "SELECT DISTINCT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "type": "UPDATE",
+          "count": 1489059,
+          "failed": 209969,
+          "lat_ms": 16.8,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET c = ? WHERE id = ?"
+        },
+        {
+          "type": "UPDATE",
+          "count": 1503356,
+          "failed": 195922,
+          "lat_ms": 16.7,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET k = k + 1 WHERE id = ?"
+        },
+        {
+          "type": "DELETE",
+          "count": 1504414,
+          "failed": 196099,
+          "lat_ms": 16.6,
+          "rows_mean": 0.0,
+          "query": "DELETE FROM sbtest? WHERE id = ?"
+        },
+        {
+          "type": "SELECT",
+          "count": 1003882,
+          "failed": 130588,
+          "lat_ms": 16.3,
+          "rows_mean": 0.0,
+          "query": "SELECT c FROM sbtest? WHERE id = ?"
+        }
+      ],
+      "conclusion": "峰值 TPS 1808.7 · 平均 TPS 1586.9",
+      "report_dir": "/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-cockroachdb-stress-32-2h-20260805175446"
+    },
+    {
+      "label": "Yugabyte",
+      "db_name": "YugabyteDB",
+      "experiment_id": "sysbench-yugabyte-stress-32-2h-20260805195416",
+      "steady_tps": null,
+      "tps_avg": 627.1,
+      "tps_max": 1071.3,
+      "tps_min": null,
+      "sql_ops_avg": 611.607933688573,
+      "sql_ops_max": 1222.1,
+      "sql_select_avg": 215.2389209591459,
+      "sql_insert_avg": 155.03753700414353,
+      "sql_update_avg": 160.75928804025946,
+      "sql_delete_avg": 80.57218768502067,
+      "sql_lat_max_avg": 254.68139431616336,
+      "sql_lat_max_peak": 1311.5,
+      "statement_count": 9,
+      "statement_top": [
+        {
+          "type": "SELECT",
+          "count": 178439,
+          "failed": 2,
+          "lat_ms": 125.1,
+          "rows_mean": 7.5,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ? ORDER BY c"
+        },
+        {
+          "type": "SELECT",
+          "count": 533929,
+          "failed": 4,
+          "lat_ms": 125.0,
+          "rows_mean": 7.4,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "type": "SELECT",
+          "count": 178287,
+          "failed": 1,
+          "lat_ms": 121.7,
+          "rows_mean": 0.6,
+          "query": "SELECT DISTINCT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "type": "SELECT",
+          "count": 177844,
+          "failed": 2,
+          "lat_ms": 119.6,
+          "rows_mean": 1.0,
+          "query": "SELECT SUM(k) FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "type": "INSERT",
+          "count": 1026610,
+          "failed": 4,
+          "lat_ms": 16.2,
+          "rows_mean": 1.0,
+          "query": "INSERT INTO sbtest? (id, k, c, pad) VALUES (?, ?, ?, ?)"
+        },
+        {
+          "type": "UPDATE",
+          "count": 532357,
+          "failed": 7,
+          "lat_ms": 15.8,
+          "rows_mean": 0.1,
+          "query": "UPDATE sbtest? SET c = ? WHERE id = ?"
+        },
+        {
+          "type": "DELETE",
+          "count": 533911,
+          "failed": 2,
+          "lat_ms": 15.2,
+          "rows_mean": 0.1,
+          "query": "DELETE FROM sbtest? WHERE id = ?"
+        },
+        {
+          "type": "SELECT",
+          "count": 357887,
+          "failed": 4,
+          "lat_ms": 15.2,
+          "rows_mean": 0.1,
+          "query": "SELECT c FROM sbtest? WHERE id = ?"
+        },
+        {
+          "type": "UPDATE",
+          "count": 533158,
+          "failed": 6,
+          "lat_ms": 15.2,
+          "rows_mean": 0.1,
+          "query": "UPDATE sbtest? SET k = k + 1 WHERE id = ?"
+        }
+      ],
+      "conclusion": "峰值 TPS 1071.3 · 平均 TPS 627.1",
+      "report_dir": "/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-yugabyte-stress-32-2h-20260805195416"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "rows": [
+    {
+      "type": "NEW_ORDER",
+      "count": 103923,
+      "errors": 0,
+      "mix_pct": 44.181,
+      "ewma_sec": null,
+      "mean_sec": 1.805,
+      "max_sec": 21.458,
+      "limit_sec": 5.0,
+      "ewma_fallback": "mean",
+      "status": "OK"
+    },
+    {
+      "type": "PAYMENT",
+      "count": 101525,
+      "errors": 0,
+      "mix_pct": 43.162,
+      "ewma_sec": null,
+      "mean_sec": 1.325,
+      "max_sec": 19.066,
+      "limit_sec": 5.0,
+      "ewma_fallback": "mean",
+      "status": "OK"
+    },
+    {
+      "type": "ORDER_STATUS",
+      "count": 9950,
+      "errors": 0,
+      "mix_pct": 4.23,
+      "ewma_sec": null,
+      "mean_sec": 1.09,
+      "max_sec": 10.364,
+      "limit_sec": 5.0,
+      "ewma_fallback": "mean",
+      "status": "OK"
+    },
+    {
+      "type": "STOCK_LEVEL",
+      "count": 9809,
+      "errors": 0,
+      "mix_pct": 4.17,
+      "ewma_sec": null,
+      "mean_sec": 1.013,
+      "max_sec": 9.875,
+      "limit_sec": 20.0,
+      "ewma_fallback": "mean",
+      "status": "OK"
+    },
+    {
+      "type": "DELIVERY",
+      "count": 10012,
+      "errors": 0,
+      "mix_pct": 4.256,
+      "ewma_sec": null,
+      "mean_sec": 0.959,
+      "max_sec": 9.416,
+      "limit_sec": 5.0,
+      "ewma_fallback": "mean",
+      "status": "OK"
+    },
+    {
+      "type": "DELIVERY_BG",
+      "count": 6880,
+      "errors": 0,
+      "mix_pct": 0.0,
+      "ewma_sec": null,
+      "mean_sec": 598.776,
+      "max_sec": 1261.892,
+      "limit_sec": 85.0,
+      "ewma_fallback": "mean",
+      "status": "BREACH"
+    }
+  ]
+}

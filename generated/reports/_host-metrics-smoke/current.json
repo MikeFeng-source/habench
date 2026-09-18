@@ -1,0 +1,19 @@
+{
+  "experiment_id": "host-metrics-smoke",
+  "name": "host-metrics-smoke",
+  "phase": "COMPLETED",
+  "driver_type": "sysbench",
+  "report": {},
+  "verify": {
+    "passed": true
+  },
+  "environment": {
+    "connections": [
+      {
+        "url": "jdbc:postgresql://10.110.105.75:26267/defaultdb"
+      }
+    ],
+    "chaos": {}
+  },
+  "test_kind": "stress"
+}

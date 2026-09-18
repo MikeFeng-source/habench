@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Git commit-msg hook: enforce Conventional Commits for *new* commits only.
+# Install: ./scripts/install-githooks.sh
+# Does not rewrite history; merge/revert commits are allowed.
+
+set -euo pipefail
+
+msg_file="${1:-}"
+if [[ -z "${msg_file}" || ! -f "${msg_file}" ]]; then
+  echo "commit-msg: missing commit message file" >&2
+  exit 1
+fi
+
+# First non-comment, non-empty line is the subject.
+subject=""
+while IFS= read -r line || [[ -n "${line}" ]]; do
+  case "${line}" in
+    \#*) continue ;;
+  esac
+  if [[ -n "${line}" ]]; then
+    subject="${line}"
+    break
+  fi
+done < "${msg_file}"
+
+if [[ -z "${subject}" ]]; then
+  echo "commit-msg: empty commit message" >&2
+  exit 1
+fi
+
+# Allow merges / reverts / version tags used by release tooling.
+if [[ "${subject}" =~ ^Merge\  ]] \
+  || [[ "${subject}" =~ ^Revert\  ]] \
+  || [[ "${subject}" =~ ^Release\  ]]; then
+  exit 0
+fi
+
+# Reject bare / useless subjects (legacy habit we no longer accept).
+case "${subject}" in
+  fix|fix.|Fix|FIX|update|Update|wip|WIP|tmp|misc|changes)
+    echo "commit-msg: subject '${subject}' is too vague." >&2
+    echo "Use Conventional Commits, e.g.  fix(chaos): destroy multi-uid experiments" >&2
+    exit 1
+    ;;
+esac
+
+# type(scope)?: summary  — summary at least ~8 chars of substance after ": "
+if [[ ! "${subject}" =~ ^(feat|fix|docs|test|build|refactor|chore|perf|ci|style)(\([a-zA-Z0-9/_-]+\))?(!)?:\ .{8,} ]]; then
+  echo "commit-msg: subject must match Conventional Commits:" >&2
+  echo "  <type>(optional-scope): <imperative summary of at least 8 characters>" >&2
+  echo "  types: feat|fix|docs|test|build|refactor|chore|perf|ci|style" >&2
+  echo "got: ${subject}" >&2
+  exit 1
+fi
+
+exit 0

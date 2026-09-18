@@ -1,0 +1,85 @@
+# OPTIONAL vendor: TSBS write-only on KaiwuDB-style local 3-node (PG-wire).
+# Default TSBS sample: profiles/experiment-tsbs-local.example.yaml (postgresql).
+#
+# 集群：
+#   n1 seed  SQL 127.0.0.1:26367  HTTP 8091
+#   n2       SQL 127.0.0.1:26368  HTTP 8092
+#   n3       SQL 127.0.0.1:26369  HTTP 8093
+#
+# 运行：
+#   ./runExperiment.sh profiles/vendor/experiment-tsbs-kaiwudb-write-cluster-3node.example.yaml
+#
+experiment:
+  name: tsbs-write-cluster-3node
+  driver:
+    type: tsbs
+    propertiesFile: props.cluster.local
+    tsbs:
+      target: kaiwudb2.0
+      useCase: cpu-only
+      scale: 100
+      seed: 123
+      timestampStart: "2016-01-01T00:00:00Z"
+      timestampEnd: "2016-01-01T01:00:00Z"
+      logInterval: "10s"
+      generateData: true
+      gzipData: false
+      workers: 8
+      batchSize: 1000
+      reportingPeriodSec: 10
+      doCreateDb: true
+      dbName: tsbs_benchmark
+      user: root
+      password: ""
+      insertType: "9091"
+      prepareSize: 1000
+      columns: 10
+      partition: true
+      runQueries: false
+      # runQueries: true
+      # queryType: count-all   # smoke: count-all | single-groupby-* | lastpoint | cpu-max-*
+      # queryCount: 100
+  governor:
+    enabled: false
+    # targetTps: 5000   # when enabled: TsbsRateGovernor paces rows/s
+  phases:
+    warmingUpSec: 0
+    steadySec: 120
+    postSteadySec: 30
+    rampupMinsOverride: 0
+    recoveryStableSec: 15
+    recoveryTimeoutSec: 300
+  chaos:
+    enabled: false
+  snapshot:
+    enabled: false
+    # for accounting HA: tables: [tsbs_benchmark.cpu]
+  verify:
+    enabled: false
+    maxRowDelta: 0
+    maxRpoRequests: -1
+  connectionStrategy: round-robin
+  connectionRetries: 5
+  connectionRetryDelayMs: 2000
+  connections:
+    - name: db-n1
+      url: jdbc:postgresql://127.0.0.1:26367/defaultdb?sslmode=disable
+      driver: org.postgresql.Driver
+      user: root
+      password: ""
+      role: primary
+      failover: on-error
+    - name: db-n2
+      url: jdbc:postgresql://127.0.0.1:26368/defaultdb?sslmode=disable
+      driver: org.postgresql.Driver
+      user: root
+      password: ""
+      role: replica
+      failover: on-error
+    - name: db-n3
+      url: jdbc:postgresql://127.0.0.1:26369/defaultdb?sslmode=disable
+      driver: org.postgresql.Driver
+      user: root
+      password: ""
+      role: replica
+      failover: on-error

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>跨库性能对比报告</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 24px; color: #202124; }
+    table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+    th, td { border: 1px solid #dadce0; padding: 8px 10px; text-align: left; font-size: 13px; }
+    th { background: #f8f9fa; }
+    code { font-size: 12px; word-break: break-all; }
+    .meta { color: #5f6368; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h1>跨库性能对比报告</h1>
+  <p class="meta">生成时间：2026-08-17 09:46:17 +0800 · 样本数：7</p>
+  <h2>对比表</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>库 / 标签</th><th>数据库</th><th>压测场景</th><th>类型</th>
+        <th>并发</th><th>端点</th><th>初始化时长</th><th>初始化数据量</th>
+        <th>峰值 TPS</th><th>平均 TPS</th>
+        <th>峰值 tpmC</th><th>平均 tpmC</th>
+        <th>平均 SQL ops/s</th><th>峰值 SQL ops/s</th>
+        <th>SELECT/INSERT/UPDATE/DELETE avg</th>
+        <th>语句延迟 Max avg/peak ms</th><th>语句条数</th>
+        <th>RTO</th><th>RPO(行)</th><th>校验</th><th>故障类型</th>
+        <th>结论</th><th>单库报告</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Yugabyte</td><td>YugabyteDB</td><td>Sysbench OLTP（mixed OLTP） · 压力</td><td>压力测试（不限速，测极限吞吐）</td><td>8</td><td>10.110.105.75:5433, 10.110.105.76:5433, 10.110.105.77:5433</td><td>679 ms（跳过灌数，仅检查已有 schema）</td><td>4 表 × 1000 行/表 ≈ 4,000 行（schema 灌数）</td><td>—</td><td>—</td><td>—</td><td>1.0</td><td>—</td><td>—</td><td>—/—/—/—</td><td>—/—</td><td>0</td><td>—</td><td>0</td><td>PASS</td><td>—</td><td>通过（TPS 51.3）</td><td><a href="/data/fyx/benchmark/generated/reports/sysbench-yugabyte-stress-mock-1m-20260817013633/report.html">report.html</a></td></tr><tr><td>PostgreSQL</td><td>PostgreSQL</td><td>Sysbench OLTP（mixed OLTP） · 压力</td><td>压力测试（不限速，测极限吞吐）</td><td>8</td><td>10.110.105.75:5432</td><td>1.8 s（跳过灌数，仅检查已有 schema）</td><td>4 表 × 1000 行/表 ≈ 4,000 行（schema 灌数）</td><td>—</td><td>—</td><td>—</td><td>1.0</td><td>—</td><td>—</td><td>—/—/—/—</td><td>—/—</td><td>0</td><td>—</td><td>0</td><td>PASS</td><td>—</td><td>通过（TPS 56507.3）</td><td><a href="/data/fyx/benchmark/generated/reports/sysbench-postgresql-stress-mock-1m-20260817013755/report.html">report.html</a></td></tr><tr><td>MySQL</td><td>MySQL</td><td>Sysbench OLTP（mixed OLTP） · 压力</td><td>压力测试（不限速，测极限吞吐）</td><td>8</td><td>10.110.105.75:3306</td><td>205 ms（跳过灌数，仅检查已有 schema）</td><td>4 表 × 1000 行/表 ≈ 4,000 行（schema 灌数）</td><td>—</td><td>—</td><td>—</td><td>1.0</td><td>—</td><td>—</td><td>—/—/—/—</td><td>—/—</td><td>0</td><td>—</td><td>0</td><td>PASS</td><td>—</td><td>通过（TPS 38428.5）</td><td><a href="/data/fyx/benchmark/generated/reports/sysbench-mysql-stress-mock-1m-20260817013918/report.html">report.html</a></td></tr><tr><td>TiDB</td><td>TiDB</td><td>Sysbench OLTP（mixed OLTP） · 压力</td><td>压力测试（不限速，测极限吞吐）</td><td>8</td><td>10.110.105.75:4000, 10.110.105.76:4000, 10.110.105.77:4000</td><td>341 ms（跳过灌数，仅检查已有 schema）</td><td>4 表 × 1000 行/表 ≈ 4,000 行（schema 灌数）</td><td>—</td><td>—</td><td>—</td><td>1.0</td><td>—</td><td>—</td><td>—/—/—/—</td><td>—/—</td><td>0</td><td>—</td><td>0</td><td>PASS</td><td>—</td><td>通过（TPS 5597.7）</td><td><a href="/data/fyx/benchmark/generated/reports/sysbench-tidb-stress-mock-1m-20260817014040/report.html">report.html</a></td></tr><tr><td>OceanBase</td><td>OceanBase</td><td>Sysbench OLTP（mixed OLTP） · 压力</td><td>压力测试（不限速，测极限吞吐）</td><td>8</td><td>10.110.105.75:2881, 10.110.105.76:2881, 10.110.105.77:2881</td><td>1.4 s（跳过灌数，仅检查已有 schema）</td><td>4 表 × 1000 行/表 ≈ 4,000 行（schema 灌数）</td><td>—</td><td>—</td><td>—</td><td>1.0</td><td>—</td><td>—</td><td>—/—/—/—</td><td>—/—</td><td>0</td><td>—</td><td>0</td><td>PASS</td><td>—</td><td>通过（TPS 12899.5）</td><td><a href="/data/fyx/benchmark/generated/reports/sysbench-oceanbase-stress-mock-1m-20260817014202/report.html">report.html</a></td></tr><tr><td>CockroachDB</td><td>CockroachDB</td><td>Sysbench OLTP（mixed OLTP） · 压力</td><td>压力测试（不限速，测极限吞吐）</td><td>8</td><td>10.110.105.75:26367, 10.110.105.76:26368, 10.110.105.77:26369</td><td>1.7 s（跳过灌数，仅检查已有 schema）</td><td>4 表 × 1000 行/表 ≈ 4,000 行（schema 灌数）</td><td>—</td><td>—</td><td>—</td><td>1.0</td><td>—</td><td>—</td><td>—/—/—/—</td><td>—/—</td><td>0</td><td>—</td><td>0</td><td>PASS</td><td>—</td><td>通过（TPS 5217.2）</td><td><a href="/data/fyx/benchmark/generated/reports/sysbench-cockroachdb-stress-mock-1m-20260817014324/report.html">report.html</a></td></tr><tr><td>KaiwuDB</td><td>KaiwuDB</td><td>Sysbench OLTP（mixed OLTP） · 压力</td><td>压力测试（不限速，测极限吞吐）</td><td>8</td><td>10.110.105.75:26267, 10.110.105.76:26268, 10.110.105.77:26269</td><td>10.5 s（跳过灌数）</td><td>4 表 × 1000 行/表 ≈ 4,000 行（schema 灌数）</td><td>—</td><td>—</td><td>—</td><td>1.0</td><td>—</td><td>—</td><td>—/—/—/—</td><td>—/—</td><td>0</td><td>—</td><td>0</td><td>PASS</td><td>—</td><td>通过（TPS 3568.1）</td><td><a href="/data/fyx/benchmark/generated/reports/sysbench-kaiwudb-stress-mock-1m-20260817014448/report.html">report.html</a></td></tr>
+    </tbody>
+  </table>
+  
+  
+  <h2>主机资源使用对比（压测窗口）</h2><table><thead><tr><th>库 / 标签</th><th>采集主机数</th><th>CPU avg/max %</th><th>内存 avg/max %</th><th>磁盘读</th><th>磁盘写</th></tr></thead><tbody><tr><td>Yugabyte</td><td>0</td><td>— / —</td><td>— / —</td><td>—</td><td>—</td></tr><tr><td>PostgreSQL</td><td>0</td><td>— / —</td><td>— / —</td><td>—</td><td>—</td></tr><tr><td>MySQL</td><td>0</td><td>— / —</td><td>— / —</td><td>—</td><td>—</td></tr><tr><td>TiDB</td><td>0</td><td>— / —</td><td>— / —</td><td>—</td><td>—</td></tr><tr><td>OceanBase</td><td>0</td><td>— / —</td><td>— / —</td><td>—</td><td>—</td></tr><tr><td>CockroachDB</td><td>0</td><td>— / —</td><td>— / —</td><td>—</td><td>—</td></tr><tr><td>KaiwuDB</td><td>0</td><td>— / —</td><td>— / —</td><td>—</td><td>—</td></tr></tbody></table><p class="meta">来自各单库 host_metrics/*/metrics.csv（跨主机样本合并）。</p>
+  <h2>数据目录占用对比</h2><table><thead><tr><th>库 / 标签</th><th>初始目录</th><th>结束目录</th><th>目录增长</th><th>写入 IO（累计）</th><th>压缩比</th></tr></thead><tbody><tr><td>Yugabyte</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr><td>PostgreSQL</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr><td>MySQL</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr><td>TiDB</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr><td>OceanBase</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr><td>CockroachDB</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr><td>KaiwuDB</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr></tbody></table><p class="meta">来自 datadir_size.json；mixed OLTP 不计算压缩比。写入 IO 为压测窗口磁盘写字节累计。</p><h3>OceanBase clog 说明</h3><p class="meta"><code>clog</code> 是 redo/提交日志（类似 WAL），部署时 <strong>预分配</strong> 可达数百 GB/节点，不是业务数据。本批 ※ 为整树 <code>du</code>（含 clog），体积虚高；正式对比只看 <code>data/sstable</code> + <code>data/slog</code>。</p>
+  
+  <h2>语句统计（各库 Top by 平均延迟）</h2>
+<h3>Yugabyte（共 0 条）</h3>
+<p>无语句快照。</p>
+<h3>PostgreSQL（共 0 条）</h3>
+<p>无语句快照。</p>
+<h3>MySQL（共 0 条）</h3>
+<p>无语句快照。</p>
+<h3>TiDB（共 0 条）</h3>
+<p>无语句快照。</p>
+<h3>OceanBase（共 0 条）</h3>
+<p>无语句快照。</p>
+<h3>CockroachDB（共 0 条）</h3>
+<p>无语句快照。</p>
+<h3>KaiwuDB（共 0 条）</h3>
+<p>无语句快照。</p>
+  <h2>说明</h2>
+  <ul>
+    <li>压力报告以峰值/平均 TPS 为主；TPC-C 另含峰值/平均 tpmC（≡ NOPM）；稳态/HA 报告另含 RTO/RPO。</li>
+    <li>SQL ops / 延迟来自单库 <code>driver_sql.json</code>（发压端 Monitor 指标）。</li>
+    <li>主机资源 / 目录占用来自 <code>host_metrics/</code> 与 <code>datadir_size.json</code>。</li>
+    <li>语句统计来自单库 <code>statements.json</code>；无 sidecar 时「语句条数」为 0。</li>
+    <li>对比 JSON：<code>compare.json</code>（含 run_id / source_ref / ha / 语句延迟）；批量证据：<code>evidence_bundle.json</code>。</li>
+    <li>单库导出：<code>evidence.json</code>（由 generate_ha_report.py 或 export_evidence.py 生成）。</li>
+  </ul>
+</body>
+</html>

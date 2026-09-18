@@ -1,0 +1,13 @@
+{
+  "host": "server75",
+  "experiment_id": "tpcc-postgresql-wh10-stress-1h-20260826023413",
+  "data_paths": [],
+  "disk_device": "sdc",
+  "interval_sec": 10,
+  "started_at_ms": 1787711653918,
+  "stopped_at_ms": 1787715214231,
+  "bytes_before": {"_total":0},
+  "bytes_after": {"_total":0},
+  "disk_read_bytes_total": 14889001,
+  "disk_write_bytes_total": 51478003742
+}

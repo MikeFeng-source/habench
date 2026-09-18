@@ -1,0 +1,23 @@
+{
+  "experiment_id": "smoke",
+  "data_paths": [
+    "/tmp"
+  ],
+  "algorithms": [
+    "snappy"
+  ],
+  "nodes": [
+    {
+      "host": "10.110.105.75",
+      "bytes_before": 1000,
+      "bytes_after": 5000,
+      "disk_device": "sda"
+    }
+  ],
+  "cluster_bytes_before": 1000,
+  "cluster_bytes_after": 5000,
+  "growth_bytes": 4000,
+  "logical_bytes": 20000,
+  "compression_ratio": 4.0,
+  "note": "smoke"
+}

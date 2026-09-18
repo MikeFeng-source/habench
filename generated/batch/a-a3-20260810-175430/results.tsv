@@ -1,0 +1,6 @@
+PostgreSQL-wh50|tpcc-postgresql-wh50-stress-1h|DRY|rc=0|
+MySQL-wh50|tpcc-mysql-wh50-stress-1h|DRY|rc=0|
+TiDB-wh50|tpcc-tidb-wh50-stress-1h|DRY|rc=0|
+PostgreSQL-wh100|tpcc-postgresql-wh100-stress-1h|DRY|rc=0|
+MySQL-wh100|tpcc-mysql-wh100-stress-1h|DRY|rc=0|
+TiDB-wh100|tpcc-tidb-wh100-stress-1h|DRY|rc=0|

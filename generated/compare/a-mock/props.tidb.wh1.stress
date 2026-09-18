@@ -1,0 +1,35 @@
+# A-suite MOCK TPC-C props — warehouses=1, ~1min (think/keying=0)
+# NOT for formal compare; path relative to target/run
+db=tidb
+driver=com.mysql.cj.jdbc.Driver
+application=Generic
+conn=jdbc:mysql://10.110.105.75:4000/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&rewriteBatchedStatements=true&tcpKeepAlive=true&connectTimeout=2000&socketTimeout=120000
+user=root
+password=
+uiEnabled=false
+uiPort=8080
+warehouses=1
+useWarehouseFrom=-1
+useWarehouseTo=-1
+loadWorkers=1
+monkeys=1
+sutThreads=4
+maxDeliveryBGThreads=1
+maxDeliveryBGPerWarehouse=1
+rampupMins=0
+rampupSUTMins=0
+rampupTerminalMins=0
+runMins=1
+reportIntervalSecs=5
+restartSUTThreadProbability=0.0
+keyingTimeMultiplier=0.0
+thinkTimeMultiplier=0.0
+terminalMultiplier=1
+traceTerminalIO=false
+paymentWeight=43.2
+orderStatusWeight=4.2
+deliveryWeight=4.2
+stockLevelWeight=4.2
+rollbackPercent=1.01
+resultDirectory=my_result_%tY-%tm-%td_%tH%tM%tS
+reportScript=./generateReport.py -t report_simple.html

@@ -1,0 +1,36 @@
+{
+  "experiment_id": "sysbench-mysql-stress-is80s20-128-2h-20260806095949",
+  "data_paths": [
+    "/data/fyx/ssd/mysql-data"
+  ],
+  "algorithms": [
+    "zlib",
+    "lz4",
+    "zstd"
+  ],
+  "nodes": [
+    {
+      "host": "server75",
+      "bytes_before": 9329342315,
+      "bytes_after": 19331076437,
+      "growth_bytes": 10001734122,
+      "disk_read_bytes_total": 442634460,
+      "disk_write_bytes_total": 253222469723,
+      "compression_ratio": null,
+      "disk_device": "sdc",
+      "data_paths": [
+        "/data/fyx/ssd/mysql-data"
+      ],
+      "metrics_csv": true
+    }
+  ],
+  "cluster_bytes_before": 9329342315,
+  "cluster_bytes_after": 19331076437,
+  "growth_bytes": 10001734122,
+  "disk_read_bytes_total": 442634460,
+  "disk_write_bytes_total": 253222469723,
+  "original_bytes": null,
+  "compression_ratio": null,
+  "note": "non-insert / mixed workload: report directory usage only; compression_ratio is not computed",
+  "pure_insert": false
+}

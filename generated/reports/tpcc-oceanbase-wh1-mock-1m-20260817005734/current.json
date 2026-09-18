@@ -1,0 +1,176 @@
+{
+  "experiment_id": "tpcc-oceanbase-wh1-mock-1m-20260817005734",
+  "name": "tpcc-oceanbase-wh1-mock-1m",
+  "driver_type": "tpcc",
+  "prepare_schema": false,
+  "recreate_schema": false,
+  "phase": "COMPLETED",
+  "steady_tps": 103.5,
+  "baseline_success_count": 952,
+  "post_success_count": 8427,
+  "chaos_enabled": false,
+  "insert_ha_verify": false,
+  "chaos": {
+    "mode": "noop",
+    "scenario": "kill-db-process",
+    "target_host": "",
+    "destroyed": false
+  },
+  "environment": {
+    "connection_strategy": "round-robin",
+    "connections": [
+      {
+        "name": "db-n1",
+        "url": "jdbc:mysql://10.110.105.75:2881/test?useSSL\u003dfalse\u0026allowPublicKeyRetrieval\u003dtrue\u0026useServerPrepStmts\u003dtrue\u0026cachePrepStmts\u003dtrue\u0026prepStmtCacheSize\u003d256\u0026prepStmtCacheSqlLimit\u003d2048\u0026rewriteBatchedStatements\u003dtrue\u0026useUnicode\u003dtrue\u0026characterEncoding\u003dutf-8\u0026connectTimeout\u003d2000\u0026socketTimeout\u003d120000",
+        "driver": "com.mysql.cj.jdbc.Driver",
+        "user": "root@sys",
+        "role": "primary"
+      },
+      {
+        "name": "db-n2",
+        "url": "jdbc:mysql://10.110.105.76:2881/test?useSSL\u003dfalse\u0026allowPublicKeyRetrieval\u003dtrue\u0026useServerPrepStmts\u003dtrue\u0026cachePrepStmts\u003dtrue\u0026prepStmtCacheSize\u003d256\u0026prepStmtCacheSqlLimit\u003d2048\u0026rewriteBatchedStatements\u003dtrue\u0026useUnicode\u003dtrue\u0026characterEncoding\u003dutf-8\u0026connectTimeout\u003d2000\u0026socketTimeout\u003d120000",
+        "driver": "com.mysql.cj.jdbc.Driver",
+        "user": "root@sys",
+        "role": "replica"
+      },
+      {
+        "name": "db-n3",
+        "url": "jdbc:mysql://10.110.105.77:2881/test?useSSL\u003dfalse\u0026allowPublicKeyRetrieval\u003dtrue\u0026useServerPrepStmts\u003dtrue\u0026cachePrepStmts\u003dtrue\u0026prepStmtCacheSize\u003d256\u0026prepStmtCacheSqlLimit\u003d2048\u0026rewriteBatchedStatements\u003dtrue\u0026useUnicode\u003dtrue\u0026characterEncoding\u003dutf-8\u0026connectTimeout\u003d2000\u0026socketTimeout\u003d120000",
+        "driver": "com.mysql.cj.jdbc.Driver",
+        "user": "root@sys",
+        "role": "replica"
+      }
+    ],
+    "chaos": {
+      "ssh_user": "root",
+      "ssh_port": 2233,
+      "ssh_identity_file": "",
+      "cycle_interval_sec": 0,
+      "recover_command": "",
+      "blade_targets": []
+    }
+  },
+  "governor": {
+    "enabled": false,
+    "targetTps": 0
+  },
+  "workload": {
+    "driver_type": "tpcc",
+    "properties_file": "../../generated/compare/a-mock/props.oceanbase.wh1.stress",
+    "prepare_schema": false,
+    "recreate_schema": false,
+    "phases": {
+      "load_duration_sec": 0,
+      "warming_up_sec": 10,
+      "steady_sec": 40
+    },
+    "jdbc_endpoint_count": 3
+  },
+  "test_kind": "stress",
+  "timeline": [
+    {
+      "phase": "CREATED",
+      "ts": 1786928254578,
+      "message": "experiment created"
+    },
+    {
+      "phase": "PREPARING",
+      "ts": 1786928254578,
+      "message": "driver.prepare()"
+    },
+    {
+      "phase": "PREPARING",
+      "ts": 1786928257573,
+      "message": "host metrics collector started on 3 node(s)"
+    },
+    {
+      "phase": "WARMING_UP",
+      "ts": 1786928257573,
+      "message": "starting load + governor"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1786928267590,
+      "message": "baseline window"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1786928325602,
+      "message": "steady TPS baseline\u003d103.5"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1786928325603,
+      "message": "chaos disabled, skipping fault phases"
+    },
+    {
+      "phase": "STEADY_POST",
+      "ts": 1786928325603,
+      "message": "post-steady without fault"
+    },
+    {
+      "phase": "VERIFYING",
+      "ts": 1786928335603,
+      "message": "consistency + RPO/RTO"
+    },
+    {
+      "phase": "COMPLETED",
+      "ts": 1786928335607,
+      "message": "experiment completed"
+    }
+  ],
+  "markers": [
+    {
+      "ts": 1786928254578,
+      "label": "已创建",
+      "kind": "phase"
+    },
+    {
+      "ts": 1786928254578,
+      "label": "准备",
+      "kind": "phase"
+    },
+    {
+      "ts": 1786928257573,
+      "label": "预热",
+      "kind": "phase"
+    },
+    {
+      "ts": 1786928267590,
+      "label": "稳态基线",
+      "kind": "phase"
+    },
+    {
+      "ts": 1786928325603,
+      "label": "恢复后稳态",
+      "kind": "phase"
+    },
+    {
+      "ts": 1786928335603,
+      "label": "一致性验证",
+      "kind": "phase"
+    },
+    {
+      "ts": 1786928335607,
+      "label": "完成",
+      "kind": "phase"
+    }
+  ],
+  "report": {
+    "rto_ms": -1,
+    "node_restart_ms": -1,
+    "rpo_requests": 0,
+    "rpo_data_rows": 0,
+    "accounted_inserts": 0,
+    "verify_passed": true,
+    "verify_message": "verify disabled",
+    "steady_tps": 103.5
+  },
+  "verify": {
+    "passed": true,
+    "message": "verify disabled",
+    "rpo_requests": 0,
+    "diffs": []
+  },
+  "source_yaml_path": "/data/fyx/benchmark/generated/compare/a-mock/tpcc-oceanbase-wh1-mock-1m.yaml"
+}

@@ -1,0 +1,39 @@
+# Network delay fault via ChaosBlade (reversible; auto-destroy after recovery).
+experiment:
+  name: tpcc-chaosblade-network-delay
+  driver:
+    type: tpcc
+    propertiesFile: props.postgresql.local
+  governor:
+    enabled: true
+    nopmLimitPerWarehouse: 12.86
+  phases:
+    warmingUpSec: 90
+    steadySec: 45
+    postSteadySec: 45
+    rampupMinsOverride: 1
+    recoveryStableSec: 20
+    recoveryTimeoutSec: 300
+  chaos:
+    enabled: true
+    mode: chaosblade
+    scenario: network-delay
+    bladePath: blade
+    targetHost: ""
+    networkInterface: eth0
+    delayTimeMs: "5000"
+    localPort: "5432"
+    autoDestroy: true
+  snapshot:
+    enabled: true
+  verify:
+    enabled: true
+    maxRowDelta: 0
+  connections:
+    - name: db-primary
+      url: jdbc:postgresql://127.0.0.1:5432/postgres?sslmode=disable
+      driver: org.postgresql.Driver
+      user: postgres
+      password: postgres
+      role: primary
+      failover: on-error

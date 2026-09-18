@@ -1,0 +1,13 @@
+{
+  "host": "server76",
+  "experiment_id": "sysbench-oceanbase-stress-128-30m-20260804130104",
+  "data_paths": ["/data/fyx/ssd/oceanbase"],
+  "disk_device": "ubuntu--vg-ubuntu--lv",
+  "interval_sec": 10,
+  "started_at_ms": 1785819713500,
+  "stopped_at_ms": 1785821435463,
+  "bytes_before": {"/data/fyx/ssd/oceanbase":292012036129,"_total":292012036129},
+  "bytes_after": {"/data/fyx/ssd/oceanbase":292012101665,"_total":292012101665},
+  "disk_read_bytes_total": 0,
+  "disk_write_bytes_total": 0
+}

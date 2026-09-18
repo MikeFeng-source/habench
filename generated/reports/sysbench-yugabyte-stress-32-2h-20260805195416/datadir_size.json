@@ -1,0 +1,63 @@
+{
+  "experiment_id": "sysbench-yugabyte-stress-32-2h-20260805195416",
+  "data_paths": [
+    "/data/fyx/ssd/yugabyte"
+  ],
+  "algorithms": [
+    "lz4",
+    "snappy",
+    "zlib"
+  ],
+  "nodes": [
+    {
+      "host": "10.110.105.75",
+      "disk_device": "sdc",
+      "data_paths": [
+        "/data/fyx/ssd/yugabyte"
+      ],
+      "bytes_before": 1321541356,
+      "bytes_after": 2484980098,
+      "growth_bytes": 1163438742,
+      "disk_read_bytes_total": 69386596,
+      "disk_write_bytes_total": 22439640995,
+      "compression_ratio": 19.287342070477486,
+      "metrics_csv": true
+    },
+    {
+      "host": "10.110.105.76",
+      "disk_device": "dm-0",
+      "data_paths": [
+        "/data/fyx/ssd/yugabyte"
+      ],
+      "bytes_before": 1300313557,
+      "bytes_after": 2476952266,
+      "growth_bytes": 1176638709,
+      "disk_read_bytes_total": 237154309,
+      "disk_write_bytes_total": 22448443379,
+      "compression_ratio": 19.078450511014083,
+      "metrics_csv": true
+    },
+    {
+      "host": "10.110.105.77",
+      "disk_device": "dm-1",
+      "data_paths": [
+        "/data/fyx/ssd/yugabyte"
+      ],
+      "bytes_before": 1301615300,
+      "bytes_after": 2477043712,
+      "growth_bytes": 1175428412,
+      "disk_read_bytes_total": 31952329,
+      "disk_write_bytes_total": 23178567589,
+      "compression_ratio": 19.719250744978588,
+      "metrics_csv": true
+    }
+  ],
+  "cluster_bytes_before": 3923470213,
+  "cluster_bytes_after": 7438976076,
+  "growth_bytes": 3515505863,
+  "disk_read_bytes_total": 338493234,
+  "disk_write_bytes_total": 68066651963,
+  "original_bytes": 68066651963,
+  "compression_ratio": 19.361837133992,
+  "note": "compression_ratio \u003d original_bytes / (cluster_bytes_after - cluster_bytes_before); original_bytes defaults to integrated disk_write_bytes_total (user write IO), or report.logicalDataBytes when set. bytes_before is taken after prepare (recreateSchema drop/load completed)."
+}

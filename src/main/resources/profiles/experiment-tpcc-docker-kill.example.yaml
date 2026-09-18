@@ -1,0 +1,46 @@
+# Docker mode: auto-start sample 3-node PostgreSQL layout, inject fault via docker CLI.
+# Prerequisites: docker + docker compose
+experiment:
+  name: tpcc-docker-kill
+  driver:
+    type: tpcc
+    propertiesFile: props.postgresql.local
+  governor:
+    enabled: true
+    nopmLimitPerWarehouse: 12.86
+    adjustIntervalSec: 10
+  phases:
+    warmingUpSec: 90
+    steadySec: 60
+    postSteadySec: 45
+    rampupMinsOverride: 1
+    recoveryStableSec: 30
+    recoveryTimeoutSec: 600
+    degradeDetectTimeoutSec: 180
+  chaos:
+    enabled: true
+    mode: docker
+    scenario: docker-stop-container
+    dockerComposeFile: deploy/docker/docker-compose.sample-3node.yml
+    dockerProjectName: habench-db
+    containerPrefix: habench-db
+    targetContainer: habench-db-node1
+    sqlPortBase: 5432
+    # empty dockerInitBinary = skip vendor cluster init (PostgreSQL)
+    autoStartCluster: true
+    autoStopCluster: false
+    autoRecoverContainer: true
+    autoDestroy: true
+  snapshot:
+    enabled: true
+  verify:
+    enabled: true
+    maxRowDelta: 500
+  connections:
+    - name: db-primary
+      url: jdbc:postgresql://127.0.0.1:5432/postgres?sslmode=disable
+      driver: org.postgresql.Driver
+      user: postgres
+      password: postgres
+      role: primary
+      failover: on-error

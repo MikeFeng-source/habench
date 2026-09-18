@@ -1,0 +1,13 @@
+{
+  "host": "server76",
+  "experiment_id": "tpcc-cockroachdb-wh10-stress-1h-20260819000831",
+  "data_paths": [],
+  "disk_device": "dm-0",
+  "interval_sec": 10,
+  "started_at_ms": 1787099466512,
+  "stopped_at_ms": 1787103088024,
+  "bytes_before": {"_total":0},
+  "bytes_after": {"_total":0},
+  "disk_read_bytes_total": 18468926,
+  "disk_write_bytes_total": 3231846363
+}

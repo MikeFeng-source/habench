@@ -1,0 +1,94 @@
+# L0 fixture: Sysbench + Accounting HA + ChaosBlade (KaiwuDB / PG-wire shape).
+# Fake hosts / injectCommand — no live cluster required for unit smoke.
+experiment:
+  name: sysbench-kaiwudb-ha-smoke
+  driver:
+    type: sysbench
+    propertiesFile: props.cluster.local
+    sysbench:
+      tables: 4
+      tableSize: 1000
+      threads: 4
+      reportIntervalSec: 10
+      rangeSize: 100
+      recreateSchema: true
+      tablePrefix: sbtest
+      mix:
+        pointSelect: 0
+        simpleRange: 0
+        sumRange: 0
+        orderRange: 0
+        distinctRange: 0
+        indexUpdate: 0
+        nonIndexUpdate: 0
+        delete: 0
+        insert: 100
+  governor:
+    enabled: true
+    targetTps: 100
+    adjustIntervalSec: 30
+  phases:
+    loadDurationSec: 120
+    warmingUpSec: 10
+    warmupEarlyExit: false
+    steadySec: 0
+    postSteadySec: 15
+    recoveryStableSec: 10
+    recoveryTimeoutSec: 120
+    degradeDetectTimeoutSec: 30
+    quiesceBeforeFault: false
+    quiesceDrainSec: 5
+    rpoSettleSec: 15
+  chaos:
+    enabled: true
+    mode: chaosblade
+    scenario: kill-db-process
+    bladePath: blade
+    sshUser: root
+    sshPort: 22
+    signal: "9"
+    autoDestroy: false
+    targetSelection: random
+    cycleIntervalSec: 60
+    cycleCount: 0
+    recoverVerifyTimeoutSec: 120
+    bladeTargets:
+      - bladeTarget: remote
+        targetHost: 10.0.0.31
+        processName: kwbase
+        injectCommand: "true"
+        recoverCommand: "true"
+      - bladeTarget: remote
+        targetHost: 10.0.0.32
+        processName: kwbase
+        injectCommand: "true"
+        recoverCommand: "true"
+      - bladeTarget: remote
+        targetHost: 10.0.0.33
+        processName: kwbase
+        injectCommand: "true"
+        recoverCommand: "true"
+  snapshot:
+    enabled: true
+    tables:
+      - sbtest1
+      - sbtest2
+      - sbtest3
+      - sbtest4
+  verify:
+    enabled: true
+    maxRowDelta: 2
+    maxRpoRequests: -1
+    accountingHa: true
+    rpoWindow: per-fault
+  connectionStrategy: multi-host
+  connectionRetries: 3
+  connectionRetryDelayMs: 500
+  connections:
+    - name: cluster
+      url: jdbc:postgresql://10.0.0.31:26267,10.0.0.32:26268,10.0.0.33:26269/defaultdb?sslmode=disable&loadBalanceHosts=true&targetServerType=any
+      driver: org.postgresql.Driver
+      user: root
+      password: ""
+      role: primary
+      failover: on-error

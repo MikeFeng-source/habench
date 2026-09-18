@@ -1,0 +1,41 @@
+# Minimal TPC-C + noop chaos smoke (CI / Failsafe).
+# Schema/data are bootstrapped by ExperimentOrchestratorSmokeIT before run.
+# JDBC URL and props file path are patched at runtime.
+experiment:
+  name: tpcc-noop-smoke
+  driver:
+    type: tpcc
+    propertiesFile: props.tpcc-smoke
+    prepareSchema: true
+  governor:
+    enabled: false
+  phases:
+    warmingUpSec: 3
+    steadySec: 8
+    postSteadySec: 2
+    recoveryStableSec: 3
+    recoveryTimeoutSec: 30
+    degradeDetectTimeoutSec: 15
+    quiesceDrainSec: 2
+    rampupMinsOverride: 0
+    runMinsOverride: 1
+  chaos:
+    enabled: true
+    mode: noop
+  snapshot:
+    enabled: false
+  verify:
+    enabled: true
+    maxRowDelta: 0
+    maxRpoRequests: -1
+  connectionStrategy: failover
+  connectionRetries: 3
+  connectionRetryDelayMs: 500
+  connections:
+    - name: smoke-pg
+      url: jdbc:postgresql://127.0.0.1:5432/postgres?sslmode=disable
+      driver: org.postgresql.Driver
+      user: test
+      password: test
+      role: primary
+      failover: on-error

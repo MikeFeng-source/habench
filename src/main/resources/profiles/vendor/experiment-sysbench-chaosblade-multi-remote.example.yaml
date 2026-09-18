@@ -1,0 +1,108 @@
+# OPTIONAL vendor / lab profile — see profiles/vendor/README.md
+#
+# Sysbench + ChaosBlade: cyclic faults on one random node every n seconds.
+#
+# Cycle (cycleIntervalSec = n):
+#   wait n → inject random node → wait n → recover node → repeat until load ends.
+#
+# For kill-process-by-pid (irreversible), set recoverCommand to restart the DB process on that host.
+#
+# Prerequisites per node:
+#   ssh root@<host> blade version
+#   ssh root@<host> pidof <db-process>
+#
+#   ./runExperiment.sh profiles/experiment-sysbench-chaosblade-multi-remote.example.yaml
+#
+experiment:
+  name: sysbench-chaosblade-multi-remote
+  driver:
+    type: sysbench
+    propertiesFile: props.cluster.local
+    sysbench:
+      tables: 4
+      tableSize: 10000
+      threads: 8
+      reportIntervalSec: 10
+      rangeSize: 100
+      recreateSchema: true
+      tablePrefix: sbtest
+      mix:
+        pointSelect: 0
+        simpleRange: 0
+        sumRange: 0
+        orderRange: 0
+        distinctRange: 0
+        indexUpdate: 0
+        nonIndexUpdate: 0
+        delete: 0
+        insert: 100
+  governor:
+    enabled: true
+    targetTps: 200
+    adjustIntervalSec: 30
+    minThinkMultiplier: 0.85
+    maxThinkMultiplier: 1.15
+  phases:
+    loadDurationSec: 600
+    warmingUpSec: 120
+    warmupEarlyExit: false
+    steadySec: 0
+    postSteadySec: 45
+    recoveryStableSec: 30
+    recoveryTimeoutSec: 600
+    degradeDetectTimeoutSec: 120
+  chaos:
+    enabled: true
+    mode: chaosblade
+    scenario: kill-process-by-pid
+    bladePath: blade
+    sshUser: root
+    sshPort: 22
+    signal: "9"
+    autoDestroy: false
+    targetSelection: random
+    cycleIntervalSec: 60
+    cycleCount: 0
+    recoverCommand: "systemctl start <db-service> || true"
+    bladeTargets:
+      - bladeTarget: remote
+        targetHost: 10.110.105.206
+        processIds:
+          - "12345"
+          - "12346"
+      - bladeTarget: remote
+        targetHost: 10.110.105.76
+        processId: "23456"
+      - bladeTarget: remote
+        targetHost: 10.110.105.77
+        processIds:
+          - "34567"
+  snapshot:
+    enabled: false
+  verify:
+    enabled: false
+  connectionStrategy: round-robin
+  connectionRetries: 5
+  connectionRetryDelayMs: 2000
+  connections:
+    - name: db-n1
+      url: jdbc:postgresql://10.110.105.206:26367/defaultdb?sslmode=disable
+      driver: org.postgresql.Driver
+      user: root
+      password: ""
+      role: primary
+      failover: on-error
+    - name: db-n2
+      url: jdbc:postgresql://10.110.105.76:26367/defaultdb?sslmode=disable
+      driver: org.postgresql.Driver
+      user: root
+      password: ""
+      role: replica
+      failover: on-error
+    - name: db-n3
+      url: jdbc:postgresql://10.110.105.77:26367/defaultdb?sslmode=disable
+      driver: org.postgresql.Driver
+      user: root
+      password: ""
+      role: replica
+      failover: on-error

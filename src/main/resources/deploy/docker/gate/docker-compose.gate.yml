@@ -1,0 +1,121 @@
+# habench laboratory gate — JDBC target DBs (NOT for published perf reports).
+#
+# Purpose: multi-vendor connectivity + short noop experiments so ci-gate / L2 smoke
+# can verify drivers and experiment YAML against real endpoints.
+#
+# Runner: container kaiwu_dev (8dee81fb2586) with JDK/Maven + this repo mounted.
+# Targets: sibling containers on the default bridge; reach via host gateway 172.17.0.1
+#          (or host published ports from the runner / host).
+#
+#   ./scripts/gate/up-targets.sh
+#   ./scripts/gate/wait-targets.sh
+#   ./scripts/gate/run-lab-gate.sh
+#
+# Profiles:
+#   default  — postgres + mysql + tdengine  (always on for lab gate)
+#   tidb     — TiDB playground (single container; JDBC smoke only)
+#   oceanbase— OceanBase CE all-in-one (slow first start; optional)
+#
+# KaiwuDB is NOT in this compose (heavy / lab-specific). Point GATE_KAIWUDB_JDBC
+# at an existing cluster, or skip that check.
+
+name: habench-gate
+
+services:
+  gate-postgres:
+    image: postgres:16
+    container_name: habench-gate-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    ports:
+      - "15432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - gate-pg-data:/var/lib/postgresql/data
+
+  gate-mysql:
+    image: mysql:8.0
+    container_name: habench-gate-mysql
+    command:
+      - --default-authentication-plugin=mysql_native_password
+      - --character-set-server=utf8mb4
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: bench
+      MYSQL_USER: bench
+      MYSQL_PASSWORD: bench
+    ports:
+      - "13306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+    volumes:
+      - gate-mysql-data:/var/lib/mysql
+
+  gate-tdengine:
+    image: tdengine/tdengine:3.3.2.0
+    container_name: habench-gate-tdengine
+    environment:
+      TAOS_FQDN: gate-tdengine
+    ports:
+      - "16030:6030"
+      - "16041:6041"
+    healthcheck:
+      test: ["CMD-SHELL", "taos -s 'show databases;' >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+    volumes:
+      - gate-td-data:/var/lib/taos
+
+  # Optional: TiDB playground (single process; not a real PD/TiKV cluster).
+  gate-tidb:
+    profiles: ["tidb"]
+    image: pingcap/tidb:v7.5.1
+    container_name: habench-gate-tidb
+    command: ["--store=unistore", "--path=/tmp/tidb", "-P", "4000"]
+    ports:
+      - "14000:4000"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mysqladmin ping -h127.0.0.1 -P4000 -uroot --protocol=tcp || exit 1",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  # Optional: OceanBase CE all-in-one (first boot can take several minutes).
+  gate-oceanbase:
+    profiles: ["oceanbase"]
+    image: oceanbase/oceanbase-ce:4.2.1-lts
+    container_name: habench-gate-oceanbase
+    environment:
+      MODE: mini
+      OB_ROOT_PASSWORD: root
+      OB_TENANT_PASSWORD: root
+    ports:
+      - "12881:2881"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "obclient -h127.0.0.1 -P2881 -uroot@sys -proot -e 'select 1' || exit 1",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 60
+
+volumes:
+  gate-pg-data:
+  gate-mysql-data:
+  gate-td-data:

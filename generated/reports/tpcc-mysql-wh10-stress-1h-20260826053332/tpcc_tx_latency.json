@@ -1,0 +1,16 @@
+{
+  "rows": [
+    {
+      "type": "NEW_ORDER",
+      "count": 382446,
+      "errors": 0,
+      "mix_pct": null,
+      "ewma_sec": null,
+      "mean_sec": null,
+      "max_sec": null,
+      "limit_sec": 5.0,
+      "ewma_fallback": "mean",
+      "status": "—"
+    }
+  ]
+}

@@ -1,0 +1,510 @@
+{
+  "experiment_id": "sysbench-oceanbase-ha-30m-c5m-20260724160411",
+  "name": "sysbench-oceanbase-ha-30m-c5m",
+  "driver_type": "sysbench",
+  "prepare_schema": false,
+  "recreate_schema": true,
+  "phase": "COMPLETED",
+  "steady_tps": 199.5,
+  "fault_inject_ts": 1784881942700,
+  "fault_recover_ts": 1784881942700,
+  "baseline_success_count": 0,
+  "post_success_count": 0,
+  "chaos_enabled": true,
+  "insert_ha_verify": true,
+  "chaos": {
+    "mode": "chaosblade",
+    "scenario": "kill-db-process",
+    "target_host": "",
+    "destroyed": true,
+    "uid": "ssh-inject-19f934118d0",
+    "command": "[root@10.110.105.75] ssh-inject: bash /data/fyx/habenchmark/oceanbase-inject.sh",
+    "inject_message": "chaosblade uid\u003dssh-inject-19f934118d0"
+  },
+  "environment": {
+    "connection_strategy": "round-robin",
+    "connections": [
+      {
+        "name": "db-n1",
+        "url": "jdbc:mysql://10.110.105.75:2881/test?useSSL\u003dfalse\u0026allowPublicKeyRetrieval\u003dtrue\u0026useServerPrepStmts\u003dtrue\u0026cachePrepStmts\u003dtrue\u0026prepStmtCacheSize\u003d256\u0026prepStmtCacheSqlLimit\u003d2048\u0026rewriteBatchedStatements\u003dtrue\u0026useUnicode\u003dtrue\u0026characterEncoding\u003dutf-8\u0026connectTimeout\u003d2000\u0026socketTimeout\u003d120000",
+        "driver": "com.mysql.cj.jdbc.Driver",
+        "user": "root@sys",
+        "role": "primary"
+      },
+      {
+        "name": "db-n2",
+        "url": "jdbc:mysql://10.110.105.76:2881/test?useSSL\u003dfalse\u0026allowPublicKeyRetrieval\u003dtrue\u0026useServerPrepStmts\u003dtrue\u0026cachePrepStmts\u003dtrue\u0026prepStmtCacheSize\u003d256\u0026prepStmtCacheSqlLimit\u003d2048\u0026rewriteBatchedStatements\u003dtrue\u0026useUnicode\u003dtrue\u0026characterEncoding\u003dutf-8\u0026connectTimeout\u003d2000\u0026socketTimeout\u003d120000",
+        "driver": "com.mysql.cj.jdbc.Driver",
+        "user": "root@sys",
+        "role": "replica"
+      },
+      {
+        "name": "db-n3",
+        "url": "jdbc:mysql://10.110.105.77:2881/test?useSSL\u003dfalse\u0026allowPublicKeyRetrieval\u003dtrue\u0026useServerPrepStmts\u003dtrue\u0026cachePrepStmts\u003dtrue\u0026prepStmtCacheSize\u003d256\u0026prepStmtCacheSqlLimit\u003d2048\u0026rewriteBatchedStatements\u003dtrue\u0026useUnicode\u003dtrue\u0026characterEncoding\u003dutf-8\u0026connectTimeout\u003d2000\u0026socketTimeout\u003d120000",
+        "driver": "com.mysql.cj.jdbc.Driver",
+        "user": "root@sys",
+        "role": "replica"
+      }
+    ],
+    "chaos": {
+      "ssh_user": "root",
+      "ssh_port": 2233,
+      "ssh_identity_file": "",
+      "cycle_interval_sec": 300,
+      "recover_command": "",
+      "blade_targets": [
+        {
+          "target_host": "10.110.105.75",
+          "process_name": "observer",
+          "sql_port": 2881,
+          "recover_command": "bash /data/fyx/habenchmark/oceanbase-recover.sh"
+        },
+        {
+          "target_host": "10.110.105.76",
+          "process_name": "observer",
+          "sql_port": 2881,
+          "recover_command": "bash /data/fyx/habenchmark/oceanbase-recover.sh"
+        },
+        {
+          "target_host": "10.110.105.77",
+          "process_name": "observer",
+          "sql_port": 2881,
+          "recover_command": "bash /data/fyx/habenchmark/oceanbase-recover.sh"
+        }
+      ]
+    }
+  },
+  "governor": {
+    "enabled": true,
+    "targetTps": 200
+  },
+  "workload": {
+    "driver_type": "sysbench",
+    "properties_file": "props.oceanbase.local",
+    "prepare_schema": false,
+    "tables": 4,
+    "table_size": 10000,
+    "threads": 32,
+    "recreate_schema": true,
+    "table_prefix": "sbtest",
+    "init_seed_rows": 40000,
+    "mix": {
+      "point_select": 0,
+      "simple_range": 0,
+      "sum_range": 0,
+      "order_range": 0,
+      "distinct_range": 0,
+      "index_update": 0,
+      "non_index_update": 0,
+      "delete": 0,
+      "insert": 100
+    },
+    "mix_summary": "insert-only",
+    "phases": {
+      "load_duration_sec": 1800,
+      "warming_up_sec": 120,
+      "steady_sec": 0
+    },
+    "jdbc_endpoint_count": 3
+  },
+  "test_kind": "steady",
+  "timeline": [
+    {
+      "phase": "CREATED",
+      "ts": 1784880251612,
+      "message": "experiment created"
+    },
+    {
+      "phase": "PREPARING",
+      "ts": 1784880251614,
+      "message": "driver.prepare()"
+    },
+    {
+      "phase": "WARMING_UP",
+      "ts": 1784880266183,
+      "message": "starting load + governor"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1784880386214,
+      "message": "timed load steady window"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1784880386221,
+      "message": "insert HA per-fault RPO (short window at each inject; skip full-run accounting)"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1784880404232,
+      "message": "steady TPS baseline\u003d199.5"
+    },
+    {
+      "phase": "FAULT_INJECTING",
+      "ts": 1784880704234,
+      "message": "cycle 1: insert HA continuous load during fault (no pre-fault quiesce)"
+    },
+    {
+      "phase": "FAULT_INJECTING",
+      "ts": 1784880704883,
+      "message": "cycle 1: per-fault RPO window opened"
+    },
+    {
+      "phase": "FAULT_INJECTING",
+      "ts": 1784880704886,
+      "message": "cycle 1: wait 300s, injecting"
+    },
+    {
+      "phase": "FAULT_INJECTING",
+      "ts": 1784880706940,
+      "message": "cycle 1 fault injected scenario\u003dkill-db-process chaosblade uid\u003dssh-inject-19f932e357c uid\u003dssh-inject-19f932e357c host\u003droot@10.110.105.76"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1784880706942,
+      "message": "cycle 1: measuring failover RTO (TPS recovery)"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1784880824959,
+      "message": "cycle 1 failover RTO\u003d0ms (no TPS degradation within degradeDetectTimeoutSec)"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1784880824962,
+      "message": "cycle 1: holding fault 180s more (total 300s down) before recover"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1784881004888,
+      "message": "cycle 1: recovering node after fault hold"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1784881007477,
+      "message": "cycle 1 node restart duration\u003d2587ms (recover→live)"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1784881023120,
+      "message": "cycle 1 per-fault RPO missing\u003d0 absDelta\u003d0 accounted\u003d63840"
+    },
+    {
+      "phase": "FAULT_INJECTING",
+      "ts": 1784881323125,
+      "message": "cycle 2: insert HA continuous load during fault (no pre-fault quiesce)"
+    },
+    {
+      "phase": "FAULT_INJECTING",
+      "ts": 1784881323811,
+      "message": "cycle 2: per-fault RPO window opened"
+    },
+    {
+      "phase": "FAULT_INJECTING",
+      "ts": 1784881323819,
+      "message": "cycle 2: wait 300s, injecting"
+    },
+    {
+      "phase": "FAULT_INJECTING",
+      "ts": 1784881325803,
+      "message": "cycle 2 fault injected scenario\u003dkill-db-process chaosblade uid\u003dssh-inject-19f9337a6eb uid\u003dssh-inject-19f9337a6eb host\u003droot@10.110.105.77"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1784881325809,
+      "message": "cycle 2: measuring failover RTO (TPS recovery)"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1784881443825,
+      "message": "cycle 2 failover RTO\u003d0ms (no TPS degradation within degradeDetectTimeoutSec)"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1784881443831,
+      "message": "cycle 2: holding fault 180s more (total 300s down) before recover"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1784881623820,
+      "message": "cycle 2: recovering node after fault hold"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1784881626305,
+      "message": "cycle 2 node restart duration\u003d2483ms (recover→live)"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1784881642008,
+      "message": "cycle 2 per-fault RPO missing\u003d0 absDelta\u003d0 accounted\u003d63803"
+    },
+    {
+      "phase": "FAULT_INJECTING",
+      "ts": 1784881942011,
+      "message": "cycle 3: insert HA continuous load during fault (no pre-fault quiesce)"
+    },
+    {
+      "phase": "FAULT_INJECTING",
+      "ts": 1784881942697,
+      "message": "cycle 3: per-fault RPO window opened"
+    },
+    {
+      "phase": "FAULT_INJECTING",
+      "ts": 1784881942699,
+      "message": "cycle 3: wait 300s, injecting"
+    },
+    {
+      "phase": "FAULT_INJECTING",
+      "ts": 1784881944784,
+      "message": "cycle 3 fault injected scenario\u003dkill-db-process chaosblade uid\u003dssh-inject-19f934118d0 uid\u003dssh-inject-19f934118d0 host\u003droot@10.110.105.75"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1784881944785,
+      "message": "cycle 3: measuring failover RTO (TPS recovery)"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1784882062795,
+      "message": "cycle 3 failover RTO\u003d0ms (no TPS degradation within degradeDetectTimeoutSec)"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1784882062797,
+      "message": "cycle 3: holding fault 4s more (total 300s down) before recover"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1784882066199,
+      "message": "cycle 3: recovering node after fault hold (deadline reached)"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1784882068785,
+      "message": "cycle 3 node restart duration\u003d2578ms (recover→live)"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1784882084632,
+      "message": "cycle 3 per-fault RPO missing\u003d0 absDelta\u003d1 accounted\u003d27666"
+    },
+    {
+      "phase": "STEADY_POST",
+      "ts": 1784882084633,
+      "message": "chaos cycles complete (3 round(s))"
+    },
+    {
+      "phase": "STEADY_POST",
+      "ts": 1784882084634,
+      "message": "per-fault RPO captured per cycle; skip full-run post snapshot"
+    },
+    {
+      "phase": "VERIFYING",
+      "ts": 1784882084635,
+      "message": "consistency + RPO/RTO"
+    },
+    {
+      "phase": "COMPLETED",
+      "ts": 1784882084640,
+      "message": "experiment completed"
+    }
+  ],
+  "markers": [
+    {
+      "ts": 1784880251612,
+      "label": "已创建",
+      "kind": "phase"
+    },
+    {
+      "ts": 1784880251614,
+      "label": "准备",
+      "kind": "phase"
+    },
+    {
+      "ts": 1784880266183,
+      "label": "预热",
+      "kind": "phase"
+    },
+    {
+      "ts": 1784880386214,
+      "label": "稳态基线",
+      "kind": "phase"
+    },
+    {
+      "ts": 1784880706940,
+      "label": "故障注入",
+      "kind": "inject"
+    },
+    {
+      "ts": 1784880824959,
+      "label": "业务恢复",
+      "kind": "recover"
+    },
+    {
+      "ts": 1784881007477,
+      "label": "节点拉起完成",
+      "kind": "node_restart"
+    },
+    {
+      "ts": 1784881325803,
+      "label": "故障注入",
+      "kind": "inject"
+    },
+    {
+      "ts": 1784881443825,
+      "label": "业务恢复",
+      "kind": "recover"
+    },
+    {
+      "ts": 1784881626305,
+      "label": "节点拉起完成",
+      "kind": "node_restart"
+    },
+    {
+      "ts": 1784881944784,
+      "label": "故障注入",
+      "kind": "inject"
+    },
+    {
+      "ts": 1784882062795,
+      "label": "业务恢复",
+      "kind": "recover"
+    },
+    {
+      "ts": 1784882068785,
+      "label": "节点拉起完成",
+      "kind": "node_restart"
+    },
+    {
+      "ts": 1784882084633,
+      "label": "恢复后稳态",
+      "kind": "phase"
+    },
+    {
+      "ts": 1784882084635,
+      "label": "一致性验证",
+      "kind": "phase"
+    },
+    {
+      "ts": 1784882084640,
+      "label": "完成",
+      "kind": "phase"
+    }
+  ],
+  "report": {
+    "rto_ms": 0,
+    "node_restart_ms": 2587,
+    "rpo_requests": 0,
+    "rpo_data_rows": 1,
+    "accounted_inserts": 155309,
+    "verify_passed": true,
+    "verify_message": "per-fault RPO verify passed (3 cycle(s))",
+    "steady_tps": 199.5,
+    "cycle_rto_ms": [
+      0,
+      0,
+      0
+    ],
+    "cycle_node_restart_ms": [
+      2587,
+      2483,
+      2578
+    ],
+    "fault_rpo_samples": [
+      {
+        "cycle": 1,
+        "baseline_rows": 127159,
+        "post_rows": 190999,
+        "accounted_inserts": 63840,
+        "missing_rows": 0,
+        "abs_delta": 0
+      },
+      {
+        "cycle": 2,
+        "baseline_rows": 251307,
+        "post_rows": 315110,
+        "accounted_inserts": 63803,
+        "missing_rows": 0,
+        "abs_delta": 0
+      },
+      {
+        "cycle": 3,
+        "baseline_rows": 375366,
+        "post_rows": 403033,
+        "accounted_inserts": 27666,
+        "missing_rows": 0,
+        "abs_delta": 1
+      }
+    ],
+    "cycle_rpo_missing": [
+      0,
+      0,
+      0
+    ],
+    "rpo_window": "per-fault"
+  },
+  "verify": {
+    "passed": true,
+    "message": "per-fault RPO verify passed (3 cycle(s))",
+    "rpo_requests": 0,
+    "diffs": [
+      {
+        "table": "fault-cycle-1",
+        "baseline_rows": 127159,
+        "post_rows": 190999,
+        "delta": 63840
+      },
+      {
+        "table": "fault-cycle-2",
+        "baseline_rows": 251307,
+        "post_rows": 315110,
+        "delta": 63803
+      },
+      {
+        "table": "fault-cycle-3",
+        "baseline_rows": 375366,
+        "post_rows": 403033,
+        "delta": 27667
+      }
+    ],
+    "insert_audits": [
+      {
+        "table": "fault-cycle-1",
+        "baseline_rows": 127159,
+        "post_rows": 190999,
+        "accounted_inserts": 63840,
+        "expected_rows": 190999,
+        "delta": 0
+      },
+      {
+        "table": "fault-cycle-2",
+        "baseline_rows": 251307,
+        "post_rows": 315110,
+        "accounted_inserts": 63803,
+        "expected_rows": 315110,
+        "delta": 0
+      },
+      {
+        "table": "fault-cycle-3",
+        "baseline_rows": 375366,
+        "post_rows": 403033,
+        "accounted_inserts": 27666,
+        "expected_rows": 403032,
+        "delta": 1
+      }
+    ]
+  },
+  "baseline_snapshot": {
+    "sbtest1": 94002,
+    "sbtest2": 93821,
+    "sbtest3": 93961,
+    "sbtest4": 93582
+  },
+  "post_snapshot": {
+    "sbtest1": 100968,
+    "sbtest2": 100746,
+    "sbtest3": 100743,
+    "sbtest4": 100576
+  }
+}

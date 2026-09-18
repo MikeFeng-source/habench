@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "exported_at": "2026-08-17T09:11:36.912063+08:00",
+  "tool": "HABenchmarkSQL",
+  "run_id": "sysbench-cockroachdb-stress-mock-1m-20260817011007",
+  "source_ref": "generated/compare/a-mock/sysbench-cockroachdb-stress-mock-1m.yaml",
+  "experiment_name": "sysbench-cockroachdb-stress-mock-1m",
+  "benchmark_scenario": "Sysbench OLTP（mixed OLTP） · 压力",
+  "test_kind": "stress",
+  "driver_type": "sysbench",
+  "phase": "COMPLETED",
+  "hardware": {
+    "database_name": "CockroachDB",
+    "database_version": "",
+    "nodes": [
+      {
+        "host": "10.110.105.75",
+        "cpu": "96C Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz",
+        "memory": "",
+        "disk": "sda 447.1G rota=0 SAMSUNG; sdb 447.1G rota=0 SAMSUNG; sdc 894.3G rota=0 Micron_5300_MTFD; sdd 7.3T rota=1 HGST; sde 3.6T rota=1 TOSHIBA; sdf 7.3T rota=1 HGST; sdg 7.3T rota=1 HGST; sdh 7.3T rota=1 HGST;",
+        "kernel": ""
+      },
+      {
+        "host": "10.110.105.76",
+        "cpu": "96C Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz",
+        "memory": "",
+        "disk": "sda 894.3G rota=0 INTEL; sdb 894.3G rota=0 Micron_5300_MTFD; sdc 3.6T rota=1 ST4000NM000A-2HZ; sdd 447.1G rota=0 LOGICAL;",
+        "kernel": ""
+      },
+      {
+        "host": "10.110.105.77",
+        "cpu": "64C Intel(R) Xeon(R) Gold 5218 CPU @ 2.30GHz",
+        "memory": "",
+        "disk": "sda 1.7T rota=0 INTEL; sdb 3.6T rota=1 ST4000NM000A-2HZ; sdc 447.1G rota=0 LOGICAL;",
+        "kernel": ""
+      }
+    ],
+    "node_count": 3
+  },
+  "performance": {
+    "steady_tps": 5639.6,
+    "tps_avg": null,
+    "tps_max": null,
+    "tps_min": null,
+    "tpmc_avg": null,
+    "tpmc_max": null,
+    "statement_latency": {
+      "statement_count": 0,
+      "top_statements": [],
+      "sql_ops_avg": null,
+      "sql_ops_max": null,
+      "sql_lat_max_avg_ms": null,
+      "sql_lat_max_peak_ms": null
+    }
+  },
+  "ha": {
+    "enabled": false,
+    "fault_type": "",
+    "chaos_mode": "noop",
+    "chaos_scenario": "kill-db-process",
+    "rto_ms": null,
+    "rto_worst_ms": null,
+    "node_restart_ms": null,
+    "cycle_rto_ms": [],
+    "cycle_node_restart_ms": [],
+    "rpo_requests": 0.0,
+    "rpo_data_rows": 0.0,
+    "rpo_window": "",
+    "accounted_inserts": 0.0,
+    "verify_passed": true,
+    "verify_message": "verify disabled",
+    "insert_ha_verify": false
+  }
+}

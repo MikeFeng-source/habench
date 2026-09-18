@@ -1,0 +1,84 @@
+# Habench cgroup2 resource profiles (per-database total limits).
+#
+# Default: unlimited (no OS-level cap). Enable per DB via db_defaults or env:
+#   export HAB_CGROUP_PROFILE=medium-16c32g
+#   export HAB_CGROUP_ENABLED=1
+#
+# Install on lab nodes: scripts/cgroup/install-to-lab.sh
+
+version: 1
+
+# cgroup v2 root (leaf: habench/<db-id>)
+cgroup_root: /sys/fs/cgroup/habench
+
+profiles:
+  unlimited:
+    cpu_max: max
+    memory_max: max
+    description: No cgroup limit (default)
+
+  small-4c8g:
+    cpu_max: "4"
+    memory_max: 8G
+    description: 4 CPU cores + 8GiB memory (total per DB on this node)
+
+  small-4c16g:
+    cpu_max: "4"
+    memory_max: 16G
+    description: 4 CPU cores + 16GiB (matrix A1 tip)
+
+  medium-8c32g:
+    cpu_max: "8"
+    memory_max: 32G
+    description: 8 CPU cores + 32GiB (lab default / A2·A3·A5 tip)
+
+  medium-16c32g:
+    cpu_max: "16"
+    memory_max: 32G
+    description: 16 CPU cores + 32GiB memory
+
+  large-16c64g:
+    cpu_max: "16"
+    memory_max: 64G
+    description: 16 CPU cores + 64GiB (matrix A4 tip)
+
+  large-32c64g:
+    cpu_max: "32"
+    memory_max: 64G
+    description: 32 CPU cores + 64GiB memory
+
+# Per-database default profile (unlimited = no limit until configured)
+db_defaults:
+  kaiwudb: unlimited
+  tidb: unlimited
+  postgresql: unlimited
+  mysql: unlimited
+  oceanbase: unlimited
+  tdengine: unlimited
+  cockroachdb: unlimited
+  yugabyte: unlimited
+
+# Process patterns for db-reattach.sh (pgrep -x unless pattern: prefix)
+db_process_patterns:
+  kaiwudb:
+    - kwbase
+  tidb:
+    - pd-server
+    - tikv-server
+    - tidb-server
+  postgresql:
+    - "pattern:/data/fyx/postgres/bin/postgres"
+  mysql:
+    - mysqld
+  oceanbase:
+    - observer
+  tdengine:
+    - taosd
+    - taosadapter
+    - taoskeeper
+  cockroachdb:
+    - cockroach
+  yugabyte:
+    - yb-master
+    - yb-tserver
+    - yugabyted

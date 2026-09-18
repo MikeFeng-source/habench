@@ -1,0 +1,7 @@
+# OceanBase CE (MySQL protocol) — copy to target/run/props.oceanbase.local if needed.
+# Experiment YAML usually carries JDBC endpoints; this file is a standalone fallback.
+db=mysql
+driver=com.mysql.cj.jdbc.Driver
+conn=jdbc:mysql://10.110.105.75:2881/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&rewriteBatchedStatements=true&useUnicode=true&characterEncoding=utf-8&connectTimeout=5000&socketTimeout=120000
+user=root@sys
+password=

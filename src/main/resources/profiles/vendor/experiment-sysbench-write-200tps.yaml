@@ -1,0 +1,63 @@
+# OPTIONAL vendor / lab profile — see profiles/vendor/README.md
+#
+# Sysbench INSERT-only workload (pure writes), governor limited to 200 transactions/s.
+# loadDurationSec: exact 1-hour driver window (warmup + steady share the hour).
+#
+#   cd target/run
+#   cp props.cluster.local.example props.cluster.local   # if needed
+#   mvn clean package -DskipTests   # from project root, then restart ./runUIServer.sh
+#   ./runExperiment.sh profiles/experiment-sysbench-write-200tps.yaml
+#
+experiment:
+  name: sysbench-insert-200tps-1h
+  driver:
+    type: sysbench
+    propertiesFile: props.cluster.local
+    sysbench:
+      tables: 4
+      tableSize: 10000
+      threads: 8
+      reportIntervalSec: 10
+      rangeSize: 100
+      recreateSchema: true
+      tablePrefix: sbtest
+      mix:
+        pointSelect: 0
+        simpleRange: 0
+        sumRange: 0
+        orderRange: 0
+        distinctRange: 0
+        indexUpdate: 0
+        nonIndexUpdate: 0
+        delete: 0
+        insert: 100
+  governor:
+    enabled: true
+    targetTps: 200
+    adjustIntervalSec: 30
+    minThinkMultiplier: 0.85
+    maxThinkMultiplier: 1.15
+  phases:
+    loadDurationSec: 3600
+    warmingUpSec: 180
+    warmupEarlyExit: false
+    steadySec: 0
+    postSteadySec: 0
+    rampupMinsOverride: 1
+    recoveryStableSec: 20
+    recoveryTimeoutSec: 300
+    degradeDetectTimeoutSec: 60
+  chaos:
+    enabled: false
+  snapshot:
+    enabled: false
+  verify:
+    enabled: false
+  connections:
+    - name: db-n1
+      url: jdbc:postgresql://127.0.0.1:26367/defaultdb?sslmode=disable
+      driver: org.postgresql.Driver
+      user: root
+      password: ""
+      role: primary
+      failover: on-error

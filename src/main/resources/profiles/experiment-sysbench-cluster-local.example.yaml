@@ -1,0 +1,84 @@
+# Sysbench JDBC OLTP across multiple PostgreSQL endpoints (sample docker layout).
+#
+# Prerequisites:
+#   ./deploy/docker/startDockerCluster.sh   # ports 5432–5434
+#   cd target/run && cp props.cluster.local.example props.cluster.local
+#
+# Run:
+#   ./runExperiment.sh profiles/experiment-sysbench-cluster-local.example.yaml
+#
+# For KaiwuDB-style defaultdb cluster URLs, see profiles/vendor/.
+#
+experiment:
+  name: sysbench-cluster-local
+  driver:
+    type: sysbench
+    propertiesFile: props.cluster.local
+    sysbench:
+      tables: 4
+      tableSize: 10000
+      threads: 16
+      reportIntervalSec: 10
+      rangeSize: 100
+      recreateSchema: true
+      tablePrefix: sbtest
+      mix:
+        pointSelect: 10
+        simpleRange: 15
+        sumRange: 5
+        orderRange: 5
+        distinctRange: 5
+        indexUpdate: 15
+        nonIndexUpdate: 15
+        delete: 15
+        insert: 15
+  governor:
+    enabled: true
+    targetTps: 500
+    adjustIntervalSec: 10
+    minThinkMultiplier: 0.1
+    maxThinkMultiplier: 50
+  phases:
+    warmingUpSec: 60
+    steadySec: 60
+    postSteadySec: 45
+    rampupMinsOverride: 1
+    recoveryStableSec: 30
+    recoveryTimeoutSec: 300
+    degradeDetectTimeoutSec: 60
+  chaos:
+    enabled: true
+    mode: noop
+  snapshot:
+    enabled: true
+    tables:
+      - sbtest1
+      - sbtest2
+      - sbtest3
+      - sbtest4
+  verify:
+    enabled: true
+    maxRowDelta: 500
+  connectionStrategy: round-robin
+  connections:
+    - name: db-n1
+      url: jdbc:postgresql://127.0.0.1:5432/postgres?sslmode=disable
+      driver: org.postgresql.Driver
+      user: postgres
+      password: postgres
+      role: primary
+      failover: on-error
+    - name: db-n2
+      url: jdbc:postgresql://127.0.0.1:5433/postgres?sslmode=disable
+      driver: org.postgresql.Driver
+      user: postgres
+      password: postgres
+      role: replica
+      failover: on-error
+    - name: db-n3
+      url: jdbc:postgresql://127.0.0.1:5434/postgres?sslmode=disable
+      driver: org.postgresql.Driver
+      user: postgres
+      password: postgres
+      role: replica
+      failover: on-error

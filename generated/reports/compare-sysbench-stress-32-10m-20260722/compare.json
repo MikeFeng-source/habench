@@ -1,0 +1,60 @@
+{
+  "generated_at": "2026-07-22T14:30:30.481015+08:00",
+  "rows": [
+    {
+      "label": "PostgreSQL",
+      "db_name": "PostgreSQL",
+      "experiment_id": "sysbench-postgresql-stress-32-10m-20260722101652",
+      "steady_tps": null,
+      "tps_avg": 1086.2,
+      "tps_max": 2949.2,
+      "tps_min": null,
+      "conclusion": "峰值 TPS 2949.2 · 平均 TPS 1086.2",
+      "report_dir": "/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-postgresql-stress-32-10m-20260722101652"
+    },
+    {
+      "label": "MySQL",
+      "db_name": "MySQL",
+      "experiment_id": "sysbench-mysql-stress-32-10m-20260722110441",
+      "steady_tps": null,
+      "tps_avg": 746.0,
+      "tps_max": 1360.2,
+      "tps_min": null,
+      "conclusion": "峰值 TPS 1360.2 · 平均 TPS 746.0",
+      "report_dir": "/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-mysql-stress-32-10m-20260722110441"
+    },
+    {
+      "label": "TiDB",
+      "db_name": "TiDB",
+      "experiment_id": "sysbench-tidb-stress-32-10m-20260722115259",
+      "steady_tps": null,
+      "tps_avg": 771.0,
+      "tps_max": 1323.5,
+      "tps_min": null,
+      "conclusion": "峰值 TPS 1323.5 · 平均 TPS 771.0",
+      "report_dir": "/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-tidb-stress-32-10m-20260722115259"
+    },
+    {
+      "label": "KaiwuDB",
+      "db_name": "KaiwuDB",
+      "experiment_id": "sysbench-kaiwudb-stress-32-10m-20260722140619",
+      "steady_tps": null,
+      "tps_avg": 907.4,
+      "tps_max": 2412.3,
+      "tps_min": null,
+      "conclusion": "峰值 TPS 2412.3 · 平均 TPS 907.4",
+      "report_dir": "/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-kaiwudb-stress-32-10m-20260722140619"
+    },
+    {
+      "label": "OceanBase",
+      "db_name": "OceanBase",
+      "experiment_id": "sysbench-oceanbase-stress-32-10m-20260722135328",
+      "steady_tps": null,
+      "tps_avg": 745.0,
+      "tps_max": 1343.4,
+      "tps_min": null,
+      "conclusion": "峰值 TPS 1343.4 · 平均 TPS 745.0",
+      "report_dir": "/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-oceanbase-stress-32-10m-20260722135328"
+    }
+  ]
+}

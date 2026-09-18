@@ -1,0 +1,192 @@
+{
+  "experiment_id": "sysbench-tidb-stress-is80s20-128-2h-20260806220924",
+  "name": "sysbench-tidb-stress-is80s20-128-2h",
+  "driver_type": "sysbench",
+  "prepare_schema": false,
+  "recreate_schema": true,
+  "phase": "COMPLETED",
+  "steady_tps": 0.0,
+  "baseline_success_count": 22395,
+  "post_success_count": 3714397,
+  "chaos_enabled": false,
+  "insert_ha_verify": false,
+  "chaos": {
+    "mode": "noop",
+    "scenario": "kill-db-process",
+    "target_host": "",
+    "destroyed": false
+  },
+  "environment": {
+    "connection_strategy": "round-robin",
+    "connections": [
+      {
+        "name": "db-n1",
+        "url": "jdbc:mysql://10.110.105.75:4000/test?useSSL\u003dfalse\u0026allowPublicKeyRetrieval\u003dtrue\u0026useServerPrepStmts\u003dtrue\u0026cachePrepStmts\u003dtrue\u0026prepStmtCacheSize\u003d256\u0026prepStmtCacheSqlLimit\u003d2048\u0026rewriteBatchedStatements\u003dtrue\u0026tcpKeepAlive\u003dtrue\u0026connectTimeout\u003d2000\u0026socketTimeout\u003d120000",
+        "driver": "com.mysql.cj.jdbc.Driver",
+        "user": "root",
+        "role": "primary"
+      },
+      {
+        "name": "db-n2",
+        "url": "jdbc:mysql://10.110.105.76:4000/test?useSSL\u003dfalse\u0026allowPublicKeyRetrieval\u003dtrue\u0026useServerPrepStmts\u003dtrue\u0026cachePrepStmts\u003dtrue\u0026prepStmtCacheSize\u003d256\u0026prepStmtCacheSqlLimit\u003d2048\u0026rewriteBatchedStatements\u003dtrue\u0026tcpKeepAlive\u003dtrue\u0026connectTimeout\u003d2000\u0026socketTimeout\u003d120000",
+        "driver": "com.mysql.cj.jdbc.Driver",
+        "user": "root",
+        "role": "replica"
+      },
+      {
+        "name": "db-n3",
+        "url": "jdbc:mysql://10.110.105.77:4000/test?useSSL\u003dfalse\u0026allowPublicKeyRetrieval\u003dtrue\u0026useServerPrepStmts\u003dtrue\u0026cachePrepStmts\u003dtrue\u0026prepStmtCacheSize\u003d256\u0026prepStmtCacheSqlLimit\u003d2048\u0026rewriteBatchedStatements\u003dtrue\u0026tcpKeepAlive\u003dtrue\u0026connectTimeout\u003d2000\u0026socketTimeout\u003d120000",
+        "driver": "com.mysql.cj.jdbc.Driver",
+        "user": "root",
+        "role": "replica"
+      }
+    ],
+    "chaos": {
+      "ssh_user": "root",
+      "ssh_port": 2233,
+      "ssh_identity_file": "",
+      "cycle_interval_sec": 0,
+      "recover_command": "",
+      "blade_targets": []
+    }
+  },
+  "governor": {
+    "enabled": false,
+    "targetTps": 0
+  },
+  "workload": {
+    "driver_type": "sysbench",
+    "properties_file": "props.tidb.local",
+    "prepare_schema": false,
+    "tables": 4,
+    "table_size": 10000,
+    "threads": 128,
+    "recreate_schema": true,
+    "table_prefix": "sbtest",
+    "init_seed_rows": 40000,
+    "mix": {
+      "point_select": 20,
+      "simple_range": 0,
+      "sum_range": 0,
+      "order_range": 0,
+      "distinct_range": 0,
+      "index_update": 0,
+      "non_index_update": 0,
+      "delete": 0,
+      "insert": 80
+    },
+    "mix_summary": "mixed OLTP",
+    "phases": {
+      "load_duration_sec": 0,
+      "warming_up_sec": 120,
+      "steady_sec": 7050
+    },
+    "jdbc_endpoint_count": 3
+  },
+  "test_kind": "stress",
+  "timeline": [
+    {
+      "phase": "CREATED",
+      "ts": 1786025364800,
+      "message": "experiment created"
+    },
+    {
+      "phase": "PREPARING",
+      "ts": 1786025364801,
+      "message": "driver.prepare()"
+    },
+    {
+      "phase": "PREPARING",
+      "ts": 1786025412929,
+      "message": "host metrics collector started on 3 node(s)"
+    },
+    {
+      "phase": "WARMING_UP",
+      "ts": 1786025412929,
+      "message": "starting load + governor"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1786025432963,
+      "message": "baseline window"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1786032500966,
+      "message": "steady TPS baseline\u003d0.0"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1786032500967,
+      "message": "chaos disabled, skipping fault phases"
+    },
+    {
+      "phase": "STEADY_POST",
+      "ts": 1786032500967,
+      "message": "post-steady without fault"
+    },
+    {
+      "phase": "VERIFYING",
+      "ts": 1786032530968,
+      "message": "consistency + RPO/RTO"
+    },
+    {
+      "phase": "COMPLETED",
+      "ts": 1786032530970,
+      "message": "experiment completed"
+    }
+  ],
+  "markers": [
+    {
+      "ts": 1786025364800,
+      "label": "已创建",
+      "kind": "phase"
+    },
+    {
+      "ts": 1786025364801,
+      "label": "准备",
+      "kind": "phase"
+    },
+    {
+      "ts": 1786025412929,
+      "label": "预热",
+      "kind": "phase"
+    },
+    {
+      "ts": 1786025432963,
+      "label": "稳态基线",
+      "kind": "phase"
+    },
+    {
+      "ts": 1786032500967,
+      "label": "恢复后稳态",
+      "kind": "phase"
+    },
+    {
+      "ts": 1786032530968,
+      "label": "一致性验证",
+      "kind": "phase"
+    },
+    {
+      "ts": 1786032530970,
+      "label": "完成",
+      "kind": "phase"
+    }
+  ],
+  "report": {
+    "rto_ms": -1,
+    "node_restart_ms": -1,
+    "rpo_requests": 0,
+    "rpo_data_rows": 0,
+    "accounted_inserts": 0,
+    "verify_passed": true,
+    "verify_message": "verify disabled",
+    "steady_tps": 0.0
+  },
+  "verify": {
+    "passed": true,
+    "message": "verify disabled",
+    "rpo_requests": 0,
+    "diffs": []
+  }
+}

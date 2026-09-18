@@ -1,0 +1,57 @@
+# Minimal Sysbench + noop chaos smoke (CI / Failsafe).
+# Durations kept short; snapshot off so row growth does not fail verify.
+#
+# Used by ExperimentOrchestratorSmokeIT (JDBC URL patched at runtime).
+# Manual: see scripts/smoke-experiment.sh
+experiment:
+  name: sysbench-noop-smoke
+  driver:
+    type: sysbench
+    sysbench:
+      tables: 1
+      tableSize: 100
+      threads: 2
+      reportIntervalSec: 5
+      rangeSize: 50
+      recreateSchema: true
+      tablePrefix: sbtest
+      mix:
+        pointSelect: 10
+        simpleRange: 10
+        sumRange: 5
+        orderRange: 5
+        distinctRange: 5
+        indexUpdate: 15
+        nonIndexUpdate: 15
+        delete: 15
+        insert: 20
+  governor:
+    enabled: false
+  phases:
+    warmingUpSec: 2
+    steadySec: 5
+    postSteadySec: 2
+    recoveryStableSec: 5
+    recoveryTimeoutSec: 30
+    degradeDetectTimeoutSec: 15
+    quiesceDrainSec: 2
+  chaos:
+    enabled: true
+    mode: noop
+  snapshot:
+    enabled: false
+  verify:
+    enabled: true
+    maxRowDelta: 0
+    maxRpoRequests: -1
+  connectionStrategy: failover
+  connectionRetries: 3
+  connectionRetryDelayMs: 500
+  connections:
+    - name: smoke-pg
+      url: jdbc:postgresql://127.0.0.1:5432/postgres?sslmode=disable
+      driver: org.postgresql.Driver
+      user: test
+      password: test
+      role: primary
+      failover: on-error

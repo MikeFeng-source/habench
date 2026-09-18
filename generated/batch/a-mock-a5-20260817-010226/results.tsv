@@ -1,0 +1,7 @@
+PostgreSQL|sysbench-postgresql-stress-mock-1m|OK|rc=0|/data/fyx/benchmark/generated/reports/sysbench-postgresql-stress-mock-1m-20260817010228
+MySQL|sysbench-mysql-stress-mock-1m|OK|rc=0|/data/fyx/benchmark/generated/reports/sysbench-mysql-stress-mock-1m-20260817010354
+TiDB|sysbench-tidb-stress-mock-1m|OK|rc=0|/data/fyx/benchmark/generated/reports/sysbench-tidb-stress-mock-1m-20260817010518
+KaiwuDB|sysbench-kaiwudb-stress-mock-1m|OK|rc=0|/data/fyx/benchmark/generated/reports/sysbench-kaiwudb-stress-mock-1m-20260817010652
+OceanBase|sysbench-oceanbase-stress-mock-1m|OK|rc=0|/data/fyx/benchmark/generated/reports/sysbench-oceanbase-stress-mock-1m-20260817010834
+CockroachDB|sysbench-cockroachdb-stress-mock-1m|OK|rc=0|/data/fyx/benchmark/generated/reports/sysbench-cockroachdb-stress-mock-1m-20260817011007
+Yugabyte|sysbench-yugabyte-stress-mock-1m|FAIL|rc=1|

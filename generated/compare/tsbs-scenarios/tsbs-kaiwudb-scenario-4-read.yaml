@@ -1,0 +1,54 @@
+# TSBS scenario 4 (read) — kaiwudb
+        # scale=1000000 window=2016-01-01T00:00:00Z → 2016-01-01T00:03:00Z
+        experiment:
+          name: tsbs-kaiwudb-scenario-4-read
+          driver:
+            type: tsbs
+            propertiesFile: props.cluster.local
+            tsbs:
+              target: kaiwudb2.0
+              useCase: cpu-only
+              scale: 1000000
+              seed: 123
+              timestampStart: "2016-01-01T00:00:00Z"
+              timestampEnd: "2016-01-01T00:03:00Z"
+              logInterval: "10s"
+              orderQuantity: 10
+              columns: 10
+              insertType: insert
+              generateData: true
+              workers: 10
+              batchSize: 1000
+              reportingPeriodSec: 10
+              doCreateDb: true
+              dbName: benchmark
+              user: root
+              password: ""
+              partition: true
+
+runQueries: true
+queryType: high-cpu-1
+queryCount: 30
+          governor:
+            enabled: false
+          phases:
+            warmingUpSec: 60
+            steadySec: 300
+            postSteadySec: 30
+          chaos:
+            enabled: false
+            mode: noop
+          snapshot:
+            enabled: false
+          verify:
+            enabled: false
+          report:
+            enabled: true
+          connectionStrategy: multi-host
+          connections:
+            - name: db-n1
+              url: jdbc:postgresql://10.110.105.75:26267,10.110.105.76:26268,10.110.105.77:26269/defaultdb?sslmode=disable&loadBalanceHosts=true&targetServerType=any
+              driver: org.postgresql.Driver
+      user: root
+              password: ""
+              role: primary

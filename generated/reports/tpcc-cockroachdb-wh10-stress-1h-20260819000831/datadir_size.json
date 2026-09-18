@@ -1,0 +1,47 @@
+{
+  "experiment_id": "tpcc-cockroachdb-wh10-stress-1h-20260819000831",
+  "data_paths": [],
+  "algorithms": [],
+  "nodes": [
+    {
+      "host": "10.110.105.75",
+      "disk_device": "sdc",
+      "data_paths": [],
+      "bytes_before": 0,
+      "bytes_after": 0,
+      "growth_bytes": 0,
+      "disk_read_bytes_total": 452337791,
+      "disk_write_bytes_total": 3497996297,
+      "metrics_csv": true
+    },
+    {
+      "host": "10.110.105.76",
+      "disk_device": "dm-0",
+      "data_paths": [],
+      "bytes_before": 0,
+      "bytes_after": 0,
+      "growth_bytes": 0,
+      "disk_read_bytes_total": 18468926,
+      "disk_write_bytes_total": 3231846363,
+      "metrics_csv": true
+    },
+    {
+      "host": "10.110.105.77",
+      "disk_device": "dm-1",
+      "data_paths": [],
+      "bytes_before": 0,
+      "bytes_after": 0,
+      "growth_bytes": 0,
+      "disk_read_bytes_total": 193274421,
+      "disk_write_bytes_total": 3379015641,
+      "metrics_csv": true
+    }
+  ],
+  "cluster_bytes_before": 0,
+  "cluster_bytes_after": 0,
+  "growth_bytes": 0,
+  "disk_read_bytes_total": 664081138,
+  "disk_write_bytes_total": 10108858301,
+  "original_bytes": 10108858301,
+  "note": "compression_ratio \u003d original_bytes / (cluster_bytes_after - cluster_bytes_before); original_bytes defaults to integrated disk_write_bytes_total (user write IO), or report.logicalDataBytes when set. bytes_before is taken after prepare (recreateSchema drop/load completed)."
+}

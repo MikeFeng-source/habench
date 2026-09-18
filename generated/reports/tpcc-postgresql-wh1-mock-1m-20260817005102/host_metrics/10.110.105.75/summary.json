@@ -1,0 +1,13 @@
+{
+  "host": "server75",
+  "experiment_id": "tpcc-postgresql-wh1-mock-1m-20260817005102",
+  "data_paths": ["/data/fyx/ssd/postgres"],
+  "disk_device": "sdc",
+  "interval_sec": 5,
+  "started_at_ms": 1786927864110,
+  "stopped_at_ms": 1786927943055,
+  "bytes_before": {"/data/fyx/ssd/postgres":12363442685,"_total":12363442685},
+  "bytes_after": {"/data/fyx/ssd/postgres":12449835517,"_total":12449835517},
+  "disk_read_bytes_total": 286725,
+  "disk_write_bytes_total": 1348038650
+}

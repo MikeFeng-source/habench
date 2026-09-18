@@ -1,0 +1,67 @@
+# Sysbench-like JDBC OLTP (PostgreSQL) + optional HA docker chaos.
+# Uses the neutral sample compose (3 independent PG containers on 5432–5434).
+experiment:
+  name: sysbench-ha
+  driver:
+    type: sysbench
+    sysbench:
+      tables: 4
+      tableSize: 10000
+      threads: 16
+      reportIntervalSec: 10
+      rangeSize: 100
+      recreateSchema: false
+      tablePrefix: sbtest
+      mix:
+        pointSelect: 10
+        simpleRange: 15
+        sumRange: 5
+        orderRange: 5
+        distinctRange: 5
+        indexUpdate: 15
+        nonIndexUpdate: 15
+        delete: 15
+        insert: 15
+  governor:
+    enabled: true
+    targetTps: 500
+    adjustIntervalSec: 10
+    minThinkMultiplier: 0.1
+    maxThinkMultiplier: 50
+  phases:
+    warmingUpSec: 60
+    steadySec: 60
+    postSteadySec: 45
+    recoveryStableSec: 30
+    recoveryTimeoutSec: 600
+    degradeDetectTimeoutSec: 120
+  chaos:
+    enabled: true
+    mode: docker
+    scenario: docker-stop-container
+    targetContainer: habench-db-node1
+    sqlPortBase: 5432
+    autoStartCluster: true
+    autoRecoverContainer: true
+  snapshot:
+    enabled: true
+    tables:
+      - sbtest1
+      - sbtest2
+      - sbtest3
+      - sbtest4
+  verify:
+    enabled: true
+    maxRowDelta: 500
+  report:
+    enabled: true
+    collectHw: false
+    onFailed: false
+  connections:
+    - name: db-primary
+      url: jdbc:postgresql://127.0.0.1:5432/postgres?sslmode=disable
+      driver: org.postgresql.Driver
+      user: postgres
+      password: postgres
+      role: primary
+      failover: on-error

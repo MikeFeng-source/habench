@@ -1,0 +1,7 @@
+PostgreSQL|tpcc-postgresql-wh10-stress-1h|DRY|rc=0|
+MySQL|tpcc-mysql-wh10-stress-1h|DRY|rc=0|
+TiDB|tpcc-tidb-wh10-stress-1h|DRY|rc=0|
+KaiwuDB|tpcc-kaiwudb-wh10-stress-1h|DRY|rc=0|
+OceanBase|tpcc-oceanbase-wh10-stress-1h|DRY|rc=0|
+CockroachDB|tpcc-cockroachdb-wh10-stress-1h|DRY|rc=0|
+Yugabyte|tpcc-yugabyte-wh10-stress-1h|DRY|rc=0|

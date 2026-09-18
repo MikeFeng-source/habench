@@ -1,0 +1,62 @@
+# TSBS cpu-only load smoke (default target: postgresql).
+#
+# TSBS generate + load run in-process (Java); no external Go tsbs checkout required.
+#
+#   ./runExperiment.sh profiles/experiment-tsbs-local.example.yaml
+#
+# For KaiwuDB wire format / cluster ports, see profiles/vendor/experiment-tsbs-kaiwudb-*.yaml
+#
+experiment:
+  name: tsbs-cpu-only
+  driver:
+    type: tsbs
+    propertiesFile: props.postgresql.local
+    tsbs:
+      target: postgresql
+      useCase: cpu-only
+      scale: 100
+      seed: 123
+      timestampStart: "2016-01-01T00:00:00Z"
+      timestampEnd: "2016-01-01T01:00:00Z"
+      logInterval: "10s"
+      generateData: true
+      workers: 4
+      batchSize: 1000
+      reportingPeriodSec: 10
+      dbName: benchmark
+      user: postgres
+      password: postgres
+      insertType: "9091"
+      prepareSize: 1000
+      columns: 10
+      partition: true
+      runQueries: false
+      # When runQueries: true, set queryType to one of:
+      #   count-all | lastpoint | single-groupby-N-M-H | double-groupby-1|5|all
+      #   cpu-max-all-1|8 | high-cpu-1|all | groupby-orderby-limit
+      # Or set queryFile to a path with one SQL statement per line.
+      queryType: single-groupby-1-1-1
+      queryCount: 100
+  governor:
+    enabled: false
+  phases:
+    warmingUpSec: 0
+    steadySec: 120
+    postSteadySec: 30
+    rampupMinsOverride: 0
+    recoveryStableSec: 15
+    recoveryTimeoutSec: 300
+  chaos:
+    enabled: false
+  snapshot:
+    enabled: false
+  verify:
+    enabled: false
+  connections:
+    - name: db-primary
+      url: jdbc:postgresql://127.0.0.1:5432/postgres?sslmode=disable
+      driver: org.postgresql.Driver
+      user: postgres
+      password: postgres
+      role: primary
+      failover: on-error

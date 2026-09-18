@@ -1,0 +1,3 @@
+PostgreSQL|tpcc-postgresql-wh100-stress-1h|DRY|rc=0|
+TiDB|tpcc-tidb-wh100-stress-1h|DRY|rc=0|
+OceanBase|tpcc-oceanbase-wh100-stress-1h|DRY|rc=0|

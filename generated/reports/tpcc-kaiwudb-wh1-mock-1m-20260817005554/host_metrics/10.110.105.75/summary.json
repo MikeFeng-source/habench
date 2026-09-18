@@ -1,0 +1,13 @@
+{
+  "host": "server75",
+  "experiment_id": "tpcc-kaiwudb-wh1-mock-1m-20260817005554",
+  "data_paths": ["/data/fyx/ssd/kaiwudb"],
+  "disk_device": "sdc",
+  "interval_sec": 5,
+  "started_at_ms": 1786928155492,
+  "stopped_at_ms": 1786928236375,
+  "bytes_before": {"/data/fyx/ssd/kaiwudb":3414947558,"_total":3414947558},
+  "bytes_after": {"/data/fyx/ssd/kaiwudb":3419402258,"_total":3419402258},
+  "disk_read_bytes_total": 307201,
+  "disk_write_bytes_total": 651104255
+}

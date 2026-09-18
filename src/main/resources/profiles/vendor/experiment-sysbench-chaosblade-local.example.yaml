@@ -1,0 +1,78 @@
+# OPTIONAL vendor / lab profile — see profiles/vendor/README.md
+#
+# Sysbench + ChaosBlade local single-process fault example.
+#
+# Timeline (driver keeps running through fault phases):
+#   warmup 30s → steady 60s (1 min baseline) → fault inject → recovery watch → post 60s
+#
+# Prerequisites:
+#   - chaosblade on this host (auto-discovered, or run ./installChaosBlade.sh in target/run)
+#   - ONE DB process PID for single-node fault: pidof -s <db-process>
+#   - Do NOT comma-separate multiple PIDs here — that used to kill every PID on this host.
+#     For 3-node cluster use profiles/experiment-sysbench-chaosblade-multi-remote.example.yaml
+#
+#   ./runExperiment.sh profiles/experiment-sysbench-chaosblade-local.example.yaml
+#
+experiment:
+  name: sysbench-chaosblade-local-1m
+  driver:
+    type: sysbench
+    propertiesFile: props.cluster.local
+    sysbench:
+      tables: 4
+      tableSize: 10000
+      threads: 8
+      reportIntervalSec: 10
+      rangeSize: 100
+      recreateSchema: true
+      tablePrefix: sbtest
+      mix:
+        pointSelect: 0
+        simpleRange: 0
+        sumRange: 0
+        orderRange: 0
+        distinctRange: 0
+        indexUpdate: 0
+        nonIndexUpdate: 0
+        delete: 0
+        insert: 100
+  governor:
+    enabled: true
+    targetTps: 200
+    adjustIntervalSec: 30
+    minThinkMultiplier: 0.85
+    maxThinkMultiplier: 1.15
+  phases:
+    # Do not set loadDurationSec when chaos is enabled — fault runs after steadySec.
+    warmingUpSec: 30
+    warmupEarlyExit: false
+    steadySec: 60
+    postSteadySec: 60
+    rampupMinsOverride: 1
+    recoveryStableSec: 15
+    recoveryTimeoutSec: 300
+    degradeDetectTimeoutSec: 60
+  chaos:
+    enabled: true
+    mode: chaosblade
+    bladeTarget: local
+    scenario: kill-process-by-pid
+    # auto | blade | absolute path (auto searches run dir, CHAOSBLADE_HOME, common paths, PATH)
+    bladePath: auto
+    targetSelection: random
+    # Single PID only (pidof -s <db-process>). Multi-node: use bladeTargets in multi-remote profile.
+    processId: "12345"
+    signal: "9"
+    autoDestroy: false
+  snapshot:
+    enabled: false
+  verify:
+    enabled: false
+  connections:
+    - name: db-n1
+      url: jdbc:postgresql://127.0.0.1:26367/defaultdb?sslmode=disable
+      driver: org.postgresql.Driver
+      user: root
+      password: ""
+      role: primary
+      failover: on-error

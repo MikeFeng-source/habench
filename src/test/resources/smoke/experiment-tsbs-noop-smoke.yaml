@@ -1,0 +1,59 @@
+# Minimal TSBS (postgresql target) + noop chaos smoke (CI / Failsafe).
+# Tiny cpu-only generate/load; snapshot off. JDBC URL patched at runtime.
+experiment:
+  name: tsbs-noop-smoke
+  driver:
+    type: tsbs
+    tsbs:
+      target: postgresql
+      useCase: cpu-only
+      scale: 1
+      seed: 123
+      timestampStart: "2016-01-01T00:00:00Z"
+      timestampEnd: "2016-01-01T00:01:00Z"
+      logInterval: "10s"
+      generateData: true
+      workers: 1
+      batchSize: 50
+      reportingPeriodSec: 5
+      dbName: benchmark
+      user: test
+      password: test
+      columns: 10
+      partition: false
+      runQueries: true
+      queryType: count-all
+      queryCount: 5
+      doCreateDb: true
+  governor:
+    enabled: false
+  phases:
+    warmingUpSec: 0
+    steadySec: 15
+    postSteadySec: 2
+    recoveryStableSec: 3
+    recoveryTimeoutSec: 30
+    degradeDetectTimeoutSec: 15
+    quiesceDrainSec: 2
+    rampupMinsOverride: 0
+    runMinsOverride: 1
+  chaos:
+    enabled: true
+    mode: noop
+  snapshot:
+    enabled: false
+  verify:
+    enabled: true
+    maxRowDelta: 0
+    maxRpoRequests: -1
+  connectionStrategy: failover
+  connectionRetries: 3
+  connectionRetryDelayMs: 500
+  connections:
+    - name: smoke-pg
+      url: jdbc:postgresql://127.0.0.1:5432/postgres?sslmode=disable
+      driver: org.postgresql.Driver
+      user: test
+      password: test
+      role: primary
+      failover: on-error

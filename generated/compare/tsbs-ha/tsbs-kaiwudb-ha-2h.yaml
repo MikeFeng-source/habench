@@ -1,0 +1,108 @@
+# fault_type: node-process  # 节点故障：杀该机 taosd + recover
+# TSBS HA 2h — kaiwudb (matrix B2)
+# db=kaiwudb scene=tsbs ha=true duration=7200s
+# rate=unlimited workers=4 runQueries=false
+# HA scripts: /data/fyx/habenchmark/kaiwudb-{inject,recover}.sh
+# Note: TSBS RPO uses Accounting HA on tsbs_benchmark.cpu when supported;
+#       if row-level RPO is weak, report still records business RTO + verify outcome.
+#
+# Run (from target/run after mvn package):
+#   ./runExperiment.sh ../../generated/compare/tsbs-ha/tsbs-kaiwudb-ha-2h.yaml
+# Install HA scripts first:
+#   python3 scripts/ha-node/install_bundle.py --bundle generated/ha-node-bundle/kaiwudb --ssh-port 2233
+#
+experiment:
+  name: tsbs-kaiwudb-ha-2h
+  driver:
+    type: tsbs
+    propertiesFile: props.cluster.local
+    tsbs:
+      target: kaiwudb2.0
+      useCase: cpu-only
+      scale: 100
+      seed: 123
+      timestampStart: "2016-01-01T00:00:00Z"
+      timestampEnd: "2016-01-02T00:00:00Z"
+      generateData: true
+      workers: 4
+      batchSize: 1000
+      reportingPeriodSec: 10
+      dbName: benchmark
+      user: root
+      password: ""
+      runQueries: false
+  governor:
+    enabled: false
+  phases:
+    loadDurationSec: 7200
+    warmingUpSec: 120
+    warmupEarlyExit: false
+    steadySec: 0
+    postSteadySec: 45
+    recoveryStableSec: 30
+    recoveryTimeoutSec: 600
+    degradeDetectTimeoutSec: 120
+    degradeTpmRatio: 0.5
+    recoveryTpmRatio: 0.70
+    quiesceBeforeFault: false
+    quiesceDrainSec: 10
+  chaos:
+    enabled: true
+    mode: chaosblade
+    scenario: kill-db-process
+    bladePath: blade
+    sshUser: root
+    sshPort: 2233
+    signal: "9"
+    autoDestroy: false
+    targetSelection: random
+    cycleIntervalSec: 600
+    cycleCount: 0
+    recoverVerifyTimeoutSec: 120
+    # fault_type: node-process — inject/recover via /data/fyx/habenchmark/kaiwudb-{inject,recover}.sh
+    bladeTargets:
+      - bladeTarget: remote
+        targetHost: 10.110.105.75
+        processName: kwbase
+        sqlPort: 26267
+        injectCommand: "bash /data/fyx/habenchmark/kaiwudb-inject.sh"
+        recoverCommand: "bash /data/fyx/habenchmark/kaiwudb-recover.sh"
+      - bladeTarget: remote
+        targetHost: 10.110.105.76
+        processName: kwbase
+        sqlPort: 26268
+        injectCommand: "bash /data/fyx/habenchmark/kaiwudb-inject.sh"
+        recoverCommand: "bash /data/fyx/habenchmark/kaiwudb-recover.sh"
+      - bladeTarget: remote
+        targetHost: 10.110.105.77
+        processName: kwbase
+        sqlPort: 26269
+        injectCommand: "bash /data/fyx/habenchmark/kaiwudb-inject.sh"
+        recoverCommand: "bash /data/fyx/habenchmark/kaiwudb-recover.sh"
+  snapshot:
+    enabled: true
+    tables:
+      - tsbs_benchmark.cpu
+  verify:
+    enabled: true
+    maxRowDelta: 2
+    maxRpoRequests: -1
+    accountingHa: true
+    rpoWindow: per-fault
+  report:
+    enabled: true
+    collectHw: true
+    collectHostMetrics: true
+    hostSampleIntervalSec: 15
+    onFailed: false
+  connectionStrategy: multi-host
+  connectionRetries: 5
+  connectionRetryDelayMs: 2000
+  connections:
+    - name: cluster
+      url: jdbc:postgresql://10.110.105.75:26267,10.110.105.76:26268,10.110.105.77:26269/defaultdb?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=2&loginTimeout=2&socketTimeout=30
+      driver: org.postgresql.Driver
+      user: root
+      password: ""
+      role: primary
+      failover: on-error

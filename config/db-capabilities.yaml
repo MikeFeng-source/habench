@@ -1,0 +1,306 @@
+# habench 数据库能力注册表（硬约束单一真源）
+#
+# 新增数据库时必须补全本文件条目，并跑：
+#   python3 scripts/lib/db_capabilities.py validate
+#   python3 scripts/lib/db_capabilities.py check --db <id> --scene <s> [--ha]
+#
+# 硬约束（policy）：
+#   - HA：仅 topology=distributed
+#   - TSBS 正式对比：仅 models 含 timeseries
+#   - 事务/Jepsen：仅 models 含 relational 且 transactions.enabled
+#   - 一致性（插入会计/RPO）与稳定性：任意库均可
+#   - 磁盘压缩对比：任意库均可（同负载后数据目录占用 / 压缩比）
+#   - 场景必须与数据模型匹配（见 scene_rules）
+
+version: 1
+
+policy:
+  summary:
+    - "RPO 会计一致性 ≠ Jepsen 事务正确性；报告中禁止混称"
+    - "HA 仅分布式数据库；单机库不产出正式 HA 对比报告"
+    - "TSBS/重工仅时序数据库；纯关系库不进 TSBS 正式对比"
+    - "磁盘压缩对比：任意库可纳入；同场景同数据规模下比数据目录占用与压缩比"
+  ha_requires_topology: distributed
+  tsbs_formal_requires_model: timeseries
+  transaction_requires_model: relational
+  consistency_allowed_for_all: true
+  stability_allowed_for_all: true
+  disk_compression_compare_allowed_for_all: true
+
+# 场景 → 所需数据模型（数据库 models 至少命中其一）
+scene_rules:
+  sysbench:
+    requires_models: [relational]
+  tpcc:
+    requires_models: [relational]
+  jmeter:
+    requires_models: [relational]
+  tsbs:
+    requires_models: [timeseries]
+    formal_matrix: true
+  heavy_industry:
+    requires_models: [timeseries]
+    formal_matrix: true
+
+# 测试目标规则
+goal_rules:
+  performance:
+    always: true
+  stability:
+    always: true
+  consistency:
+    always: true
+    note: "插入会计 / 行数 RPO，非 Jepsen"
+  ha:
+    requires_topology: distributed
+  transaction:
+    requires_models: [relational]
+    requires_transactions: true
+    note: "Jepsen/隔离级别验证；仅关系库"
+  disk_compression:
+    always: true
+    note: "同负载后磁盘占用/压缩比对比；与 HA 磁盘延迟故障无关"
+
+aliases:
+  kwdb: kaiwudb
+  kwbase: kaiwudb
+  kaiwu: kaiwudb
+  pg: postgresql
+  postgres: postgresql
+  pingcap: tidb
+  ob: oceanbase
+  obce: oceanbase
+  oceanbase-ce: oceanbase
+  crdb: cockroachdb
+  cockroach: cockroachdb
+  og: opengauss
+  open-gauss: opengauss
+  yb: yugabyte
+  yugabytedb: yugabyte
+  td: tdengine
+  taos: tdengine
+
+databases:
+  kaiwudb:
+    display_name: KaiwuDB
+    topology: distributed
+    models: [relational, timeseries]
+    scenes: [sysbench, tpcc, tsbs]
+    transactions:
+      enabled: true
+      isolation_levels: [read_committed, repeatable_read, serializable]
+    ha: true
+    tsbs_formal: true
+    tsbs_impl: true
+    tsbs_target: kaiwudb2.0
+    notes: "关系 + 时序双栈"
+    disk_compression:
+      supported: true
+      algorithms: [snappy, zstd]
+      formal_compare: true
+      data_paths_hint: ["/data/fyx/ssd/kaiwudb"]
+      notes: "表/列存压缩以现场配置为准"
+
+  tidb:
+    display_name: TiDB
+    topology: distributed
+    models: [relational]
+    scenes: [sysbench, tpcc]
+    transactions:
+      enabled: true
+      isolation_levels: [snapshot, read_committed]
+    ha: true
+    tsbs_formal: false
+    tsbs_impl: false
+    tsbs_target: ""
+    notes: "纯关系；不做 TSBS 正式矩阵"
+    disk_compression:
+      supported: true
+      algorithms: [lz4, zstd, snappy]
+      formal_compare: true
+      data_paths_hint: ["/data/fyx/ssd/tidb_data"]
+      notes: "TiKV/PD data under tidb_data (not /data/fyx/ssd/tidb deploy tree)"
+
+  yugabyte:
+    display_name: YugabyteDB
+    topology: distributed
+    models: [relational]
+    scenes: [sysbench, tpcc]
+    transactions:
+      enabled: true
+      isolation_levels: [snapshot, serializable]
+    ha: true
+    tsbs_formal: false
+    tsbs_impl: true
+    tsbs_target: postgresql
+    notes: "纯关系；tsbs_impl 仅供 --allow-impl-tsbs 冒烟，不进正式对比"
+    disk_compression:
+      supported: true
+      algorithms: [lz4, snappy, zlib]
+      formal_compare: true
+      data_paths_hint: ["/data/fyx/ssd/yugabyte"]
+      notes: "DocDB/RocksDB"
+
+  oceanbase:
+    display_name: OceanBase
+    topology: distributed
+    models: [relational]
+    scenes: [sysbench, tpcc]
+    transactions:
+      enabled: true
+      isolation_levels: [read_committed, repeatable_read, serializable]
+    ha: true
+    tsbs_formal: false
+    tsbs_impl: false
+    tsbs_target: ""
+    notes: "纯关系"
+    disk_compression:
+      supported: true
+      algorithms: [lz4, zstd]
+      formal_compare: true
+      data_paths_hint:
+        - "/data/fyx/ssd/oceanbase/data/sstable"
+        - "/data/fyx/ssd/oceanbase/data/slog"
+      notes: "Measure sstable+slog only; exclude logs/clog (preallocated redo, dominates du)"
+
+  cockroachdb:
+    display_name: CockroachDB
+    topology: distributed
+    models: [relational]
+    scenes: [sysbench, tpcc]
+    transactions:
+      enabled: true
+      isolation_levels: [serializable]
+    ha: true
+    tsbs_formal: false
+    tsbs_impl: true
+    tsbs_target: postgresql
+    notes: "纯关系；tsbs_impl 仅冒烟"
+    disk_compression:
+      supported: true
+      algorithms: [snappy, lz4, zstd]
+      formal_compare: true
+      data_paths_hint: ["/data/fyx/ssd/cockroachdb"]
+      notes: "Pebble compression"
+
+  postgresql:
+    display_name: PostgreSQL
+    topology: standalone
+    models: [relational]
+    scenes: [sysbench, tpcc]
+    transactions:
+      enabled: true
+      isolation_levels:
+        [read_uncommitted, read_committed, repeatable_read, serializable]
+    ha: false
+    tsbs_formal: false
+    tsbs_impl: true
+    tsbs_target: postgresql
+    notes: "单机关系；有 TSBS loader 但不进正式时序对比；无正式 HA"
+    disk_compression:
+      supported: true
+      algorithms: [pglz, lz4]
+      formal_compare: true
+      data_paths_hint: ["/data/fyx/ssd/postgres"]
+      notes: "TOAST / 页压缩视版本"
+
+  mysql:
+    display_name: MySQL
+    topology: standalone
+    models: [relational]
+    scenes: [sysbench, tpcc]
+    transactions:
+      enabled: true
+      isolation_levels:
+        [read_uncommitted, read_committed, repeatable_read, serializable]
+    ha: false
+    tsbs_formal: false
+    tsbs_impl: false
+    tsbs_target: ""
+    notes: "单机关系；无正式 HA"
+    disk_compression:
+      supported: true
+      algorithms: [zlib, lz4, zstd]
+      formal_compare: true
+      data_paths_hint: ["/data/fyx/ssd/mysql-data"]
+      notes: "InnoDB datadir is mysql-data (not /data/fyx/ssd/mysql)"
+
+  tdengine:
+    display_name: TDengine
+    topology: distributed
+    models: [timeseries]
+    scenes: [tsbs]
+    transactions:
+      enabled: false
+      isolation_levels: []
+    ha: true
+    tsbs_formal: true
+    tsbs_impl: true
+    tsbs_target: TDengine
+    notes: "纯时序；不可跑 sysbench/tpcc；可 HA"
+    disk_compression:
+      supported: true
+      algorithms: [lz4, zlib]
+      formal_compare: true
+      data_paths_hint: ["/data/fyx/ssd/tdengine"]
+      notes: "时序列压缩"
+
+  opengauss:
+    display_name: openGauss
+    topology: standalone
+    models: [relational]
+    scenes: [sysbench, tpcc]
+    transactions:
+      enabled: true
+      isolation_levels: [read_committed, repeatable_read, serializable]
+    ha: false
+    tsbs_formal: false
+    tsbs_impl: true
+    tsbs_target: postgresql
+    notes: "单机关系；实验室交付建设中；无正式 HA"
+    disk_compression:
+      supported: true
+      algorithms: [pglz, lz4]
+      formal_compare: true
+      data_paths_hint: []
+      notes: "待实验室确认路径与算法"
+
+  influxdb:
+    display_name: InfluxDB
+    topology: standalone
+    models: [timeseries]
+    scenes: [tsbs]
+    transactions:
+      enabled: false
+      isolation_levels: []
+    ha: false
+    tsbs_formal: true
+    tsbs_impl: true
+    tsbs_target: influxdb
+    notes: "InfluxDB 3.x SQL via HTTP /api/v3/query_sql"
+    disk_compression:
+      supported: true
+      algorithms: [snappy, gzip]
+      formal_compare: true
+      data_paths_hint: []
+      notes: "TSM/Parquet 压缩；路径待补"
+
+  iotdb:
+    display_name: Apache IoTDB
+    topology: distributed
+    models: [timeseries]
+    scenes: [tsbs]
+    transactions:
+      enabled: false
+      isolation_levels: []
+    ha: true
+    tsbs_formal: true
+    tsbs_impl: true
+    tsbs_target: iotdb
+    notes: "IoTDB table-model SQL INSERT；HA 骨架待补"
+    disk_compression:
+      supported: true
+      algorithms: [snappy, lz4, gzip]
+      formal_compare: true
+      data_paths_hint: []
+      notes: "TsFile 压缩；路径待补"

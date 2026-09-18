@@ -1,0 +1,11 @@
+{
+  "host": "blackhole-desktop",
+  "experiment_id": "smoke",
+  "data_paths": ["/tmp"],
+  "disk_device": "sda",
+  "interval_sec": 1,
+  "started_at_ms": 1785753580185,
+  "stopped_at_ms": 1785753582210,
+  "bytes_before": {"/tmp":26586973,"_total":26586973},
+  "bytes_after": {"/tmp":26575221,"_total":26575221}
+}

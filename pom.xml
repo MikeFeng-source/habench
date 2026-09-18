@@ -1,0 +1,447 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+		 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<groupId>com.github.habench</groupId>
+	<artifactId>habench</artifactId>
+	<version>0.1.0-SNAPSHOT</version>
+	<name>habench</name>
+	<description>Independent HA validation and multi-workload JDBC load platform (TPC-C / Sysbench / TSBS) with chaos orchestration, RTO/RPO verify, and embedded UI.</description>
+
+	<licenses>
+		<license>
+			<name>Apache License, Version 2.0</name>
+			<url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+			<distribution>repo</distribution>
+		</license>
+	</licenses>
+
+	<!-- Project home -->
+	<url>https://gitee.com/micahfeng/habenchmark-sql</url>
+
+	<properties>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<!-- HikariCP 5.x requires Java 11+ -->
+		<maven.compiler.release>11</maven.compiler.release>
+		<maven.compiler.source>11</maven.compiler.source>
+		<maven.compiler.target>11</maven.compiler.target>
+		<!-- Set -Dskip.ui=true to skip npm when dist/ is already built -->
+		<skip.ui>false</skip.ui>
+		<!-- Integration smoke ITs off by default; enable with -Psmoke -->
+		<skipITs>true</skipITs>
+		<maven.build.timestamp.format>yyyy-MM-dd'T'HH:mm:ss'Z'</maven.build.timestamp.format>
+	</properties>
+
+	<dependencies>
+		<!-- Logging facility drivers -->
+		<dependency>
+			<groupId>org.apache.logging.log4j</groupId>
+			<artifactId>log4j-core</artifactId>
+			<version>2.14.1</version>
+		</dependency>
+
+		<!-- Postgres driver -->
+		<dependency>
+			<groupId>org.postgresql</groupId>
+			<artifactId>postgresql</artifactId>
+			<version>42.7.1</version>
+		</dependency>
+
+		<!-- Scram hash support -->
+		<dependency>
+			<groupId>com.ongres.scram</groupId>
+			<artifactId>client</artifactId>
+			<version>2.0</version>
+			<exclusions>
+				<exclusion>
+					<groupId>org.apache.velocity</groupId>
+					<artifactId>velocity-tools</artifactId>
+				</exclusion>
+				<!-- 可选：如果还有其他不需要的传递依赖，也可以排除 -->
+			</exclusions>
+		</dependency>
+
+		<!-- Oracle db driver -->
+		<dependency>
+			<groupId>com.oracle.database.jdbc</groupId>
+			<artifactId>ojdbc8</artifactId>
+			<version>21.1.0.0</version>
+		</dependency>
+
+		<!-- Microsoft SQL Server driver -->
+		<dependency>
+			<groupId>com.microsoft.sqlserver</groupId>
+			<artifactId>mssql-jdbc</artifactId>
+			<version>9.2.1.jre8</version>
+		</dependency>
+
+		<!-- Db2 driver -->
+		<dependency>
+			<groupId>com.ibm.db2</groupId>
+			<artifactId>jcc</artifactId>
+			<version>11.5.5.0</version>
+		</dependency>
+
+		<!-- MySQL driver -->
+		<dependency>
+			<groupId>mysql</groupId>
+			<artifactId>mysql-connector-java</artifactId>
+			<version>8.0.23</version>
+		</dependency>
+
+		<!-- MariaDB -->
+		<dependency>
+			<groupId>org.mariadb.jdbc</groupId>
+			<artifactId>mariadb-java-client</artifactId>
+			<version>2.7.2</version>
+		</dependency>
+
+		<!-- TDengine JDBC (TSBS load target TDengine) -->
+		<dependency>
+			<groupId>com.taosdata.jdbc</groupId>
+			<artifactId>taos-jdbcdriver</artifactId>
+			<version>3.2.11</version>
+		</dependency>
+
+		<!-- IoTDB JDBC (TSBS load target iotdb) -->
+		<dependency>
+			<groupId>org.apache.iotdb</groupId>
+			<artifactId>iotdb-jdbc</artifactId>
+			<version>1.3.2</version>
+		</dependency>
+
+		<!-- JSON for self-contained UI API -->
+		<dependency>
+			<groupId>com.google.code.gson</groupId>
+			<artifactId>gson</artifactId>
+			<version>2.10.1</version>
+		</dependency>
+
+		<!-- Experiment YAML profiles (Phase 1) -->
+		<dependency>
+			<groupId>org.yaml</groupId>
+			<artifactId>snakeyaml</artifactId>
+			<version>2.2</version>
+		</dependency>
+
+		<!-- Jetty 9 embedded server -->
+		<dependency>
+			<groupId>org.eclipse.jetty</groupId>
+			<artifactId>jetty-server</artifactId>
+			<version>9.4.53.v20231009</version>
+		</dependency>
+		<dependency>
+			<groupId>org.eclipse.jetty</groupId>
+			<artifactId>jetty-servlet</artifactId>
+			<version>9.4.53.v20231009</version>
+		</dependency>
+
+		<!-- Firebird driver (exclude old servlet-api) -->
+		<dependency>
+			<groupId>org.firebirdsql.jdbc</groupId>
+			<artifactId>jaybird</artifactId>
+			<version>4.0.3.java11</version>
+			<exclusions>
+				<exclusion>
+					<groupId>javax.servlet</groupId>
+					<artifactId>servlet-api</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+
+		<!-- Servlet API for embedded Jetty UI -->
+		<dependency>
+			<groupId>javax.servlet</groupId>
+			<artifactId>javax.servlet-api</artifactId>
+			<version>3.1.0</version>
+		</dependency>
+
+		<dependency>
+			<groupId>com.zaxxer</groupId>
+			<artifactId>HikariCP</artifactId>
+			<version>5.0.1</version>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.logging.log4j</groupId>
+			<artifactId>log4j-slf4j-impl</artifactId>
+			<version>2.14.1</version>
+		</dependency>
+
+		<!-- Unit tests -->
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter</artifactId>
+			<version>5.10.2</version>
+			<scope>test</scope>
+		</dependency>
+		<!-- Integration smoke (Failsafe + -Psmoke) -->
+		<dependency>
+			<groupId>org.testcontainers</groupId>
+			<artifactId>junit-jupiter</artifactId>
+			<version>1.21.3</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.testcontainers</groupId>
+			<artifactId>postgresql</artifactId>
+			<version>1.21.3</version>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<defaultGoal>package</defaultGoal>
+
+		<resources>
+			<resource>
+				<directory>src/main/resources</directory>
+			</resource>
+			<resource>
+				<directory>config</directory>
+				<targetPath>config</targetPath>
+				<includes>
+					<include>db-capabilities.yaml</include>
+				</includes>
+			</resource>
+			<resource>
+				<directory>src/main/ui/dist</directory>
+				<targetPath>ui</targetPath>
+			</resource>
+		</resources>
+
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<version>3.11.0</version>
+				<configuration>
+					<release>11</release>
+				</configuration>
+			</plugin>
+
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<version>3.2.5</version>
+				<configuration>
+					<!-- Keep unit tests fast; *IT.java runs via Failsafe (-Psmoke). -->
+					<excludes>
+						<exclude>**/*IT.java</exclude>
+					</excludes>
+				</configuration>
+			</plugin>
+
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-failsafe-plugin</artifactId>
+				<version>3.2.5</version>
+				<configuration>
+					<skipITs>${skipITs}</skipITs>
+					<includes>
+						<include>**/*IT.java</include>
+					</includes>
+					<!-- Docker Engine 25+/29 rejects docker-java default API 1.32. -->
+					<systemPropertyVariables>
+						<api.version>1.44</api.version>
+					</systemPropertyVariables>
+					<environmentVariables>
+						<DOCKER_API_VERSION>1.44</DOCKER_API_VERSION>
+					</environmentVariables>
+				</configuration>
+				<executions>
+					<execution>
+						<goals>
+							<goal>integration-test</goal>
+							<goal>verify</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+
+			<!-- Build React UI into src/main/ui/dist before packaging (requires local npm). -->
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>exec-maven-plugin</artifactId>
+				<version>3.3.0</version>
+				<executions>
+					<execution>
+						<id>npm-ci</id>
+						<phase>generate-resources</phase>
+						<goals>
+							<goal>exec</goal>
+						</goals>
+						<configuration>
+							<skip>${skip.ui}</skip>
+							<executable>npm</executable>
+							<arguments>
+								<argument>ci</argument>
+							</arguments>
+							<workingDirectory>${project.basedir}/src/main/ui</workingDirectory>
+						</configuration>
+					</execution>
+					<execution>
+						<id>npm-build</id>
+						<phase>generate-resources</phase>
+						<goals>
+							<goal>exec</goal>
+						</goals>
+						<configuration>
+							<skip>${skip.ui}</skip>
+							<executable>npm</executable>
+							<arguments>
+								<argument>run</argument>
+								<argument>build</argument>
+							</arguments>
+							<workingDirectory>${project.basedir}/src/main/ui</workingDirectory>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+
+			<plugin>
+				<artifactId>maven-jar-plugin</artifactId>
+				<version>3.3.0</version>
+				<configuration>
+					<finalName>habench</finalName>
+					<archive>
+						<manifestEntries>
+							<Implementation-Title>habench</Implementation-Title>
+							<Implementation-Version>${project.version}</Implementation-Version>
+							<Build-Timestamp>${maven.build.timestamp}</Build-Timestamp>
+						</manifestEntries>
+					</archive>
+				</configuration>
+			</plugin>
+
+			<!-- Copies the necessary jars in the target directory -->
+			<plugin>
+				<artifactId>maven-dependency-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>copy-dependencies</id>
+						<phase>package</phase>
+						<goals>
+							<goal>copy-dependencies</goal>
+						</goals>
+						<configuration>
+							<outputDirectory>${project.build.directory}/lib</outputDirectory>
+							<overWriteReleases>false</overWriteReleases>
+							<overWriteSnapshots>false</overWriteSnapshots>
+							<overWriteIfNewer>true</overWriteIfNewer>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+
+			<!-- Copies scripts/sql into target/run; default process-resources still fills target/classes for the JAR -->
+			<plugin>
+				<artifactId>maven-resources-plugin</artifactId>
+				<version>3.2.0</version>
+				<executions>
+					<execution>
+						<id>copy-run-resources</id>
+						<phase>package</phase>
+						<goals>
+							<goal>copy-resources</goal>
+						</goals>
+						<configuration>
+							<outputDirectory>${basedir}/target/run</outputDirectory>
+							<resources>
+								<resource>
+									<directory>src/main/resources</directory>
+								</resource>
+								<resource>
+									<directory>config</directory>
+									<targetPath>config</targetPath>
+									<includes>
+										<include>db-capabilities.yaml</include>
+									</includes>
+								</resource>
+								<resource>
+									<directory>src/main/ui/dist</directory>
+									<targetPath>ui</targetPath>
+								</resource>
+							</resources>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
+
+	<organization>
+		<name>habench</name>
+		<url>https://gitee.com/micahfeng/habenchmark-sql</url>
+	</organization>
+
+	<issueManagement>
+		<url>https://gitee.com/micahfeng/habenchmark-sql/issues</url>
+		<system>Gitee</system>
+	</issueManagement>
+
+	<scm>
+		<url>https://gitee.com/micahfeng/habenchmark-sql</url>
+		<connection>scm:git:https://gitee.com/micahfeng/habenchmark-sql.git</connection>
+		<developerConnection>scm:git:https://gitee.com/micahfeng/habenchmark-sql.git</developerConnection>
+	</scm>
+
+	<!-- Current maintainers of habench. Historical TPC-C driver contributors listed below for attribution. -->
+	<developers>
+		<developer>
+			<id>micahfeng</id>
+			<name>habench Maintainers</name>
+			<url>https://gitee.com/micahfeng/habenchmark-sql</url>
+			<roles>
+				<role>maintainer</role>
+			</roles>
+		</developer>
+	</developers>
+
+	<contributors>
+		<contributor>
+			<name>Jan Wieck (TPC-C driver heritage)</name>
+			<url>https://github.com/wieck</url>
+			<roles>
+				<role>heritage-architect</role>
+			</roles>
+		</contributor>
+		<contributor>
+			<name>Denis Lussier (TPC-C driver heritage)</name>
+			<url>https://github.com/luss</url>
+			<roles>
+				<role>heritage-architect</role>
+			</roles>
+		</contributor>
+		<contributor>
+			<name>Cady (TPC-C driver heritage)</name>
+		</contributor>
+		<contributor>
+			<name>Scott Martin (TPC-C driver heritage)</name>
+		</contributor>
+		<contributor>
+			<name>Andres Gomez - angoca</name>
+			<url>https://github.com/angoca</url>
+			<roles>
+				<role>heritage-contributor</role>
+			</roles>
+			<timezone>America/Bogota</timezone>
+		</contributor>
+		<contributor>
+			<name>Roman Simakov - romansimakov</name>
+			<url>https://github.com/romansimakov</url>
+			<roles>
+				<role>heritage-contributor</role>
+			</roles>
+		</contributor>
+	</contributors>
+
+	<profiles>
+		<!-- L1 integration smoke: Testcontainers PostgreSQL + Sysbench/TPC-C/TSBS + noop chaos -->
+		<profile>
+			<id>smoke</id>
+			<properties>
+				<skipITs>false</skipITs>
+			</properties>
+		</profile>
+	</profiles>
+</project>

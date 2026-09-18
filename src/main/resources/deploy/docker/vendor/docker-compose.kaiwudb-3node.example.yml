@@ -1,0 +1,92 @@
+# OPTIONAL vendor sample: KaiwuDB / CRDB-style 3-node cluster (PG-wire JDBC).
+# Host SQL ports: 26267, 26268, 26269.
+#
+#   export SAMPLE_DOCKER_COMPOSE=deploy/docker/vendor/docker-compose.kaiwudb-3node.example.yml
+#   export SAMPLE_DB_IMAGE=your/image:tag
+#   export SAMPLE_DB_INIT_BINARY=./kwbase   # or ./db
+#   ./deploy/docker/startDockerCluster.sh
+#
+# Default / neutral sample (PostgreSQL) is deploy/docker/docker-compose.sample-3node.yml
+services:
+  node1:
+    image: ${SAMPLE_DB_IMAGE:-kwdb/kwdb}
+    container_name: habench-db-node1
+    hostname: habench-db-node1
+    privileged: true
+    ipc: shareable
+    networks: [db-net]
+    ports:
+      - "26267:26257"
+      - "8081:8080"
+    volumes:
+      - habench-db-node1-data:/data
+    working_dir: /kaiwudb/bin
+    command:
+      - ./kwbase
+      - start
+      - --insecure
+      - --listen-addr=0.0.0.0:26257
+      - --http-addr=0.0.0.0:8080
+      - --advertise-addr=habench-db-node1:26257
+      - --join=habench-db-node1:26257
+      - --store=/data
+      - --locality=region=n1
+
+  node2:
+    image: ${SAMPLE_DB_IMAGE:-kwdb/kwdb}
+    container_name: habench-db-node2
+    hostname: habench-db-node2
+    privileged: true
+    ipc: shareable
+    networks: [db-net]
+    depends_on: [node1]
+    ports:
+      - "26268:26257"
+      - "8082:8080"
+    volumes:
+      - habench-db-node2-data:/data
+    working_dir: /kaiwudb/bin
+    command:
+      - ./kwbase
+      - start
+      - --insecure
+      - --listen-addr=0.0.0.0:26257
+      - --http-addr=0.0.0.0:8080
+      - --advertise-addr=habench-db-node2:26257
+      - --join=habench-db-node1:26257
+      - --store=/data
+      - --locality=region=n2
+
+  node3:
+    image: ${SAMPLE_DB_IMAGE:-kwdb/kwdb}
+    container_name: habench-db-node3
+    hostname: habench-db-node3
+    privileged: true
+    ipc: shareable
+    networks: [db-net]
+    depends_on: [node1]
+    ports:
+      - "26269:26257"
+      - "8083:8080"
+    volumes:
+      - habench-db-node3-data:/data
+    working_dir: /kaiwudb/bin
+    command:
+      - ./kwbase
+      - start
+      - --insecure
+      - --listen-addr=0.0.0.0:26257
+      - --http-addr=0.0.0.0:8080
+      - --advertise-addr=habench-db-node3:26257
+      - --join=habench-db-node1:26257
+      - --store=/data
+      - --locality=region=n3
+
+networks:
+  db-net:
+    driver: bridge
+
+volumes:
+  habench-db-node1-data:
+  habench-db-node2-data:
+  habench-db-node3-data:

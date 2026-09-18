@@ -1,0 +1,50 @@
+# Kill database process via ChaosBlade (local or remote SSH).
+# Prerequisites:
+#   - chaosblade installed on target (blade in PATH or set bladePath)
+#   - passwordless SSH when targetHost is set
+experiment:
+  name: tpcc-chaosblade-kill
+  driver:
+    type: tpcc
+    propertiesFile: props.postgresql.local
+  governor:
+    enabled: true
+    nopmLimitPerWarehouse: 12.86
+    adjustIntervalSec: 10
+  phases:
+    warmingUpSec: 90
+    steadySec: 45
+    postSteadySec: 45
+    rampupMinsOverride: 1
+    recoveryStableSec: 30
+    recoveryTimeoutSec: 600
+    degradeDetectTimeoutSec: 180
+  chaos:
+    enabled: true
+    mode: chaosblade
+    bladeTarget: local
+    scenario: kill-db-process
+    bladePath: blade
+    # Remote: bladeTarget: remote + targetHost / sshUser / sshPort
+    # targetHost: 10.0.1.10
+    # sshUser: root
+    # sshPort: 22
+    # processId: "12345"   # optional; overrides processName (--pid)
+    processName: postgres
+    signal: "9"
+    autoDestroy: false
+    # Irreversible kill: provide a recoverCommand to bring the process back.
+    # recoverCommand: "sudo systemctl start postgresql"
+  snapshot:
+    enabled: true
+  verify:
+    enabled: true
+    maxRowDelta: 500
+  connections:
+    - name: db-primary
+      url: jdbc:postgresql://127.0.0.1:5432/postgres?sslmode=disable
+      driver: org.postgresql.Driver
+      user: postgres
+      password: postgres
+      role: primary
+      failover: on-error

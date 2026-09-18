@@ -1,0 +1,34 @@
+# TPC-C baseline (no chaos). Copy props.postgresql.local.example first.
+experiment:
+  name: tpcc-baseline
+  driver:
+    type: tpcc
+    propertiesFile: props.postgresql.local
+  governor:
+    enabled: true
+    targetTps: 0
+    nopmLimitPerWarehouse: 12.86
+    adjustIntervalSec: 10
+    minThinkMultiplier: 0.1
+    maxThinkMultiplier: 50.0
+  phases:
+    warmingUpSec: 120
+    steadySec: 60
+    postSteadySec: 60
+    rampupMinsOverride: 1
+    runMinsOverride: 1440
+  chaos:
+    enabled: false
+  snapshot:
+    enabled: true
+  verify:
+    enabled: true
+    maxRowDelta: 0
+  connections:
+    - name: db-primary
+      url: jdbc:postgresql://127.0.0.1:5432/postgres?sslmode=disable
+      driver: org.postgresql.Driver
+      user: postgres
+      password: postgres
+      role: primary
+      failover: on-error

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>HABenchmark — tpcc-oceanbase-wh1-mock-1m</title>
+<style>
+  body { font-family: "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif;
+         margin: 24px auto; max-width: 960px; line-height: 1.55; color: #1a1a1a; }
+  .chart { margin: 0.75rem 0 1.25rem; }
+  .chart img { width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; }
+  table { border-collapse: collapse; width: 100%; margin: 0.75rem 0; font-size: 13px; }
+  th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #f0f0f0; }
+  code { background: #f4f4f5; padding: 0 4px; border-radius: 3px; font-size: 0.9em; }
+  blockquote { margin: 0.75rem 0; padding: 0.5rem 1rem; background: #fff8e6; border-left: 4px solid #e6a23c; }
+  h1 { font-size: 1.35rem; } h2 { font-size: 1.15rem; margin-top: 1.5rem; }
+  h3 { font-size: 1.05rem; margin-top: 1.15rem; }
+  a { color: #0b57d0; }
+</style>
+</head>
+<body>
+<h1>HABenchmark 压力性能测试报告：tpcc-oceanbase-wh1-mock-1m</h1>
+<ul><li><strong>生成时间</strong>：2026-08-17 08:59:04 +0800</li><li><strong>UI</strong>：<a href="http://127.0.0.1:8080/#/experiment">http://127.0.0.1:8080/#/experiment</a></li><li><strong>实验 ID</strong>：<code>tpcc-oceanbase-wh1-mock-1m-20260817005734</code></li><li><strong>压测场景</strong>：TPC-C · 压力 · wh=1</li><li><strong>run_id</strong>：<code>tpcc-oceanbase-wh1-mock-1m-20260817005734</code></li><li><strong>source_ref</strong>：<code>/data/fyx/benchmark/generated/compare/a-mock/tpcc-oceanbase-wh1-mock-1m.yaml</code></li><li><strong>报告模板</strong>：压力测试（stress）</li><li><strong>阶段</strong>：已完成 (<code>COMPLETED</code>)</li><li><strong>结论</strong>：<strong>通过（TPS 103.5）</strong></li><li><strong>说明</strong>：不限速满速发压；结论须写明 TPS。本实验未启用一致性校验。</li></ul>
+<h2>1. 发压时序图</h2>
+<p>未生成时序图（无 TPS 数据或 matplotlib 不可用）。</p>
+<h2>2. 测试数据库</h2>
+<table><thead><tr><th>项</th><th>值</th></tr></thead><tbody><tr><td>数据库名称</td><td>OceanBase</td></tr><tr><td>数据库版本</td><td>OceanBase 4.5.0.0</td></tr><tr><td>连接策略</td><td>round-robin</td></tr><tr><td>JDBC URL</td><td><code>jdbc:mysql://10.110.105.75:2881/test?useSSL=false&amp;allowPublicKeyRetrieval=true&amp;useServerPrepStmts=true&amp;cachePrepStmts=true&amp;prepStmtCacheSize=256&amp;prepStmtCacheSqlLimit=2048&amp;rewriteBatchedStatements=true&amp;useUnicode=true&amp;characterEncoding=utf-8&amp;connectTimeout=2000&amp;socketTimeout=120000</code></td></tr></tbody></table>
+<h3>2.1 测试连接</h3>
+<table><thead><tr><th>项</th><th>值</th></tr></thead><tbody><tr><td>JDBC 节点数</td><td>3</td></tr><tr><td>连接地址（主机:端口）</td><td>10.110.105.75:2881, 10.110.105.76:2881, 10.110.105.77:2881</td></tr><tr><td>发压并发</td><td>sutThreads=4</td></tr><tr><td>连接分配说明</td><td>发压并发合计 4，下表按节点均分。</td></tr></tbody></table>
+<table><thead><tr><th>#</th><th>名称</th><th>用户</th><th>主机:端口</th><th>连接数</th></tr></thead><tbody><tr><td>1</td><td>db-n1</td><td>root@sys</td><td>10.110.105.75:2881</td><td>2</td></tr><tr><td>2</td><td>db-n2</td><td>root@sys</td><td>10.110.105.76:2881</td><td>1</td></tr><tr><td>3</td><td>db-n3</td><td>root@sys</td><td>10.110.105.77:2881</td><td>1</td></tr></tbody></table>
+<h3>2.2 测试场景与发压配置</h3>
+<table><thead><tr><th>项</th><th>值</th></tr></thead><tbody><tr><td>压测场景</td><td>TPC-C · 压力 · wh=1</td></tr><tr><td>测试类型</td><td>压力测试（不限速，测极限吞吐）</td></tr><tr><td>限速</td><td>关闭（无限流 / 满速发压）</td></tr><tr><td>propertiesFile</td><td>../../generated/compare/a-mock/props.oceanbase.wh1.stress</td></tr><tr><td>prepareSchema</td><td>否</td></tr><tr><td>warehouses</td><td>1</td></tr><tr><td>阶段时长</td><td>load=0s · warmup=10s · run=40s</td></tr></tbody></table>
+<h3>2.3 初始化</h3>
+<table><thead><tr><th>项</th><th>值</th></tr></thead><tbody><tr><td>PREPARING 阶段耗时</td><td>3.0 s（跳过灌数，仅检查已有 schema）</td></tr><tr><td>初始化数据量</td><td><strong>1</strong> 仓（TPC-C warehouses）</td></tr><tr><td>是否建表/灌数</td><td>否 / 跳过（已有数据）</td></tr></tbody></table>
+<h2>3. 数据库节点硬件配置</h2>
+<table><thead><tr><th>主机</th><th>CPU</th><th>内存</th><th>磁盘</th><th>内核</th></tr></thead><tbody><tr><td>10.110.105.75</td><td>96C Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz</td><td>755Gi total / 41Gi used</td><td>sda 447.1G rota=0 SAMSUNG; sdb 447.1G rota=0 SAMSUNG; sdc 894.3G rota=0 Micron_5300_MTFD; sdd 7.3T rota=1 HGST; sde 3.6T rota=1 TOSHIBA; sdf 7.3T rota=1 HGST; sdg 7.3T rota=1 HGST; sdh 7.3T rota=1 HGST;</td><td>Linux 6.8.0-86-generic x86_64</td></tr><tr><td>10.110.105.76</td><td>96C Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz</td><td>755Gi total / 29Gi used</td><td>sda 894.3G rota=0 INTEL; sdb 894.3G rota=0 Micron_5300_MTFD; sdc 3.6T rota=1 ST4000NM000A-2HZ; sdd 447.1G rota=0 LOGICAL;</td><td>Linux 6.8.0-107-generic x86_64</td></tr><tr><td>10.110.105.77</td><td>64C Intel(R) Xeon(R) Gold 5218 CPU @ 2.30GHz</td><td>754Gi total / 29Gi used</td><td>sda 1.7T rota=0 INTEL; sdb 3.6T rota=1 ST4000NM000A-2HZ; sdc 447.1G rota=0 LOGICAL;</td><td>Linux 6.8.0-100-generic x86_64</td></tr></tbody></table>
+<p>&lt;details&gt;&lt;summary&gt;采集原文&lt;/summary&gt;</p>
+<p><strong>10.110.105.75</strong></p>
+<p>```</p>
+<p>CPU_COUNT=96</p>
+<p>MODEL=Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz</p>
+<p>MEM=755Gi total / 41Gi used</p>
+<p>DISK=sda 447.1G rota=0 SAMSUNG; sdb 447.1G rota=0 SAMSUNG; sdc 894.3G rota=0 Micron_5300_MTFD; sdd 7.3T rota=1 HGST; sde 3.6T rota=1 TOSHIBA; sdf 7.3T rota=1 HGST; sdg 7.3T rota=1 HGST; sdh 7.3T rota=1 HGST;</p>
+<p>UNAME=Linux 6.8.0-86-generic x86_64</p>
+<p>```</p>
+<p><strong>10.110.105.76</strong></p>
+<p>```</p>
+<p>CPU_COUNT=96</p>
+<p>MODEL=Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz</p>
+<p>MEM=755Gi total / 29Gi used</p>
+<p>DISK=sda 894.3G rota=0 INTEL; sdb 894.3G rota=0 Micron_5300_MTFD; sdc 3.6T rota=1 ST4000NM000A-2HZ; sdd 447.1G rota=0 LOGICAL;</p>
+<p>UNAME=Linux 6.8.0-107-generic x86_64</p>
+<p>```</p>
+<p><strong>10.110.105.77</strong></p>
+<p>```</p>
+<p>CPU_COUNT=64</p>
+<p>MODEL=Intel(R) Xeon(R) Gold 5218 CPU @ 2.30GHz</p>
+<p>MEM=754Gi total / 29Gi used</p>
+<p>DISK=sda 1.7T rota=0 INTEL; sdb 3.6T rota=1 ST4000NM000A-2HZ; sdc 447.1G rota=0 LOGICAL;</p>
+<p>UNAME=Linux 6.8.0-100-generic x86_64</p>
+<p>```</p>
+<p>&lt;/details&gt;</p>
+<h2>4. 主机资源使用（压测过程）</h2>
+<table><thead><tr><th>主机</th><th>CPU avg/max %</th><th>内存 avg/max %</th><th>磁盘读</th><th>磁盘写</th></tr></thead><tbody><tr><td>server75</td><td>1.8 / 2.7</td><td>5.5 / 5.5</td><td>4.03 KB/s · peak 4.77 KB/s</td><td>4.04 MB/s · peak 9.97 MB/s</td></tr><tr><td>server76</td><td>3.4 / 4.2</td><td>3.9 / 3.9</td><td>33.83 KB/s · peak 59.70 KB/s</td><td>4.16 MB/s · peak 14.76 MB/s</td></tr><tr><td>worker77</td><td>0.8 / 1.3</td><td>3.9 / 3.9</td><td>4.03 KB/s · peak 4.78 KB/s</td><td>3.35 MB/s · peak 10.39 MB/s</td></tr></tbody></table>
+<h2>5. 数据目录占用</h2>
+<ul><li><strong>数据路径</strong>：<code>/data/fyx/ssd/oceanbase/data/sstable</code>, <code>/data/fyx/ssd/oceanbase/data/slog</code></li><li><strong>压缩算法（注册表）</strong>：lz4, zstd</li><li><strong>初始目录大小</strong>（prepare/drop 之后）：60.04 GB</li><li><strong>结束目录大小</strong>：60.04 GB</li><li><strong>目录增长</strong>（结束 − 初始）：0 B</li><li><strong>压缩比</strong>：不适用（当前负载为 <code>non-insert</code>；非纯 insert 场景不计算压缩比，仅给出目录使用情况）</li></ul>
+<table><thead><tr><th>主机</th><th>初始目录</th><th>结束目录</th><th>目录增长</th><th>数据盘</th></tr></thead><tbody><tr><td>server75</td><td>20.02 GB</td><td>20.02 GB</td><td>0 B</td><td>sdc</td></tr><tr><td>server76</td><td>20.01 GB</td><td>20.01 GB</td><td>0 B</td><td>dm-0</td></tr><tr><td>worker77</td><td>20.01 GB</td><td>20.01 GB</td><td>0 B</td><td>dm-1</td></tr></tbody></table>
+<blockquote><strong>OceanBase clog</strong>：redo 预分配日志（非业务数据）；整树 <code>du</code> 会虚高。正式对比只看 <code>data/sstable</code> + <code>data/slog</code>。</blockquote>
+<h2>6. 性能结果</h2>
+<table><thead><tr><th>指标</th><th>值</th></tr></thead><tbody><tr><td>窗口 TPS</td><td>无时序数据</td></tr><tr><td>参考采样 TPS</td><td>103.5</td></tr></tbody></table>
+<h2>7. 发压端 SQL 指标</h2>
+<p>来源：Console <strong>监控</strong>页发压端统计（<code>driver.sql.*</code>），含客户端与网络时延；与库内 Console 监控互补，不替代服务端指标。</p>
+<blockquote><strong>无发压端 SQL 时序</strong>：依赖 Console <code>/api/ts/query</code>（<code>driver.sql.*</code>）或同目录 <code>driver_sql.json</code> sidecar。常见原因：① 实验时未启动 UI（<code>runUIServer.sh</code>）；② <code>HABENCHMARK_UI_INGEST=0</code> 关闭了推送；③ 离线 <code>--from-json</code> 重生成且无 sidecar。TPS 可从 <code>benchmark.log</code> 回填，但 SQL ops / 流量 / 延迟没有日志回退源。</blockquote>
+<h3>7.1 SQL ops / s</h3>
+<p>JDBC 成功执行的 SELECT / INSERT / UPDATE / DELETE 速率（次/秒），与 TPS 同单位；mixed OLTP 时常大于 TPS（一事务多语句）。</p>
+<p>（见上方说明）</p>
+<h3>7.2 SQL Byte Traffic</h3>
+<p>客户端估算流量速率（Bytes In ≈ SQL 文本，Bytes Out ≈ 结果集读取），单位按峰值自动换算。</p>
+<p>（见上方说明）</p>
+<h3>7.3 客户端延迟：SQL Max</h3>
+<p>采样窗口内发压端观测的 SQL 最大时延（ms），含 JDBC 与网络，非数据库服务端 P99。</p>
+<p>（见上方说明）</p>
+<h3>7.4 语句统计（Top by 平均延迟）</h3>
+<p>无语句快照。可能原因：实验结束时 <code>/api/driver/statements</code> 为空，或未写出同目录 <code>statements.json</code>。请确认 Console JAR 已包含完成后保留 ingest 语句行的修复，并在结束后立即生成报告。</p>
+<h2>8. 实验时间线</h2>
+<p>压力测试<strong>未注入真实故障</strong>（无 Chaos / <code>noop</code> 合成路径）；下表已过滤 inject/degrade/recover/校验等 HA 合成阶段。</p>
+<table><thead><tr><th>时间 (UTC+8)</th><th>阶段</th><th>消息</th></tr></thead><tbody><tr><td>2026-08-17 08:57:34 +0800</td><td>已创建</td><td>experiment created</td></tr><tr><td>2026-08-17 08:57:34 +0800</td><td>准备中</td><td>driver.prepare()</td></tr><tr><td>2026-08-17 08:57:37 +0800</td><td>准备中</td><td>host metrics collector started on 3 node(s)</td></tr><tr><td>2026-08-17 08:57:37 +0800</td><td>预热</td><td>starting load + governor</td></tr><tr><td>2026-08-17 08:57:47 +0800</td><td>发压运行</td><td>baseline window</td></tr><tr><td>2026-08-17 08:58:45 +0800</td><td>发压运行</td><td>chaos disabled, skipping fault phases</td></tr><tr><td>2026-08-17 08:58:55 +0800</td><td>已完成</td><td>experiment completed</td></tr></tbody></table>
+<h2>9. 附录</h2>
+<ul><li>输入 URL：<code>http://127.0.0.1:8080/#/experiment</code></li><li>API 基址：<code>http://127.0.0.1:8080</code></li><li>报告模板：<code>stress</code></li></ul>
+<hr/>
+<p>*由 habenchmark-ha-report / generate_ha_report.py 自动生成。*</p>
+</body>
+</html>

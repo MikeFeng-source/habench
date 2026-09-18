@@ -1,0 +1,35 @@
+# Experimental YugabyteDB TPC-C props (PG-wire) — warehouses=1000
+# Used by generated/compare/tpcc/*.yaml (path relative to target/run)
+db=postgres
+driver=org.postgresql.Driver
+application=Generic
+conn=jdbc:postgresql://10.110.105.75:5433/yugabyte?sslmode=disable
+user=yugabyte
+password=yugabyte
+uiEnabled=false
+uiPort=8080
+warehouses=1000
+useWarehouseFrom=-1
+useWarehouseTo=-1
+loadWorkers=32
+monkeys=1
+sutThreads=80
+maxDeliveryBGThreads=4
+maxDeliveryBGPerWarehouse=1
+rampupMins=1
+rampupSUTMins=1
+rampupTerminalMins=1
+runMins=10
+reportIntervalSecs=10
+restartSUTThreadProbability=0.0
+keyingTimeMultiplier=1.0
+thinkTimeMultiplier=1.0
+terminalMultiplier=1
+traceTerminalIO=false
+paymentWeight=43.2
+orderStatusWeight=4.2
+deliveryWeight=4.2
+stockLevelWeight=4.2
+rollbackPercent=1.01
+resultDirectory=my_result_%tY-%tm-%td_%tH%tM%tS
+reportScript=./generateReport.py -t report_simple.html

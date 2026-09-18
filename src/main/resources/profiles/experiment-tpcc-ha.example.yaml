@@ -1,0 +1,43 @@
+# TPC-C HA path with noop chaos (edit JDBC URL for your PostgreSQL).
+experiment:
+  name: tpcc-ha-noop
+  driver:
+    type: tpcc
+    propertiesFile: props.postgresql.local
+    # prepareSchema: true   # optional: create+load if bmsql_warehouse missing
+  governor:
+    enabled: true
+    nopmLimitPerWarehouse: 12.86
+    adjustIntervalSec: 10
+  phases:
+    warmingUpSec: 90
+    steadySec: 45
+    postSteadySec: 45
+    rampupMinsOverride: 1
+    recoveryStableSec: 20
+    recoveryTimeoutSec: 300
+    degradeDetectTimeoutSec: 60
+  chaos:
+    enabled: true
+    mode: noop
+  snapshot:
+    enabled: true
+    # Monotonic insert tables for accounting-HA (exclude bmsql_new_order — DELIVERY deletes).
+    tables:
+      - bmsql_history
+      - bmsql_oorder
+      - bmsql_order_line
+  verify:
+    enabled: true
+    maxRowDelta: 2
+    maxRpoRequests: -1
+    # Align with Sysbench/TSBS insert-HA: post ≈ baseline + accounted inserts.
+    accountingHa: true
+  connections:
+    - name: db-primary
+      url: jdbc:postgresql://127.0.0.1:5432/postgres?sslmode=disable
+      driver: org.postgresql.Driver
+      user: postgres
+      password: postgres
+      role: primary
+      failover: on-error

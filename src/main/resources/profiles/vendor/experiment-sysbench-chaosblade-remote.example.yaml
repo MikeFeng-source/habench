@@ -1,0 +1,78 @@
+# OPTIONAL vendor / lab profile — see profiles/vendor/README.md
+#
+# Sysbench INSERT load + ChaosBlade kill on REMOTE host via SSH.
+#
+# Prerequisites:
+#   - chaosblade on remote DB node (blade in PATH or set bladePath)
+#   - passwordless SSH: ssh root@10.110.105.206 blade version
+#   - processId = DB process PID on that remote node
+#
+#   ssh root@10.110.105.206 pidof <db-process>
+#   ./runExperiment.sh profiles/experiment-sysbench-chaosblade-remote.example.yaml
+#
+experiment:
+  name: sysbench-chaosblade-remote
+  driver:
+    type: sysbench
+    propertiesFile: props.cluster.local
+    sysbench:
+      tables: 4
+      tableSize: 10000
+      threads: 8
+      reportIntervalSec: 10
+      rangeSize: 100
+      recreateSchema: true
+      tablePrefix: sbtest
+      mix:
+        pointSelect: 0
+        simpleRange: 0
+        sumRange: 0
+        orderRange: 0
+        distinctRange: 0
+        indexUpdate: 0
+        nonIndexUpdate: 0
+        delete: 0
+        insert: 100
+  governor:
+    enabled: true
+    targetTps: 200
+    adjustIntervalSec: 30
+    minThinkMultiplier: 0.85
+    maxThinkMultiplier: 1.15
+  phases:
+    loadDurationSec: 600
+    warmingUpSec: 120
+    warmupEarlyExit: false
+    steadySec: 0
+    postSteadySec: 45
+    rampupMinsOverride: 1
+    recoveryStableSec: 30
+    recoveryTimeoutSec: 600
+    degradeDetectTimeoutSec: 120
+  chaos:
+    enabled: true
+    mode: chaosblade
+    bladeTarget: remote
+    scenario: kill-process-by-pid
+    bladePath: blade
+    targetHost: 10.110.105.206
+    sshUser: root
+    sshPort: 22
+    # sshIdentityFile: /home/user/.ssh/id_rsa
+    # PID on remote node — comma-separated or YAML list:
+    processId: "12345,67890"
+    processName: ""  # e.g. postgres / mysqld
+    signal: "9"
+    autoDestroy: false
+  snapshot:
+    enabled: false
+  verify:
+    enabled: false
+  connections:
+    - name: db-n1
+      url: jdbc:postgresql://10.110.105.206:26367/defaultdb?sslmode=disable
+      driver: org.postgresql.Driver
+      user: root
+      password: ""
+      role: primary
+      failover: on-error

@@ -1,0 +1,22 @@
+site_name: habench
+site_description: Independent HA validation platform with TPC-C / Sysbench / TSBS load and chaos orchestration
+nav:
+    - Home: index.md
+    - Architecture: ARCHITECTURE.md
+    - Building: BUILDING.md
+    - 'JDBC properties': PROPERTIES.md
+    - 'Timed driver': TimedDriver.md
+    - 'TPC-C description': TPCC.md
+    - About:
+      - Contributing: CONTRIBUTING.md
+      - Licensing: LICENSING.md
+      - 'Change log': CHANGE-LOG.md
+      - 'Release process': RELEASE.md
+      - Licence: LICENSE.txt
+    - Archive:
+      - 'Upstream Flask (index)': archive/upstream-flask/README.md
+      - 'Rocky Linux 8 (Flask)': archive/upstream-flask/BUILDING-ROCKY8.md
+      - 'AWS EC2 (Flask)': archive/upstream-flask/BUILDING-AWS-EC2.md
+      - 'CentOS 8 tutorial (Flask)': archive/upstream-flask/TUTORIAL-1.md
+
+theme: readthedocs

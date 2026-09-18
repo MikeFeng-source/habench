@@ -1,0 +1,35 @@
+{
+  "experiment_id": "tpcc-postgresql-wh1-mock-1m-20260817005102",
+  "data_paths": [
+    "/data/fyx/ssd/postgres"
+  ],
+  "algorithms": [
+    "pglz",
+    "lz4"
+  ],
+  "nodes": [
+    {
+      "host": "server75",
+      "bytes_before": 12363442685,
+      "bytes_after": 12449835517,
+      "growth_bytes": 86392832,
+      "disk_read_bytes_total": 286725,
+      "disk_write_bytes_total": 1348038650,
+      "compression_ratio": null,
+      "disk_device": "sdc",
+      "data_paths": [
+        "/data/fyx/ssd/postgres"
+      ],
+      "metrics_csv": true
+    }
+  ],
+  "cluster_bytes_before": 12363442685,
+  "cluster_bytes_after": 12449835517,
+  "growth_bytes": 86392832,
+  "disk_read_bytes_total": 286725,
+  "disk_write_bytes_total": 1348038650,
+  "original_bytes": null,
+  "compression_ratio": null,
+  "note": "non-insert / mixed workload: report directory usage only; compression_ratio is not computed",
+  "pure_insert": false
+}

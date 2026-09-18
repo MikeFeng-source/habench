@@ -1,0 +1,64 @@
+# Auto-generated TSBS write stress — kaiwudb / 1h / no fault (matrix B1)
+# db=kaiwudb protocol=pg scene=tsbs ha=false duration=3600s
+# rate=unlimited workers=8 runQueries=false useCase=cpu-only
+# endpoints=10.110.105.75:26267,10.110.105.76:26268,10.110.105.77:26269
+# tags: tsbs,iot,time_series
+#
+# Run (from target/run after mvn package):
+#   ./runExperiment.sh ../../generated/compare/tsbs-write/tsbs-kaiwudb-write-1h.yaml
+#
+experiment:
+  name: tsbs-kaiwudb-write-1h
+  driver:
+    type: tsbs
+    propertiesFile: props.cluster.local
+    tsbs:
+      target: kaiwudb2.0
+      useCase: cpu-only
+      scale: 100
+      seed: 123
+      timestampStart: "2016-01-01T00:00:00Z"
+      timestampEnd: "2016-01-02T00:00:00Z"
+      generateData: true
+      workers: 8
+      batchSize: 1000
+      reportingPeriodSec: 10
+      dbName: benchmark
+      user: root
+      password: ""
+      runQueries: false
+  governor:
+    enabled: false
+  phases:
+    warmingUpSec: 120
+    steadySec: 3450
+    postSteadySec: 30
+    recoveryStableSec: 20
+    recoveryTimeoutSec: 300
+    degradeDetectTimeoutSec: 60
+  chaos:
+    enabled: false
+    mode: noop
+    sshUser: root
+    sshPort: 2233
+  snapshot:
+    enabled: false
+  verify:
+    enabled: false
+  report:
+    enabled: true
+    collectHw: true
+    collectHostMetrics: true
+    hostSampleIntervalSec: 10
+    onFailed: false
+  connectionStrategy: multi-host
+  connectionRetries: 5
+  connectionRetryDelayMs: 2000
+  connections:
+    - name: cluster
+      url: jdbc:postgresql://10.110.105.75:26267,10.110.105.76:26268,10.110.105.77:26269/defaultdb?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=2&loginTimeout=2&socketTimeout=30
+      driver: org.postgresql.Driver
+      user: root
+      password: ""
+      role: primary
+      failover: on-error

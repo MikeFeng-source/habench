@@ -1,0 +1,13 @@
+{
+  "host": "server75",
+  "experiment_id": "tpcc-oceanbase-wh1-mock-1m-20260817005734",
+  "data_paths": ["/data/fyx/ssd/oceanbase/data/sstable","/data/fyx/ssd/oceanbase/data/slog"],
+  "disk_device": "sdc",
+  "interval_sec": 5,
+  "started_at_ms": 1786928255601,
+  "stopped_at_ms": 1786928336518,
+  "bytes_before": {"/data/fyx/ssd/oceanbase/data/sstable":21474836480,"/data/fyx/ssd/oceanbase/data/slog":18038784,"_total":21492875264},
+  "bytes_after": {"/data/fyx/ssd/oceanbase/data/sstable":21474836480,"/data/fyx/ssd/oceanbase/data/slog":18038784,"_total":21492875264},
+  "disk_read_bytes_total": 311296,
+  "disk_write_bytes_total": 330919936
+}

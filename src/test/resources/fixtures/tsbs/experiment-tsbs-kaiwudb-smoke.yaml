@@ -1,0 +1,61 @@
+# L0 fixture: TSBS cpu-only → KaiwuDB (PG-wire). No live cluster required.
+experiment:
+  name: tsbs-kaiwudb-smoke
+  driver:
+    type: tsbs
+    propertiesFile: props.cluster.local
+    tsbs:
+      target: kaiwudb2.0
+      useCase: cpu-only
+      scale: 10
+      seed: 123
+      timestampStart: "2016-01-01T00:00:00Z"
+      timestampEnd: "2016-01-01T00:10:00Z"
+      logInterval: "10s"
+      generateData: true
+      gzipData: false
+      workers: 2
+      batchSize: 500
+      reportingPeriodSec: 10
+      doCreateDb: true
+      dbName: tsbs_benchmark
+      user: root
+      password: ""
+      insertType: "9091"
+      prepareSize: 500
+      columns: 10
+      partition: true
+      runQueries: false
+  governor:
+    enabled: false
+  phases:
+    warmingUpSec: 0
+    steadySec: 60
+    postSteadySec: 10
+    rampupMinsOverride: 0
+    recoveryStableSec: 10
+    recoveryTimeoutSec: 120
+    degradeDetectTimeoutSec: 30
+  chaos:
+    enabled: true
+    mode: noop
+  snapshot:
+    enabled: true
+    tables:
+      - tsbs_benchmark.cpu
+  verify:
+    enabled: true
+    maxRowDelta: 2
+    maxRpoRequests: -1
+    accountingHa: true
+  connectionStrategy: multi-host
+  connectionRetries: 3
+  connectionRetryDelayMs: 500
+  connections:
+    - name: cluster
+      url: jdbc:postgresql://10.0.0.31:26267,10.0.0.32:26268,10.0.0.33:26269/defaultdb?sslmode=disable&loadBalanceHosts=true&targetServerType=any
+      driver: org.postgresql.Driver
+      user: root
+      password: ""
+      role: primary
+      failover: on-error

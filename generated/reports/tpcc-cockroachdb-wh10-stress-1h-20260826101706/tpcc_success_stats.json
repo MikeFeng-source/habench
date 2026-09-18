@@ -1,0 +1,18 @@
+{
+  "measurement_duration_sec": 3450.0,
+  "driver_total_transactions": 5252080,
+  "driver_total_errors": 4355634,
+  "driver_success_transactions": 896446,
+  "driver_error_rate_pct": 82.93,
+  "post_success_count": 896446,
+  "post_success_tps_avg": 259.8,
+  "driver_window_tps_avg": 259.7999999999998,
+  "driver_window_tps_max": 278.35643922330627,
+  "driver_window_tpmc_avg": 6615.399999999994,
+  "driver_window_tpmc_max": 6964.878185172441,
+  "success_tps_avg": 259.8,
+  "success_tps_source": "post_success_count",
+  "success_tpmc_avg": 6615.4,
+  "success_tpmc_source": "estimated_from_post_success",
+  "success_tpmc_estimate_caveat": "按 NEW_ORDER 占比与全程成功数估算；高失败率时失败可能集中在 New-Order，宜以 benchmark.log 中 Monkey Overall tpmC 为准。"
+}

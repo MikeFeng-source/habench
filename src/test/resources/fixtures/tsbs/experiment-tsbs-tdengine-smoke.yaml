@@ -1,0 +1,59 @@
+# L0 fixture: TSBS cpu-only → TDengine (WebSocket JDBC). No live cluster required.
+experiment:
+  name: tsbs-tdengine-smoke
+  driver:
+    type: tsbs
+    propertiesFile: props.tdengine.local
+    tsbs:
+      target: TDengine
+      useCase: cpu-only
+      scale: 10
+      seed: 123
+      timestampStart: "2016-01-01T00:00:00Z"
+      timestampEnd: "2016-01-01T00:10:00Z"
+      logInterval: "10s"
+      generateData: true
+      gzipData: false
+      workers: 2
+      batchSize: 500
+      reportingPeriodSec: 10
+      doCreateDb: true
+      dbName: benchmark
+      user: root
+      password: taosdata
+      columns: 10
+      partition: false
+      runQueries: false
+  governor:
+    enabled: false
+  phases:
+    warmingUpSec: 0
+    steadySec: 60
+    postSteadySec: 10
+    rampupMinsOverride: 0
+    recoveryStableSec: 10
+    recoveryTimeoutSec: 120
+    degradeDetectTimeoutSec: 30
+  chaos:
+    enabled: true
+    mode: noop
+  snapshot:
+    enabled: true
+    tables:
+      - cpu
+  verify:
+    enabled: true
+    maxRowDelta: 2
+    maxRpoRequests: -1
+    accountingHa: true
+  connectionStrategy: failover
+  connectionRetries: 3
+  connectionRetryDelayMs: 500
+  connections:
+    - name: tdengine
+      url: jdbc:TAOS-WS://10.0.0.41:6041/?user=root&password=taosdata
+      driver: com.taosdata.jdbc.ws.WebSocketDriver
+      user: root
+      password: taosdata
+      role: primary
+      failover: on-error

@@ -1,0 +1,19 @@
+habench
+Copyright 2026 habench Contributors
+
+This product includes software developed for HA validation (experiment
+orchestration, Sysbench/TSBS drivers, chaos integration, Jetty+React UI)
+licensed under the Apache License, Version 2.0.
+
+habench is an independent project. Parts of the in-process TPC-C load driver
+include historical code originally published in BenchmarkSQL
+(https://github.com/pgsql-io/benchmarksql) under the GNU General Public License,
+version 2. Those authors and contributors retain copyright in their respective
+contributions. See docs/CHANGE-LOG.md and git history for attribution.
+
+For a plain-language public statement (Apache 2.0 vs TPC-C driver GPLv2
+heritage, redistribution notes), see docs/LICENSING.md. That document
+does not replace legal advice.
+
+TPC-C is a trademark of the Transaction Processing Performance Council
+(TPC). This software is not an official TPC benchmark.

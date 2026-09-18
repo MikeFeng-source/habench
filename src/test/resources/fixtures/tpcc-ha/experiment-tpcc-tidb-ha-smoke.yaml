@@ -1,0 +1,94 @@
+# L0 fixture: TPC-C + Accounting HA + ChaosBlade (TiDB shape).
+# Fake hosts / injectCommand — no live cluster required for unit smoke.
+experiment:
+  name: tpcc-tidb-ha-smoke
+  driver:
+    type: tpcc
+    propertiesFile: props.tidb.local
+    prepareSchema: false
+  governor:
+    enabled: true
+    nopmLimitPerWarehouse: 12.86
+    adjustIntervalSec: 10
+  phases:
+    loadDurationSec: 120
+    warmingUpSec: 10
+    warmupEarlyExit: false
+    steadySec: 0
+    postSteadySec: 15
+    recoveryStableSec: 10
+    recoveryTimeoutSec: 120
+    degradeDetectTimeoutSec: 30
+    quiesceBeforeFault: false
+    quiesceDrainSec: 5
+  chaos:
+    enabled: true
+    mode: chaosblade
+    scenario: kill-db-process
+    bladePath: blade
+    sshUser: root
+    sshPort: 22
+    signal: "9"
+    autoDestroy: false
+    targetSelection: random
+    cycleIntervalSec: 60
+    cycleCount: 0
+    recoverVerifyTimeoutSec: 150
+    bladeTargets:
+      - bladeTarget: remote
+        targetHost: 10.0.0.21
+        processName: tidb-server
+        sqlPort: 4000
+        processCmd: tidb-server
+        injectCommand: "true"
+        recoverCommand: "true"
+      - bladeTarget: remote
+        targetHost: 10.0.0.22
+        processName: tidb-server
+        sqlPort: 4000
+        processCmd: tidb-server
+        injectCommand: "true"
+        recoverCommand: "true"
+      - bladeTarget: remote
+        targetHost: 10.0.0.23
+        processName: tidb-server
+        sqlPort: 4000
+        processCmd: tidb-server
+        injectCommand: "true"
+        recoverCommand: "true"
+  snapshot:
+    enabled: true
+    tables:
+      - bmsql_history
+      - bmsql_oorder
+      - bmsql_order_line
+  verify:
+    enabled: true
+    maxRowDelta: 2
+    maxRpoRequests: -1
+    accountingHa: true
+  connectionStrategy: round-robin
+  connectionRetries: 3
+  connectionRetryDelayMs: 500
+  connections:
+    - name: db-n1
+      url: jdbc:mysql://10.0.0.21:4000/test?useSSL=false&allowPublicKeyRetrieval=true
+      driver: com.mysql.cj.jdbc.Driver
+      user: root
+      password: ""
+      role: primary
+      failover: on-error
+    - name: db-n2
+      url: jdbc:mysql://10.0.0.22:4000/test?useSSL=false&allowPublicKeyRetrieval=true
+      driver: com.mysql.cj.jdbc.Driver
+      user: root
+      password: ""
+      role: replica
+      failover: on-error
+    - name: db-n3
+      url: jdbc:mysql://10.0.0.23:4000/test?useSSL=false&allowPublicKeyRetrieval=true
+      driver: com.mysql.cj.jdbc.Driver
+      user: root
+      password: ""
+      role: replica
+      failover: on-error

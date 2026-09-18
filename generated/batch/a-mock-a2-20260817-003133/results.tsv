@@ -1,0 +1,6 @@
+PostgreSQL|tpcc-postgresql-wh1-mock-1m|OK|rc=0|/data/fyx/benchmark/generated/reports/tpcc-postgresql-wh1-mock-1m-20260817003135
+MySQL|tpcc-mysql-wh1-mock-1m|OK|rc=0|/data/fyx/benchmark/generated/reports/tpcc-mysql-wh1-mock-1m-20260817003306
+TiDB|tpcc-tidb-wh1-mock-1m|OK|rc=0|/data/fyx/benchmark/generated/reports/tpcc-tidb-wh1-mock-1m-20260817003437
+KaiwuDB|tpcc-kaiwudb-wh1-mock-1m|OK|rc=0|/data/fyx/benchmark/generated/reports/tpcc-kaiwudb-wh1-mock-1m-20260817003609
+OceanBase|tpcc-oceanbase-wh1-mock-1m|OK|rc=0|/data/fyx/benchmark/generated/reports/tpcc-oceanbase-wh1-mock-1m-20260817003740
+CockroachDB|tpcc-cockroachdb-wh1-mock-1m|OK|rc=0|/data/fyx/benchmark/generated/reports/tpcc-cockroachdb-wh1-mock-1m-20260817003911

@@ -1,0 +1,13 @@
+{
+  "host": "server75",
+  "experiment_id": "sysbench-mysql-stress-128-30m-20260804102639",
+  "data_paths": ["/data/fyx/ssd/mysql"],
+  "disk_device": "sda",
+  "interval_sec": 10,
+  "started_at_ms": 1785810432804,
+  "stopped_at_ms": 1785812152250,
+  "bytes_before": {"/data/fyx/ssd/mysql":0,"_total":0},
+  "bytes_after": {"/data/fyx/ssd/mysql":0,"_total":0},
+  "disk_read_bytes_total": 0,
+  "disk_write_bytes_total": 185860110
+}

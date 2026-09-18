@@ -1,0 +1,6 @@
+{
+  "run_id": "fixture-1-tpcc-mysql-wh1-mock-1m",
+  "source_ref": "a-suite-quick-check synthetic",
+  "scenario": "tpcc",
+  "synthetic": true
+}

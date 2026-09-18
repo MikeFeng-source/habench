@@ -1,0 +1,32 @@
+{
+  "rows": [
+    {
+      "id": "INSERT INTO sbtest? (id, k, c, pad) VALUES (?, ?, ?, ?)",
+      "query": "INSERT INTO sbtest? (id, k, c, pad) VALUES (?, ?, ?, ?)",
+      "app": "habenchmark",
+      "user": "driver",
+      "database": "",
+      "implicitTxn": true,
+      "count": 12651847.0,
+      "failedCount": 0.0,
+      "retries": 0.0,
+      "rowsMean": 1.0,
+      "statementType": "INSERT",
+      "serviceLatMs": 57.6
+    },
+    {
+      "id": "SELECT c FROM sbtest? WHERE id = ?",
+      "query": "SELECT c FROM sbtest? WHERE id = ?",
+      "app": "habenchmark",
+      "user": "driver",
+      "database": "",
+      "implicitTxn": true,
+      "count": 3165237.0,
+      "failedCount": 0.0,
+      "retries": 0.0,
+      "rowsMean": 1.0,
+      "statementType": "SELECT",
+      "serviceLatMs": 55.1
+    }
+  ]
+}

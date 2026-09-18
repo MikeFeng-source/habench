@@ -1,0 +1,77 @@
+# Neutral sample: 3 independent PostgreSQL containers for docker-chaos demos.
+# Host SQL ports: 5432, 5433, 5434 — point experiment connections here.
+#
+#   ./deploy/docker/startDockerCluster.sh
+#
+# This is NOT a distributed DB cluster (no replication/join). For CRDB/KaiwuDB-style
+# 3-node samples, see deploy/docker/vendor/docker-compose.kaiwudb-3node.example.yml
+#
+# Override image: export SAMPLE_DB_IMAGE=postgres:16
+services:
+  node1:
+    image: ${SAMPLE_DB_IMAGE:-postgres:16}
+    container_name: habench-db-node1
+    hostname: habench-db-node1
+    networks: [db-net]
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    volumes:
+      - habench-db-node1-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  node2:
+    image: ${SAMPLE_DB_IMAGE:-postgres:16}
+    container_name: habench-db-node2
+    hostname: habench-db-node2
+    networks: [db-net]
+    depends_on: [node1]
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    volumes:
+      - habench-db-node2-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  node3:
+    image: ${SAMPLE_DB_IMAGE:-postgres:16}
+    container_name: habench-db-node3
+    hostname: habench-db-node3
+    networks: [db-net]
+    depends_on: [node1]
+    ports:
+      - "5434:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    volumes:
+      - habench-db-node3-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+networks:
+  db-net:
+    driver: bridge
+
+volumes:
+  habench-db-node1-data:
+  habench-db-node2-data:
+  habench-db-node3-data:

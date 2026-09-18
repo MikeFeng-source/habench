@@ -1,0 +1,62 @@
+# Sysbench JDBC on local PostgreSQL (noop chaos, small dataset for smoke test).
+#
+#   cd target/run
+#   cp props.postgresql.local.example props.postgresql.local
+#   # MUST set password in connections below (and in props.postgresql.local)
+#   ./runExperiment.sh profiles/experiment-sysbench-pg-local.example.yaml
+#
+experiment:
+  name: sysbench-pg-local
+  driver:
+    type: sysbench
+    propertiesFile: props.postgresql.local
+    sysbench:
+      tables: 2
+      tableSize: 1000
+      threads: 4
+      reportIntervalSec: 10
+      rangeSize: 100
+      recreateSchema: true
+      tablePrefix: sbtest
+      mix:
+        pointSelect: 10
+        simpleRange: 15
+        sumRange: 5
+        orderRange: 5
+        distinctRange: 5
+        indexUpdate: 15
+        nonIndexUpdate: 15
+        delete: 15
+        insert: 15
+  governor:
+    enabled: true
+    targetTps: 200
+    adjustIntervalSec: 10
+    minThinkMultiplier: 0.1
+    maxThinkMultiplier: 50
+  phases:
+    warmingUpSec: 30
+    steadySec: 30
+    postSteadySec: 30
+    recoveryStableSec: 20
+    recoveryTimeoutSec: 300
+    degradeDetectTimeoutSec: 60
+  chaos:
+    enabled: true
+    mode: noop
+  snapshot:
+    enabled: true
+    tables:
+      - sbtest1
+      - sbtest2
+  verify:
+    enabled: true
+    maxRowDelta: 500
+  connections:
+    - name: local-pg
+      url: jdbc:postgresql://127.0.0.1:5432/postgres?sslmode=disable
+      driver: org.postgresql.Driver
+      user: postgres
+      password: "postgres"
+      role: primary
+      failover: on-error

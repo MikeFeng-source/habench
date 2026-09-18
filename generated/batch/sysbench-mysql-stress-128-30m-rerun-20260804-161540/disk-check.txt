@@ -1,0 +1,6 @@
+disk_device= sdc
+data_paths= ['/data/fyx/ssd/mysql-data']
+bytes_before= {'/data/fyx/ssd/mysql-data': 7424499960, '_total': 7424499960}
+bytes_after= {'/data/fyx/ssd/mysql-data': 7643431749, '_total': 7643431749}
+disk_read= 6975578
+disk_write= 13128110137

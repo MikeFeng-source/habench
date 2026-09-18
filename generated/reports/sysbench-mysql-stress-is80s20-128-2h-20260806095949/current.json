@@ -1,0 +1,178 @@
+{
+  "experiment_id": "sysbench-mysql-stress-is80s20-128-2h-20260806095949",
+  "name": "sysbench-mysql-stress-is80s20-128-2h",
+  "driver_type": "sysbench",
+  "prepare_schema": false,
+  "recreate_schema": true,
+  "phase": "COMPLETED",
+  "steady_tps": 1359.7,
+  "baseline_success_count": 32526,
+  "post_success_count": 15781243,
+  "chaos_enabled": false,
+  "insert_ha_verify": false,
+  "chaos": {
+    "mode": "noop",
+    "scenario": "kill-db-process",
+    "target_host": "",
+    "destroyed": false
+  },
+  "environment": {
+    "connection_strategy": "failover",
+    "connections": [
+      {
+        "name": "db-n1",
+        "url": "jdbc:mysql://10.110.105.75:3306/test?useSSL\u003dfalse\u0026allowPublicKeyRetrieval\u003dtrue\u0026useServerPrepStmts\u003dtrue\u0026cachePrepStmts\u003dtrue\u0026prepStmtCacheSize\u003d256\u0026prepStmtCacheSqlLimit\u003d2048\u0026rewriteBatchedStatements\u003dtrue\u0026connectTimeout\u003d2000\u0026socketTimeout\u003d120000",
+        "driver": "com.mysql.cj.jdbc.Driver",
+        "user": "root",
+        "role": "primary"
+      }
+    ],
+    "chaos": {
+      "ssh_user": "root",
+      "ssh_port": 2233,
+      "ssh_identity_file": "",
+      "cycle_interval_sec": 0,
+      "recover_command": "",
+      "blade_targets": []
+    }
+  },
+  "governor": {
+    "enabled": false,
+    "targetTps": 0
+  },
+  "workload": {
+    "driver_type": "sysbench",
+    "properties_file": "props.mysql.local",
+    "prepare_schema": false,
+    "tables": 4,
+    "table_size": 10000,
+    "threads": 128,
+    "recreate_schema": true,
+    "table_prefix": "sbtest",
+    "init_seed_rows": 40000,
+    "mix": {
+      "point_select": 20,
+      "simple_range": 0,
+      "sum_range": 0,
+      "order_range": 0,
+      "distinct_range": 0,
+      "index_update": 0,
+      "non_index_update": 0,
+      "delete": 0,
+      "insert": 80
+    },
+    "mix_summary": "mixed OLTP",
+    "phases": {
+      "load_duration_sec": 0,
+      "warming_up_sec": 120,
+      "steady_sec": 7050
+    },
+    "jdbc_endpoint_count": 1
+  },
+  "test_kind": "stress",
+  "timeline": [
+    {
+      "phase": "CREATED",
+      "ts": 1785981589056,
+      "message": "experiment created"
+    },
+    {
+      "phase": "PREPARING",
+      "ts": 1785981589058,
+      "message": "driver.prepare()"
+    },
+    {
+      "phase": "PREPARING",
+      "ts": 1785981650854,
+      "message": "host metrics collector started on 1 node(s)"
+    },
+    {
+      "phase": "WARMING_UP",
+      "ts": 1785981650854,
+      "message": "starting load + governor"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1785981670887,
+      "message": "baseline window"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1785988738890,
+      "message": "steady TPS baseline\u003d1359.7"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1785988738891,
+      "message": "chaos disabled, skipping fault phases"
+    },
+    {
+      "phase": "STEADY_POST",
+      "ts": 1785988738891,
+      "message": "post-steady without fault"
+    },
+    {
+      "phase": "VERIFYING",
+      "ts": 1785988768891,
+      "message": "consistency + RPO/RTO"
+    },
+    {
+      "phase": "COMPLETED",
+      "ts": 1785988768893,
+      "message": "experiment completed"
+    }
+  ],
+  "markers": [
+    {
+      "ts": 1785981589056,
+      "label": "已创建",
+      "kind": "phase"
+    },
+    {
+      "ts": 1785981589058,
+      "label": "准备",
+      "kind": "phase"
+    },
+    {
+      "ts": 1785981650854,
+      "label": "预热",
+      "kind": "phase"
+    },
+    {
+      "ts": 1785981670887,
+      "label": "稳态基线",
+      "kind": "phase"
+    },
+    {
+      "ts": 1785988738891,
+      "label": "恢复后稳态",
+      "kind": "phase"
+    },
+    {
+      "ts": 1785988768891,
+      "label": "一致性验证",
+      "kind": "phase"
+    },
+    {
+      "ts": 1785988768893,
+      "label": "完成",
+      "kind": "phase"
+    }
+  ],
+  "report": {
+    "rto_ms": -1,
+    "node_restart_ms": -1,
+    "rpo_requests": 0,
+    "rpo_data_rows": 0,
+    "accounted_inserts": 0,
+    "verify_passed": true,
+    "verify_message": "verify disabled",
+    "steady_tps": 1359.7
+  },
+  "verify": {
+    "passed": true,
+    "message": "verify disabled",
+    "rpo_requests": 0,
+    "diffs": []
+  }
+}

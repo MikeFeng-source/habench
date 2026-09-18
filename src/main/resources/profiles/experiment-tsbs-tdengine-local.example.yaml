@@ -1,0 +1,58 @@
+# TSBS cpu-only write smoke test (TDengine via JDBC).
+#
+# Prerequisites:
+#   1. TDengine running (taosd + taosAdapter for WebSocket JDBC)
+#   2. JDBC URL uses com.taosdata.jdbc driver, e.g. jdbc:TAOS-WS://127.0.0.1:6041/
+#
+# Run:
+#   cd target/run
+#   cp ../../src/main/resources/profiles/experiment-tsbs-tdengine-local.example.yaml profiles/
+#   ./runExperiment.sh profiles/experiment-tsbs-tdengine-local.example.yaml
+#
+experiment:
+  name: tsbs-tdengine-cpu-only
+  driver:
+    type: tsbs
+    propertiesFile: props.tdengine.local
+    tsbs:
+      target: TDengine
+      useCase: cpu-only
+      scale: 100
+      seed: 123
+      timestampStart: "2016-01-01T00:00:00Z"
+      timestampEnd: "2016-01-01T01:00:00Z"
+      logInterval: "10s"
+      generateData: true
+      workers: 4
+      batchSize: 1000
+      reportingPeriodSec: 10
+      doCreateDb: true
+      dbName: benchmark
+      user: root
+      password: taosdata
+      columns: 10
+      partition: false
+      runQueries: false
+  governor:
+    enabled: false
+  phases:
+    warmingUpSec: 0
+    steadySec: 120
+    postSteadySec: 30
+    rampupMinsOverride: 0
+    recoveryStableSec: 15
+    recoveryTimeoutSec: 300
+  chaos:
+    enabled: false
+  snapshot:
+    enabled: false
+  verify:
+    enabled: false
+  connections:
+    - name: tdengine
+      url: jdbc:TAOS-WS://127.0.0.1:6041/?user=root&password=taosdata
+      driver: com.taosdata.jdbc.ws.WebSocketDriver
+      user: root
+      password: taosdata
+      role: primary
+      failover: on-error

@@ -1,0 +1,64 @@
+{
+  "experiment_id": "sysbench-tidb-stress-128-30m-20260804105602",
+  "data_paths": [
+    "/data/fyx/ssd/tidb"
+  ],
+  "algorithms": [
+    "lz4",
+    "zstd",
+    "snappy"
+  ],
+  "nodes": [
+    {
+      "host": "server75",
+      "bytes_before": 0,
+      "bytes_after": 0,
+      "growth_bytes": 0,
+      "disk_read_bytes_total": 0,
+      "disk_write_bytes_total": 417046483,
+      "compression_ratio": null,
+      "disk_device": "sda",
+      "data_paths": [
+        "/data/fyx/ssd/tidb"
+      ],
+      "metrics_csv": true
+    },
+    {
+      "host": "server76",
+      "bytes_before": 0,
+      "bytes_after": 0,
+      "growth_bytes": 0,
+      "disk_read_bytes_total": 7061550,
+      "disk_write_bytes_total": 6524194821,
+      "compression_ratio": null,
+      "disk_device": "sda",
+      "data_paths": [
+        "/data/fyx/ssd/tidb"
+      ],
+      "metrics_csv": true
+    },
+    {
+      "host": "worker77",
+      "bytes_before": 0,
+      "bytes_after": 0,
+      "growth_bytes": 0,
+      "disk_read_bytes_total": 7041233,
+      "disk_write_bytes_total": 6574481400,
+      "compression_ratio": null,
+      "disk_device": "sda",
+      "data_paths": [
+        "/data/fyx/ssd/tidb"
+      ],
+      "metrics_csv": true
+    }
+  ],
+  "cluster_bytes_before": 0,
+  "cluster_bytes_after": 0,
+  "growth_bytes": 0,
+  "disk_read_bytes_total": 14102783,
+  "disk_write_bytes_total": 13515722704,
+  "original_bytes": null,
+  "note": "non-insert / mixed workload: report directory usage only; compression_ratio is not computed",
+  "pure_insert": false,
+  "compression_ratio": null
+}

@@ -1,0 +1,50 @@
+# Multi-endpoint / sample docker layout (PostgreSQL on 5432–5434) — copy and edit:
+#
+#   cd target/run
+#   cp props.cluster.local.example props.cluster.local
+#   ./deploy/docker/startDockerCluster.sh
+#
+# Verify:
+#   psql "postgresql://127.0.0.1:5432/postgres?sslmode=disable" -c "SELECT 1"
+#
+# For KaiwuDB-style defaultdb URLs, see profiles/vendor/ and
+# deploy/docker/vendor/docker-compose.kaiwudb-3node.example.yml
+#
+db=postgres
+driver=org.postgresql.Driver
+application=Generic
+conn=jdbc:postgresql://127.0.0.1:5432/postgres?sslmode=disable
+user=postgres
+password=postgres
+
+# External UI via runUIServer.sh — keep false to avoid port 8080 conflict
+uiEnabled=false
+uiPort=8080
+
+warehouses=1
+useWarehouseFrom=-1
+useWarehouseTo=-1
+loadWorkers=4
+monkeys=1
+sutThreads=8
+maxDeliveryBGThreads=4
+maxDeliveryBGPerWarehouse=1
+rampupMins=1
+rampupSUTMins=1
+rampupTerminalMins=1
+runMins=5
+reportIntervalSecs=10
+restartSUTThreadProbability=0.0
+keyingTimeMultiplier=1.0
+thinkTimeMultiplier=1.0
+terminalMultiplier=1
+traceTerminalIO=false
+
+paymentWeight=43.2
+orderStatusWeight=4.2
+deliveryWeight=4.2
+stockLevelWeight=4.2
+rollbackPercent=1.01
+
+resultDirectory=my_result_%tY-%tm-%td_%tH%tM%tS
+reportScript=./generateReport.py -t report_simple.html

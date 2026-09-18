@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>矩阵 A 测试进度 · HABenchmark · dbench.cn</title>
+<style>
+:root {
+  --bg: #f6f7f9; --card: #fff; --text: #1c2430; --muted: #5b6575;
+  --line: #e5e8ee; --brand: #0f6e56; --brand-soft: #e8f5f0;
+  --pass: #067647; --pass-soft: #ecfdf3;
+  --warn: #b54708; --warn-soft: #fffaeb;
+  --fail: #b42318; --fail-soft: #fef3f2;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: "Noto Sans SC", "PingFang SC", "Segoe UI", sans-serif;
+  color: var(--text); background: var(--bg); line-height: 1.65;
+}
+.wrap { max-width: 980px; margin: 0 auto; padding: 28px 20px 64px; }
+.brand-tag {
+  font-size: 12px; font-weight: 700; letter-spacing: .04em;
+  color: var(--brand); background: var(--brand-soft);
+  border-radius: 999px; padding: 6px 12px; display: inline-block;
+}
+.hero {
+  background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+  padding: 28px; margin: 16px 0; box-shadow: 0 8px 28px rgba(28,36,48,.04);
+}
+.hero h1 { margin: 10px 0 8px; font-size: 1.75rem; letter-spacing: -.02em; }
+.meta { color: var(--muted); font-size: 13px; }
+.grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin: 18px 0; }
+@media (max-width:720px){ .grid { grid-template-columns: repeat(2,1fr); } }
+.metric {
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px;
+}
+.metric .label { font-size: 12px; color: var(--muted); }
+.metric .value { font-size: 1.5rem; font-weight: 700; }
+.section {
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  padding: 22px 24px; margin: 14px 0;
+}
+.section h2 { margin: 0 0 14px; font-size: 1.15rem; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: #fafbfc; color: var(--muted); font-weight: 600; }
+.badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+.badge.ok { background: var(--pass-soft); color: var(--pass); }
+.badge.warn { background: var(--warn-soft); color: var(--warn); }
+.badge.no { background: var(--fail-soft); color: var(--fail); }
+a { color: var(--brand); }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width:640px){ .cards { grid-template-columns: 1fr; } }
+.card-link {
+  display: block; padding: 16px 18px; border-radius: 14px; border: 1px solid var(--line);
+  background: #fafbfc; text-decoration: none; color: inherit;
+}
+.card-link:hover { border-color: var(--brand); background: var(--brand-soft); }
+.card-link strong { display: block; margin-bottom: 4px; }
+.footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 32px; }
+pre { background: #0f172a; color: #e2e8f0; padding: 12px 14px; border-radius: 10px; overflow-x: auto; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="brand-tag">dbench.cn · HABenchmark</span>
+  <div class="hero">
+    <h1>矩阵 A 正式批跑 · 进度总览</h1>
+    <div class="meta">Lab 10.110.105.75/76/77 · 生成 2026-08-18 · TPC-C wh10 + sysbench 64t</div>
+    <div class="grid">
+      <div class="metric"><div class="label">总任务</div><div class="value">25</div></div>
+      <div class="metric"><div class="label">已完成</div><div class="value">7</div></div>
+      <div class="metric"><div class="label">完成率</div><div class="value">28%</div></div>
+      <div class="metric"><div class="label">当前阻塞</div><div class="value" style="font-size:1rem;color:var(--warn)">CRDB License · YB 不稳定</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>套件进度</h2>
+    <table>
+      <tr><th>套件</th><th>内容</th><th>进度</th><th>状态</th></tr>
+      <tr><td><strong>A1</strong></td><td>PG + MySQL · TPC-C wh10 · 1h</td><td>2 / 2</td><td><span class="badge ok">完成</span></td></tr>
+      <tr><td><strong>A2</strong></td><td>7 库 · TPC-C wh10 · 1h</td><td>5 / 7</td><td><span class="badge warn">中断</span></td></tr>
+      <tr><td><strong>A3</strong></td><td>PG/MySQL/TiDB · wh50+wh100</td><td>0 / 6</td><td><span class="badge no">未开始</span></td></tr>
+      <tr><td><strong>A4</strong></td><td>PG/TiDB/OB · wh100</td><td>0 / 3</td><td><span class="badge no">未开始</span></td></tr>
+      <tr><td><strong>A5</strong></td><td>7 库 · sysbench 64t · 1h</td><td>0 / 7</td><td><span class="badge no">未开始</span></td></tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2>A2 已完成（2026-08-17 正式批）</h2>
+    <table>
+      <tr><th>库</th><th>状态</th><th>实验 ID 后缀</th></tr>
+      <tr><td>PostgreSQL</td><td><span class="badge ok">OK</span></td><td>20260817035745</td></tr>
+      <tr><td>MySQL</td><td><span class="badge ok">OK</span></td><td>20260817045719</td></tr>
+      <tr><td>TiDB</td><td><span class="badge ok">OK</span></td><td>20260817055655</td></tr>
+      <tr><td>KaiwuDB</td><td><span class="badge ok">OK</span></td><td>20260817065629</td></tr>
+      <tr><td>OceanBase</td><td><span class="badge ok">OK</span></td><td>20260817075608</td></tr>
+      <tr><td>CockroachDB</td><td><span class="badge no">BLOCKED</span></td><td>CRDB 25.x 试用过期 · 需 License</td></tr>
+      <tr><td>Yugabyte</td><td><span class="badge no">高风险</span></td><td>Lab 经常性宕机 · 需 recover</td></tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2>环境限制（Lab 说明）</h2>
+    <h3>CockroachDB 25.x · License</h3>
+    <p>试用期过后须安装 <strong>Enterprise License</strong>，否则并发打开事务数受限。A2 正式配置 <code>sutThreads=40</code> 会在 preflight 触发：</p>
+    <pre>ERROR: No license installed. The maximum number of concurrently open transactions has been reached.</pre>
+    <p>日志为 <code>PSQLException</code>（PG 协议），属 <strong>CRDB 服务端</strong>限制。正式矩阵需装 License；临时验证可降 <code>sutThreads</code> 并在 dbench 注明。</p>
+    <h3>Yugabyte · 稳定性</h3>
+    <p>本 Lab <strong>Yugabyte 经常性死机</strong>，发压前需 <code>ysqlsh … select 1</code> 与 <code>yugabyte-recover.sh</code>。无法稳定跑满 1h 时，矩阵应标注 SKIP（环境），勿当作产品性能结论。</p>
+  </div>
+
+  <div class="section">
+    <h2>对比报告（dbench 发布包）</h2>
+    <p style="color:var(--muted);font-size:14px;margin-top:0">
+      下列 compare 基于<strong>本地已有单库报告</strong>（8/13–8/14 参考跑）。正式 8/17 批跑 compare 需在 server75 同步报告后执行
+      <code>./scripts/publish-a-matrix-status.sh --formal-aug17</code>。
+    </p>
+    <div class="cards">
+      <a class="card-link" href="./compare-a-a1-reference/compare.html">
+        <strong>A1 · PostgreSQL vs MySQL</strong>
+        TPC-C wh10 · compare.json + evidence_bundle.json
+      </a>
+      <a class="card-link" href="./compare-a-a2-partial-reference/compare.html">
+        <strong>A2 部分 · 5 库</strong>
+        缺 CockroachDB / Yugabyte · 含 TPS 叠加图
+      </a>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>dbench.cn 发布清单</h2>
+    <ul>
+      <li>上传 <code>compare.json</code> + <code>evidence_bundle.json</code>（compare 目录）</li>
+      <li>单库 <code>evidence.json</code>（各 experiment 报告目录）</li>
+      <li>本页 <code>manifest.json</code> 作批次元数据</li>
+      <li><strong>CRDB / YB</strong>：在报告中写明 License 与集群稳定性状态</li>
+      <li>可先发布 <strong>A1 两库 + A2 五库</strong> 部分 compare；勿标为完整七库矩阵</li>
+    </ul>
+  </div>
+
+  <p class="footer">HABenchmark Matrix A · 更新 2026-08-19 · dbench.cn</p>
+</div>
+</body>
+</html>

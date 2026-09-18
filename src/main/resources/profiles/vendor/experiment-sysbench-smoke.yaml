@@ -1,0 +1,66 @@
+# OPTIONAL vendor / lab profile — see profiles/vendor/README.md
+#
+# Quick smoke test — 2 tables × 1000 rows, short phases.
+# Use this first to verify JDBC + sysbench before the full local profile.
+#
+#   cd target/run
+#   cp props.cluster.local.example props.cluster.local   # if not done yet
+#   mvn clean package -DskipTests   # from project root, then restart ./runUIServer.sh
+#   ./runExperiment.sh profiles/experiment-sysbench-smoke.yaml
+#
+experiment:
+  name: sysbench-smoke
+  driver:
+    type: sysbench
+    propertiesFile: props.cluster.local
+    sysbench:
+      tables: 2
+      tableSize: 1000
+      threads: 4
+      reportIntervalSec: 10
+      rangeSize: 100
+      recreateSchema: true
+      tablePrefix: sbtest
+      mix:
+        pointSelect: 10
+        simpleRange: 15
+        sumRange: 5
+        orderRange: 5
+        distinctRange: 5
+        indexUpdate: 15
+        nonIndexUpdate: 15
+        delete: 15
+        insert: 15
+  governor:
+    enabled: true
+    targetTps: 200
+    adjustIntervalSec: 10
+    minThinkMultiplier: 0.1
+    maxThinkMultiplier: 50
+  phases:
+    warmingUpSec: 30
+    steadySec: 30
+    postSteadySec: 30
+    rampupMinsOverride: 1
+    recoveryStableSec: 20
+    recoveryTimeoutSec: 300
+    degradeDetectTimeoutSec: 60
+  chaos:
+    enabled: true
+    mode: noop
+  snapshot:
+    enabled: true
+    tables:
+      - sbtest1
+      - sbtest2
+  verify:
+    enabled: true
+    maxRowDelta: 200
+  connections:
+    - name: db-n1
+      url: jdbc:postgresql://127.0.0.1:26367/defaultdb?sslmode=disable
+      driver: org.postgresql.Driver
+      user: root
+      password: ""
+      role: primary
+      failover: on-error

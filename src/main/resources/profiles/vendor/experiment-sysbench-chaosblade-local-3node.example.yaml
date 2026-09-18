@@ -1,0 +1,103 @@
+# OPTIONAL vendor / lab profile — see profiles/vendor/README.md
+#
+# Sysbench + ChaosBlade: local 3 DB processes; each fault hits one node at random.
+#
+# 你的集群（单 host 三实例）：
+#   n1  SQL 26367  locality=region=n1
+#   n2  SQL 26368  locality=region=n2
+#   n3  SQL 26369  locality=region=n3
+#
+# 启动前确认三实例 SQL 端口在监听（进程重启后 PID 会自动按 sqlPort 解析，无需手改 processId）：
+#   ss -ltnp | grep -E '2636[7-9]'
+#
+#   cd benchmark/target/run
+#   cp ../../src/main/resources/profiles/experiment-sysbench-chaosblade-local-3node.example.yaml profiles/
+#   cp ../props.cluster.local.example props.cluster.local   # 若尚未配置
+#   ./runExperiment.sh profiles/experiment-sysbench-chaosblade-local-3node.example.yaml
+experiment:
+  name: sysbench-chaosblade-local-3node
+  driver:
+    type: sysbench
+    propertiesFile: props.cluster.local
+    sysbench:
+      tables: 4
+      tableSize: 10000
+      threads: 8
+      reportIntervalSec: 10
+      rangeSize: 100
+      recreateSchema: true
+      tablePrefix: sbtest
+      mix:
+        pointSelect: 0
+        simpleRange: 0
+        sumRange: 0
+        orderRange: 0
+        distinctRange: 0
+        indexUpdate: 0
+        nonIndexUpdate: 0
+        delete: 0
+        insert: 100
+  governor:
+    enabled: true
+    targetTps: 200
+    adjustIntervalSec: 30
+    minThinkMultiplier: 0.85
+    maxThinkMultiplier: 1.15
+  phases:
+    loadDurationSec: 600
+    warmingUpSec: 60
+    warmupEarlyExit: false
+    steadySec: 0
+    postSteadySec: 30
+    recoveryStableSec: 20
+    recoveryTimeoutSec: 300
+    degradeDetectTimeoutSec: 90
+    # false (default): keep pressing during kill; only broken workers reconnect
+    # true: pause+drain before inject, then full reconnect (TPS→0 during window)
+    quiesceBeforeFault: false
+    quiesceDrainSec: 10
+  chaos:
+    enabled: true
+    mode: chaosblade
+    bladeTarget: local
+    bladePath: auto
+    scenario: kill-process-by-pid
+    signal: "9"
+    targetSelection: random
+    # 循环故障：每 n 秒 → 随机杀 1 个节点 → 等 n 秒 → recoverCommand 拉起 → 重复
+    cycleIntervalSec: 60
+    cycleCount: 0
+    autoDestroy: false
+    # kill 后按端口检测并拉起缺失的 DB 进程（路径按你的 install 目录）
+    recoverCommand: "bash scripts/recoverLocal3node.sh"
+    bladeTargets:
+      - bladeTarget: local
+        processName: db-n1
+        sqlPort: 26367
+      - bladeTarget: local
+        processName: db-n2
+        sqlPort: 26368
+      - bladeTarget: local
+        processName: db-n3
+        sqlPort: 26369
+  snapshot:
+    enabled: true
+    tables:
+      - sbtest1
+      - sbtest2
+      - sbtest3
+      - sbtest4
+  verify:
+    enabled: true
+    maxRowDelta: 0
+  connectionStrategy: multi-host
+  connectionRetries: 5
+  connectionRetryDelayMs: 1000
+  connections:
+    - name: cluster
+      url: jdbc:postgresql://127.0.0.1:26367,127.0.0.1:26368,127.0.0.1:26369/defaultdb?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=2&loginTimeout=2&socketTimeout=30
+      driver: org.postgresql.Driver
+      user: root
+      password: ""
+      role: primary
+      failover: on-error
