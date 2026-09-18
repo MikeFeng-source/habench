@@ -1,7 +1,0 @@
-PostgreSQL|sysbench-postgresql-stress-64-1h|OK|rc=0|/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-postgresql-stress-64-1h-20260723180140
-MySQL|sysbench-mysql-stress-64-1h|OK|rc=0|/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-mysql-stress-64-1h-20260723190041
-TiDB|sysbench-tidb-stress-64-1h|OK|rc=0|/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-tidb-stress-64-1h-20260723195941
-KaiwuDB|sysbench-kaiwudb-stress-64-1h|OK|rc=0|/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-kaiwudb-stress-64-1h-20260723205836
-OceanBase|sysbench-oceanbase-stress-64-1h|OK|rc=0|/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-oceanbase-stress-64-1h-20260723215807
-CockroachDB|sysbench-cockroachdb-stress-64-1h|OK|rc=0|/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-cockroachdb-stress-64-1h-20260723225659
-Yugabyte|sysbench-yugabyte-stress-64-1h|OK|rc=0|/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-yugabyte-stress-64-1h-20260723235610

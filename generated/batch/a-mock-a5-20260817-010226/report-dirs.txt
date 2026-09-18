@@ -1,6 +1,0 @@
-/data/fyx/benchmark/generated/reports/sysbench-postgresql-stress-mock-1m-20260817010228
-/data/fyx/benchmark/generated/reports/sysbench-mysql-stress-mock-1m-20260817010354
-/data/fyx/benchmark/generated/reports/sysbench-tidb-stress-mock-1m-20260817010518
-/data/fyx/benchmark/generated/reports/sysbench-kaiwudb-stress-mock-1m-20260817010652
-/data/fyx/benchmark/generated/reports/sysbench-oceanbase-stress-mock-1m-20260817010834
-/data/fyx/benchmark/generated/reports/sysbench-cockroachdb-stress-mock-1m-20260817011007

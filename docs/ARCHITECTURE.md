@@ -18,7 +18,7 @@ lifecycle. Code comments that refer to `ARCHITECTURE.md` mean this file.
 
 habench owns the experiment orchestration, Sysbench/TSBS drivers, chaos, verify,
 and UI. The in-process TPC-C timed driver is one workload among several; see
-[LICENSING.md](LICENSING.md) for heritage notes (not product identity).
+[LICENSING.md](LICENSING.md) for license notes.
 
 ## 2. Package map
 

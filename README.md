@@ -10,7 +10,8 @@ JDBC，默认可对接 PostgreSQL，也可换驱动指向其他产品。
 |--|--|
 | 坐标 | `com.github.habench:habench` |
 | 产物 | `habench.jar`（`target/run/` 下脚本可直接跑） |
-| 许可 | [Apache License 2.0](LICENSE)（TPC-C 驱动代码渊源说明见 [LICENSING](docs/LICENSING.md)） |
+| 许可 | 平台代码 [Apache-2.0](LICENSE)；内嵌 TPC-C 驱动含 **GPLv2** 历史代码 — **与专有产品合包前须单独法务评估**，见 [LICENSING](docs/LICENSING.md) |
+| 发布 | 打 `v*` 标签触发 Release 构建，见 [RELEASING](docs/RELEASING.md) |
 
 ## 能做什么
 
@@ -54,6 +55,9 @@ Faster Java-only rebuild: `mvn -Dskip.ui=true package`
 Output: `target/habench.jar`, `target/lib/`, `target/run/`.
 
 See [docs/BUILDING.md](docs/BUILDING.md).
+
+CI / day-to-day scripts: [scripts/README.md](scripts/README.md).
+Optional multi-DB lab matrices: [scripts/lab/](scripts/lab/).
 
 ## Run
 
@@ -118,11 +122,11 @@ JDBC props examples: `props.postgresql.local.example`, `props.cluster.local.exam
 | [docs/BUILDING.md](docs/BUILDING.md) | Build, package, optional `-Psmoke` IT |
 | [docs/PROPERTIES.md](docs/PROPERTIES.md) | JDBC properties for TPC-C / shared props files |
 | [docs/TimedDriver.md](docs/TimedDriver.md) | TPC-C timed driver internals |
-| [docs/LICENSING.md](docs/LICENSING.md) | Apache 2.0 and TPC-C driver heritage notes |
+| [docs/LICENSING.md](docs/LICENSING.md) | Apache 2.0 + TPC-C GPLv2; commercial packaging notes |
+| [docs/RELEASING.md](docs/RELEASING.md) | Tag / Release checklist |
 
-**habench** is an independent HA / multi-workload validation platform (YAML
-experiment orchestration, Sysbench/TSBS drivers, chaos, verify, Jetty+React UI).
-It is **not** a BenchmarkSQL rebrand or drop-in replacement. Historical Flask
-install notes (unrelated to the current UI) live under
-[docs/archive/upstream-flask](docs/archive/upstream-flask/). Licensing / TPC-C
-driver provenance: [docs/LICENSING.md](docs/LICENSING.md).
+**habench** is an HA / multi-workload validation platform (YAML experiment
+orchestration, Sysbench/TSBS drivers, chaos, verify, Jetty+React UI). Historical
+Flask install notes (unrelated to the current UI) live under
+[docs/archive/upstream-flask](docs/archive/upstream-flask/). Licensing notes:
+[docs/LICENSING.md](docs/LICENSING.md).

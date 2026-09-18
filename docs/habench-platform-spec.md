@@ -30,7 +30,7 @@ habench：YAML 实验编排 · 多驱动负载 · Chaos · RTO/RPO 校验 · Jet
 
 | 缩写、术语 | 解释 |
 |------------|------|
-| habench | 通用 JDBC HA / 负载验证平台（独立产品，非 BenchmarkSQL 改版） |
+| habench | 通用 JDBC HA / 负载验证平台 |
 | Experiment YAML | 描述一次实验的配置文件（driver / phases / chaos / verify / connections） |
 | LoadDriver | 负载驱动：tpcc / sysbench / tsbs |
 | Accounting HA | 以「基线行数 + 已记账成功插入 ≈ 故障后行数」做一致性校验 |
@@ -71,7 +71,7 @@ habench：YAML 实验编排 · 多驱动负载 · Chaos · RTO/RPO 校验 · Jet
 
 - RTO/RPO 概念对齐业界灾备能力讨论（如 GB/T 20988 中的恢复目标语义）；**本工具测量的是负载侧观测值**，不替代数据库产品自身的灾备等级宣称
 - TPC-C 负载语义参考 TPC-C 规范；修改 think/keying 倍数会偏离官方合规结果（见 [`PROPERTIES.md`](PROPERTIES.md)）
-- 对外许可证：Apache 2.0 声明 + TPC-C 驱动 GPLv2 渊源（见 [`LICENSING.md`](LICENSING.md)）
+- 对外许可证：Apache 2.0 声明 + TPC-C 驱动 GPLv2 说明（见 [`LICENSING.md`](LICENSING.md)）
 
 ## 2.4 详细的问题声明和解决方案大纲
 

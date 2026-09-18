@@ -31,7 +31,7 @@ habench：平台加固、多驱动 HA 对等、冒烟分层与产品去品牌化
 
 | 名词 | 解释 |
 |------|------|
-| habench | 独立的 JDBC HA / 多场景负载验证平台（TPC-C / Sysbench / TSBS + Chaos + Verify + UI）；非 BenchmarkSQL 改版 |
+| habench | JDBC HA / 多场景负载验证平台（TPC-C / Sysbench / TSBS + Chaos + Verify + UI） |
 | ExperimentOrchestrator | YAML 实验生命周期编排器（PREPARING → … → VERIFYING → COMPLETED/FAILED） |
 | LoadDriver | 负载驱动 SPI：Tpcc / Sysbench / Tsbs |
 | Accounting HA | 以「基线行数 + 已记账成功插入 ≈ 故障后行数」校验 RPO/一致性（相对纯 snapshot delta） |
@@ -44,7 +44,7 @@ habench：平台加固、多驱动 HA 对等、冒烟分层与产品去品牌化
 | 文档 / 入口 | 说明 |
 |-------------|------|
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | 模块布局与实验生命周期（代码注释权威源） |
-| [`LICENSING.md`](LICENSING.md) | Apache 2.0 声明 + TPC-C 驱动 GPLv2 渊源口径 |
+| [`LICENSING.md`](LICENSING.md) | Apache 2.0 声明 + TPC-C 驱动 GPLv2 许可说明 |
 | [`BUILDING.md`](BUILDING.md) / [`CONTRIBUTING.md`](CONTRIBUTING.md) | 构建、测试分层、提交规范 |
 | `scripts/smoke-experiment.sh` | L1 冒烟一键入口（`mvn -Psmoke verify`） |
 | `scripts/install-githooks.sh` | 可选 Conventional Commits commit-msg hook |
@@ -206,7 +206,7 @@ mvn -Dskip.ui=true -Psmoke verify
 | 项 | 做法 |
 |----|------|
 | 对外许可证 | 仓库声明 Apache 2.0（`LICENSE`） |
-| 上游渊源 | 部分 TPC-C 驱动代码历史为 GPLv2；见 `NOTICE` / `LICENSING.md` |
+| TPC-C 驱动许可 | 部分 TPC-C 驱动代码历史为 GPLv2；见 `NOTICE` / `LICENSING.md` |
 | 增量代码 | HA 编排、Sysbench/TSBS、Chaos、UI 等按 Apache 贡献 |
 | Commit 规范 | 今后 Conventional Commits；可选 `./scripts/install-githooks.sh` |
 | 历史 | **不** rebase / filter-branch 清旧 `fix` |
@@ -253,7 +253,7 @@ mvn -Dskip.ui=true -Psmoke verify
 
 # 风险与约束
 
-- **许可：** Apache 声明与 GPLv2 渊源并存；再分发需法务评估
+- **许可：** Apache 声明与 GPLv2 并存；再分发需法务评估
 - **TSBS：** 产品边界为 cpu-only + 目标库差异（TDengine 降级）
 - **冒烟：** L1 依赖 Docker API；环境无 Docker 时 skip 而非红
 - **Chaos：** 真实杀进程/停容器有破坏性，仅 L2 / 手工

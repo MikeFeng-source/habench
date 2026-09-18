@@ -1,3 +1,0 @@
-suite=a4
-batch_dir=/home/blackhole/project/go/src/github.com/benchmark/generated/batch/a-a4-20260810-175436
-failures=0

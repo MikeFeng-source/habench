@@ -30,7 +30,8 @@ config UI) — not via standalone TPC-C shell scripts.
 9. [HA 五库迁移手册](ha-db-start-stop-migration.md)（压测机安装 / SSH / HA 脚本 / 冒烟验证 / 启停 / 迁环境清单）
 10. [Auto experiment report](EXPERIMENT-REPORT.md)（测试结束后自动生成 HTML/MD 报告）
 11. [JDBC properties](PROPERTIES.md) (for `driver.propertiesFile`)
-12. [Licensing](LICENSING.md) (Apache 2.0 + TPC-C driver heritage notes)
+12. [Licensing](LICENSING.md) (Apache 2.0 + TPC-C driver license notes)
+13. [Releasing](RELEASING.md) (tags / GitHub Release assets)
 
 Project overview: repository [README](../README.md).
 

@@ -6,7 +6,7 @@
 - **时长:** 2h / 库；约每 30 分钟一轮（`cycleIntervalSec: 1800`），故障保持 5 分钟（`faultDurationSec: 300`），`cycleCount: 3`
 - **verify / snapshot:** 关（不对账）
 
-同系列：`../sysbench-ha-2h-q3000`、`../sysbench-ha-2h-q5000`；统一入口 `../../../scripts/run-sysbench-ha-2h-high.sh`。
+同系列：`../sysbench-ha-2h-q3000`、`../sysbench-ha-2h-q5000`；统一入口 `../../../scripts/lab/run-sysbench-ha-2h-high.sh`。
 
 ## 运行
 

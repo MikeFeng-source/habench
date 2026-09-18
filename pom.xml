@@ -13,11 +13,18 @@
 			<name>Apache License, Version 2.0</name>
 			<url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
 			<distribution>repo</distribution>
+			<comments>Primary license for habench platform code (orchestration, Sysbench/TSBS, chaos, UI, docs).</comments>
+		</license>
+		<license>
+			<name>GNU General Public License, version 2</name>
+			<url>https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt</url>
+			<distribution>repo</distribution>
+			<comments>Applies to historical in-process TPC-C driver code. Combining with proprietary products requires separate legal review; see docs/LICENSING.md.</comments>
 		</license>
 	</licenses>
 
 	<!-- Project home -->
-	<url>https://gitee.com/micahfeng/habenchmark-sql</url>
+	<url>https://gitee.com/micahfeng/habench</url>
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -371,18 +378,18 @@
 
 	<organization>
 		<name>habench</name>
-		<url>https://gitee.com/micahfeng/habenchmark-sql</url>
+		<url>https://gitee.com/micahfeng/habench</url>
 	</organization>
 
 	<issueManagement>
-		<url>https://gitee.com/micahfeng/habenchmark-sql/issues</url>
+		<url>https://gitee.com/micahfeng/habench/issues</url>
 		<system>Gitee</system>
 	</issueManagement>
 
 	<scm>
-		<url>https://gitee.com/micahfeng/habenchmark-sql</url>
-		<connection>scm:git:https://gitee.com/micahfeng/habenchmark-sql.git</connection>
-		<developerConnection>scm:git:https://gitee.com/micahfeng/habenchmark-sql.git</developerConnection>
+		<url>https://gitee.com/micahfeng/habench</url>
+		<connection>scm:git:https://gitee.com/micahfeng/habench.git</connection>
+		<developerConnection>scm:git:https://gitee.com/micahfeng/habench.git</developerConnection>
 	</scm>
 
 	<!-- Current maintainers of habench. Historical TPC-C driver contributors listed below for attribution. -->
@@ -390,7 +397,7 @@
 		<developer>
 			<id>micahfeng</id>
 			<name>habench Maintainers</name>
-			<url>https://gitee.com/micahfeng/habenchmark-sql</url>
+			<url>https://gitee.com/micahfeng/habench</url>
 			<roles>
 				<role>maintainer</role>
 			</roles>
@@ -399,30 +406,30 @@
 
 	<contributors>
 		<contributor>
-			<name>Jan Wieck (TPC-C driver heritage)</name>
+			<name>Jan Wieck</name>
 			<url>https://github.com/wieck</url>
 			<roles>
-				<role>heritage-architect</role>
+				<role>tpcc-driver</role>
 			</roles>
 		</contributor>
 		<contributor>
-			<name>Denis Lussier (TPC-C driver heritage)</name>
+			<name>Denis Lussier</name>
 			<url>https://github.com/luss</url>
 			<roles>
-				<role>heritage-architect</role>
+				<role>tpcc-driver</role>
 			</roles>
 		</contributor>
 		<contributor>
-			<name>Cady (TPC-C driver heritage)</name>
+			<name>Cady</name>
 		</contributor>
 		<contributor>
-			<name>Scott Martin (TPC-C driver heritage)</name>
+			<name>Scott Martin</name>
 		</contributor>
 		<contributor>
 			<name>Andres Gomez - angoca</name>
 			<url>https://github.com/angoca</url>
 			<roles>
-				<role>heritage-contributor</role>
+				<role>contributor</role>
 			</roles>
 			<timezone>America/Bogota</timezone>
 		</contributor>
@@ -430,7 +437,7 @@
 			<name>Roman Simakov - romansimakov</name>
 			<url>https://github.com/romansimakov</url>
 			<roles>
-				<role>heritage-contributor</role>
+				<role>contributor</role>
 			</roles>
 		</contributor>
 	</contributors>

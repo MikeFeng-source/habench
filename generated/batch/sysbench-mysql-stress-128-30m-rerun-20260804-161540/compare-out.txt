@@ -1,1 +1,0 @@
-/home/blackhole/project/go/src/github.com/benchmark/generated/reports/compare-sysbench-stress-128-30m-7db-20260804-164758

@@ -3,14 +3,13 @@
 ## Identity
 
 This repository is **habench** (`com.github.habench:habench`).
-Please use that name in docs, issues, and commit messages. Do not describe
-habench as a BenchmarkSQL fork, rebrand, or revision.
+Please use that name in docs, issues, and commit messages.
 
 ## Licensing for contributors
 
 - By default, contributions are accepted under the **Apache License 2.0**
   (match existing file headers).
-- Do not remove copyright notices when touching heritage TPC-C driver code.
+- Do not remove copyright notices when touching TPC-C driver code.
 - Public licensing statement: [LICENSING.md](LICENSING.md).
 
 ## Commit messages
@@ -150,4 +149,4 @@ Or in the editor: `Ctrl+Shift+F` / `Cmd+Shift+F`.
 - New public behavior should be reflected in `ARCHITECTURE.md` when it changes
   experiment lifecycle, chaos modes, or driver contracts.
 - License headers for new Java files: Apache License 2.0 (match existing files).
-- Licensing / TPC-C driver heritage notes: [LICENSING.md](LICENSING.md).
+- Licensing / TPC-C driver notes: [LICENSING.md](LICENSING.md).

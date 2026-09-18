@@ -4,7 +4,7 @@
 
 | 模式 | 命令 | 做什么 |
 |------|------|--------|
-| **quick（默认）** | `./scripts/run-a-suite-mock.sh --suite all` | 连通 + 静态检查 + 合成报告/compare |
+| **quick（默认）** | `./scripts/lab/run-a-suite-mock.sh --suite all` | 连通 + 静态检查 + 合成报告/compare |
 | quick 仅静态 | `... --dry-run` | 跳过 TCP/SQL，仍跑报告管线检查 |
 | **load（可选）** | `... --mode load` | ~1min `runExperiment`；mock 关闭 collectHw/hostMetrics（正式套件再开） |
 
@@ -18,9 +18,9 @@
 ./scripts/sync-run-scripts.sh              # target/run/runExperiment.sh（Java11 + SSH 2233）
 ./scripts/sync-ha-report.sh
 apt-get install -y python3-matplotlib      # 可选：report_tps.png
-./scripts/run-a-matrix-smoke.sh --no-ui    # 7×TPC-C + 7×sysbench，各 ~1min
-./scripts/run-a-matrix-smoke.sh --tpcc-only --no-ui
-./scripts/run-a-matrix-smoke.sh --no-cgroup --no-ui   # 跳过 cgroup
+./scripts/lab/run-a-matrix-smoke.sh --no-ui    # 7×TPC-C + 7×sysbench，各 ~1min
+./scripts/lab/run-a-matrix-smoke.sh --tpcc-only --no-ui
+./scripts/lab/run-a-matrix-smoke.sh --no-cgroup --no-ui   # 跳过 cgroup
 ```
 
 等价于 `run-a-matrix-all.sh --apply-cgroup` + `run-a-suite-mock.sh --mode load --suite a2/a5`。
@@ -29,16 +29,16 @@ apt-get install -y python3-matplotlib      # 可选：report_tps.png
 
 ```bash
 ysqlsh -h 10.110.105.75 -p 5433 -U yugabyte -c 'select 1'
-./scripts/run-a-suite-mock.sh --mode load --suite a5 --no-ui  # Yugabyte 排第一
+./scripts/lab/run-a-suite-mock.sh --mode load --suite a5 --no-ui  # Yugabyte 排第一
 ```
 
 ```bash
-./scripts/run-a-suite-mock.sh --suite all
+./scripts/lab/run-a-suite-mock.sh --suite all
 # 等价
-python3 scripts/a-suite-quick-check.py --suite all
+python3 scripts/lab/a-suite-quick-check.py --suite all
 
-./scripts/run-a-suite-mock.sh --suite a1
-./scripts/a-suite-quick-check.py --suite a2 --tcp-only
+./scripts/lab/run-a-suite-mock.sh --suite a1
+./scripts/lab/a-suite-quick-check.py --suite a2 --tcp-only
 ```
 
 ## 配置

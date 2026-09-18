@@ -1,4 +1,0 @@
-suite=a1
-batch_dir=/data/fyx/benchmark/generated/batch/a-a1-20260817-015738
-failures=0
-compare=/data/fyx/benchmark/generated/reports/compare-a-a1-20260817-035731

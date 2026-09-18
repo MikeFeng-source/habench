@@ -1,6 +1,0 @@
-{
-  "run_id": "fixture-0-tpcc-postgresql-wh1-mock-1m",
-  "source_ref": "a-suite-quick-check synthetic",
-  "scenario": "tpcc",
-  "synthetic": true
-}

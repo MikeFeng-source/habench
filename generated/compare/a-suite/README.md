@@ -3,26 +3,26 @@
 **一键入口（含 cgroup 资源限制 + 串行 A1→A5）：**
 
 ```bash
-./scripts/run-a-matrix-all.sh --install-cgroup --dry-run   # 预览安装
-./scripts/run-a-matrix-all.sh --install-only               # 安装 + setup，不跑压测
-./scripts/run-a-matrix-all.sh --from a3          # 从 A3 续跑
-./scripts/run-a-matrix-all.sh --apply-cgroup --suite a1   # 仅下发 cgroup 限制（不跑压测）
-./scripts/run-a-matrix-all.sh --verify-cgroup --suite a1  # 检查 A1 profile 是否生效
+./scripts/lab/run-a-matrix-all.sh --install-cgroup --dry-run   # 预览安装
+./scripts/lab/run-a-matrix-all.sh --install-only               # 安装 + setup，不跑压测
+./scripts/lab/run-a-matrix-all.sh --from a3          # 从 A3 续跑
+./scripts/lab/run-a-matrix-all.sh --apply-cgroup --suite a1   # 仅下发 cgroup 限制（不跑压测）
+./scripts/lab/run-a-matrix-all.sh --verify-cgroup --suite a1  # 检查 A1 profile 是否生效
 ```
 
 统一入口（发压 + 单库报告 + compare，不含 cgroup 自动应用）：
 
 ```bash
-./scripts/run-a-suite.sh --suite a1          # PG/MySQL TPC-C wh10 1h
-./scripts/run-a-suite.sh --suite a2          # 7 库 TPC-C wh10 1h
-./scripts/run-a-suite.sh --suite a3          # PG/MySQL/TiDB wh50+wh100 1h
-./scripts/run-a-suite.sh --suite a4          # PG/TiDB/OB wh100 1h
-./scripts/run-a-suite.sh --suite a5          # 7 库 sysbench 64 1h
-./scripts/run-a-suite.sh --suite all         # 串行 A1→A5（墙钟约数天）
+./scripts/lab/run-a-suite.sh --suite a1          # PG/MySQL TPC-C wh10 1h
+./scripts/lab/run-a-suite.sh --suite a2          # 7 库 TPC-C wh10 1h
+./scripts/lab/run-a-suite.sh --suite a3          # PG/MySQL/TiDB wh50+wh100 1h
+./scripts/lab/run-a-suite.sh --suite a4          # PG/TiDB/OB wh100 1h
+./scripts/lab/run-a-suite.sh --suite a5          # 7 库 sysbench 64 1h
+./scripts/lab/run-a-suite.sh --suite all         # 串行 A1→A5（墙钟约数天）
 
-./scripts/run-a1.sh   # 等价 --suite a1
-./scripts/run-a-suite.sh --suite a2 --dry-run
-./scripts/run-a-suite.sh --suite a5 --compare-only
+./scripts/lab/run-a1.sh   # 等价 --suite a1
+./scripts/lab/run-a-suite.sh --suite a2 --dry-run
+./scripts/lab/run-a-suite.sh --suite a5 --compare-only
 ```
 
 ## 报告产物
@@ -50,9 +50,9 @@
 | **Java 11+** | `./scripts/check-java.sh` | bytecode 55；lab 默认 Java 8 会报 UnsupportedClassVersionError |
 | 报告脚本同步 | `./scripts/sync-ha-report.sh` | 将 `scripts/ha-report/` 同步到 `.cursor/skills/...`（Java 回退路径） |
 | 启动脚本同步 | `./scripts/sync-run-scripts.sh` | 确保 `target/run/runExperiment.sh` 含 `HAB_SSH_PORT=2233` |
-| 静态连通 | `./scripts/run-a-suite-mock.sh --suite all` | 默认 quick：不发压，检查 YAML/连通/compare 脚本 |
-| **完整 1min 冒烟** | `./scripts/run-a-matrix-smoke.sh --no-ui` | cgroup + 7 库 TPC-C + 7 库 sysbench（各 ~1min），验证 report/compare |
-| 仅 TPC-C / sysbench | `./scripts/run-a-matrix-smoke.sh --tpcc-only` / `--sysbench-only` | 子集 |
+| 静态连通 | `./scripts/lab/run-a-suite-mock.sh --suite all` | 默认 quick：不发压，检查 YAML/连通/compare 脚本 |
+| **完整 1min 冒烟** | `./scripts/lab/run-a-matrix-smoke.sh --no-ui` | cgroup + 7 库 TPC-C + 7 库 sysbench（各 ~1min），验证 report/compare |
+| 仅 TPC-C / sysbench | `./scripts/lab/run-a-matrix-smoke.sh --tpcc-only` / `--sysbench-only` | 子集 |
 
 `run-a-matrix-smoke.sh` 启动时会自动执行 `sync-ha-report.sh`（若 `.cursor` 副本缺失或 drift）；canonical 路径为 `scripts/ha-report/`。
 

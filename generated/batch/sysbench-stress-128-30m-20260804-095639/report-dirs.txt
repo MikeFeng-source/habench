@@ -1,3 +1,0 @@
-/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-postgresql-stress-128-30m-20260804095643
-/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-mysql-stress-128-30m-20260804102639
-/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-tidb-stress-128-30m-20260804105602

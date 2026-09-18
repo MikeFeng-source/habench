@@ -1,0 +1,7 @@
+# Generated / vendor-ish paths (if ever tracked) should not dominate language stats.
+generated/batch/** linguist-generated=true
+generated/reports/** linguist-generated=true
+generated/logs/** linguist-generated=true
+generated/ha-node-bundle/** linguist-generated=true
+*.out linguist-detectable=false
+nohup.out linguist-detectable=false

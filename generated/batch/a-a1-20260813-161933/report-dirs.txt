@@ -1,2 +1,0 @@
-/home/blackhole/project/go/src/github.com/benchmark/generated/reports/tpcc-postgresql-wh10-stress-1h-20260813162135
-/home/blackhole/project/go/src/github.com/benchmark/generated/reports/tpcc-mysql-wh10-stress-1h-20260813172133

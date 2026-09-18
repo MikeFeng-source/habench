@@ -66,10 +66,10 @@ export HAB_CGROUP_PROFILE=large-16c64g   # A4
 批跑：
 
 ```bash
-./scripts/run-tpcc-stress-1h-suite.sh --suite a3-wh50
-./scripts/run-tpcc-stress-1h-suite.sh --suite a3-wh100
-./scripts/run-tpcc-stress-1h-suite.sh --suite a4-wh100
-./scripts/run-tpcc-stress-1h-suite.sh --suite a3-wh50 --dry-run
+./scripts/lab/run-tpcc-stress-1h-suite.sh --suite a3-wh50
+./scripts/lab/run-tpcc-stress-1h-suite.sh --suite a3-wh100
+./scripts/lab/run-tpcc-stress-1h-suite.sh --suite a4-wh100
+./scripts/lab/run-tpcc-stress-1h-suite.sh --suite a3-wh50 --dry-run
 ```
 
 装数注意：wh100 首次 `prepareSchema: true` 耗时另计；磁盘与连接数按 wh 放大预留。

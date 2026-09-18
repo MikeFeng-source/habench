@@ -31,7 +31,7 @@ import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 
 /**
- * jTPCC - BenchmarkSQL main class
+ * jTPCC - TPC-C main class
  */
 public class jTPCC {
   private static Logger log = LogManager.getLogger(jTPCC.class);
@@ -151,7 +151,7 @@ public class jTPCC {
      */
     log.info("main, ");
     log.info("main, +-------------------------------------------------------------+");
-    log.warn("main,      BenchmarkSQL v{}", jTPCCConfig.JTPCCVERSION);
+    log.warn("main,      habench TPC-C v{}", jTPCCConfig.JTPCCVERSION);
     log.info("main, +-------------------------------------------------------------+");
     log.info("main,  (c) 2003, Raul Barbosa");
     log.info("main,  (c) 2004-2023, Denis Lussier");

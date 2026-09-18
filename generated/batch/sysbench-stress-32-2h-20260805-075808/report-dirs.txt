@@ -1,7 +1,0 @@
-/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-postgresql-stress-32-2h-20260805075810
-/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-mysql-stress-32-2h-20260805095720
-/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-tidb-stress-32-2h-20260805115636
-/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-kaiwudb-stress-32-2h-20260805135558
-/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-oceanbase-stress-32-2h-20260805155528
-/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-cockroachdb-stress-32-2h-20260805175446
-/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-yugabyte-stress-32-2h-20260805195416

@@ -13,6 +13,17 @@ service_data
 .vscode/
 *.iml
 *.log
+*.out
+nohup.out
 __pycache__
 src/main/ui/node_modules/
 src/main/ui/dist/
+
+# Run artifacts (reports/HTML/logs) — do not commit; skews Linguist stats
+/generated/batch/
+/generated/reports/
+/generated/logs/
+/generated/ha-node-bundle/
+
+# Local IDE / modernize tooling (not project CI)
+.github/modernize/

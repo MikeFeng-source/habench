@@ -1,5 +1,0 @@
-{
-  "name": "fixture-1-tpcc-mysql-wh1-mock-1m",
-  "driver": "tpcc",
-  "synthetic": true
-}

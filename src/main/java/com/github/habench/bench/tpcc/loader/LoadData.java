@@ -72,7 +72,7 @@ public class LoadData {
   public static void main(String[] args) throws Exception {
     int i;
 
-    log.info("Starting BenchmarkSQL LoadData");
+    log.info("Starting habench TPC-C LoadData");
     log.info("");
 
     /*

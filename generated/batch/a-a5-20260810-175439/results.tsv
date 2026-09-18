@@ -1,7 +1,0 @@
-PostgreSQL|sysbench-postgresql-stress-64-1h|DRY|rc=0|
-MySQL|sysbench-mysql-stress-64-1h|DRY|rc=0|
-TiDB|sysbench-tidb-stress-64-1h|DRY|rc=0|
-KaiwuDB|sysbench-kaiwudb-stress-64-1h|DRY|rc=0|
-OceanBase|sysbench-oceanbase-stress-64-1h|DRY|rc=0|
-CockroachDB|sysbench-cockroachdb-stress-64-1h|DRY|rc=0|
-Yugabyte|sysbench-yugabyte-stress-64-1h|DRY|rc=0|

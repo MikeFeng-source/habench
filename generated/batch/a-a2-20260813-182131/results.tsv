@@ -1,4 +1,0 @@
-PostgreSQL|tpcc-postgresql-wh10-stress-1h|OK|rc=0|/home/blackhole/project/go/src/github.com/benchmark/generated/reports/tpcc-postgresql-wh10-stress-1h-20260813182333
-MySQL|tpcc-mysql-wh10-stress-1h|OK|rc=0|/home/blackhole/project/go/src/github.com/benchmark/generated/reports/tpcc-mysql-wh10-stress-1h-20260813192331
-TiDB|tpcc-tidb-wh10-stress-1h|OK|rc=0|/home/blackhole/project/go/src/github.com/benchmark/generated/reports/tpcc-tidb-wh10-stress-1h-20260813202330
-KaiwuDB|tpcc-kaiwudb-wh10-stress-1h|FAIL|rc=1|

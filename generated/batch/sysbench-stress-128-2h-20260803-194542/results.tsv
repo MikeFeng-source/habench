@@ -1,2 +1,0 @@
-PostgreSQL|sysbench-postgresql-stress-128-2h|OK|rc=0|/home/blackhole/project/go/src/github.com/benchmark/generated/reports/sysbench-postgresql-stress-128-2h-20260803194546
-MySQL|sysbench-mysql-stress-128-2h|FAIL|rc=1|

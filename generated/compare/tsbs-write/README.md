@@ -28,9 +28,9 @@ TDengine JDBC：实验室 `taosadapter` 端口 **6042**（1h 套件已对齐；�
 ## 批跑（B1）
 
 ```bash
-./scripts/run-tsbs-write-1h.sh
-./scripts/run-tsbs-write-1h.sh --dry-run
-./scripts/run-tsbs-write-1h.sh --compare-only
+./scripts/lab/run-tsbs-write-1h.sh
+./scripts/lab/run-tsbs-write-1h.sh --dry-run
+./scripts/lab/run-tsbs-write-1h.sh --compare-only
 ```
 
 或单库：

@@ -1,0 +1,56 @@
+# Release on version tags
+
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 11
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "11"
+          cache: maven
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build
+        run: |
+          set -euo pipefail
+          chmod +x scripts/build.sh
+          ./scripts/build.sh
+
+      - name: Stage release assets
+        run: |
+          set -euo pipefail
+          test -f target/habench.jar
+          mkdir -p dist
+          cp target/habench.jar "dist/habench-${GITHUB_REF_NAME}.jar"
+          (cd target && zip -qr "../dist/habench-${GITHUB_REF_NAME}-lib.zip" lib)
+          (cd target && zip -qr "../dist/habench-${GITHUB_REF_NAME}-run.zip" run)
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/habench-*.jar
+            dist/habench-*-lib.zip
+            dist/habench-*-run.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

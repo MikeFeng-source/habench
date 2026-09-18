@@ -18,16 +18,16 @@ MySQL 系 JDBC 已加 `cachePrepStmts=true&prepStmtCacheSize=256`（与 `useServ
 
 ```bash
 # 64 并发 / 1h：顺序跑 7 库，结束后自动 generate_compare_report
-./scripts/run-7db-sysbench-stress-64-1h.sh
+./scripts/lab/run-7db-sysbench-stress-64-1h.sh
 
 # 定时开跑（例如今晚 19:00）
-./scripts/run-7db-sysbench-stress-64-1h.sh --schedule 19:00
+./scripts/lab/run-7db-sysbench-stress-64-1h.sh --schedule 19:00
 
 # 仅用已有单库报告重新汇总（不发压）
-./scripts/run-7db-sysbench-stress-64-1h.sh --compare-only
+./scripts/lab/run-7db-sysbench-stress-64-1h.sh --compare-only
 
 # 32 并发同理
-./scripts/run-7db-sysbench-stress-1h.sh --compare-only
+./scripts/lab/run-7db-sysbench-stress-1h.sh --compare-only
 ```
 
 
@@ -35,22 +35,22 @@ MySQL 系 JDBC 已加 `cachePrepStmts=true&prepStmtCacheSize=256`（与 `useServ
 
 ```bash
 # 顺序跑 7 库（约 3.5h+），YAML 已开 collectHw + collectHostMetrics（SSH :2233）
-./scripts/run-7db-sysbench-stress-128-30m.sh
+./scripts/lab/run-7db-sysbench-stress-128-30m.sh
 
-./scripts/run-7db-sysbench-stress-128-30m.sh --schedule 19:00
-./scripts/run-7db-sysbench-stress-128-30m.sh --compare-only
-./scripts/run-7db-sysbench-stress-128-30m.sh --dry-run
+./scripts/lab/run-7db-sysbench-stress-128-30m.sh --schedule 19:00
+./scripts/lab/run-7db-sysbench-stress-128-30m.sh --compare-only
+./scripts/lab/run-7db-sysbench-stress-128-30m.sh --dry-run
 ```
 
 ## 一键跑批 + 对比报告（128 并发 / 2h + 硬件指标）
 
 ```bash
 # 顺序跑 7 库（约 14h+），YAML 已开 collectHw + collectHostMetrics（SSH :2233）
-./scripts/run-7db-sysbench-stress-128-2h.sh
+./scripts/lab/run-7db-sysbench-stress-128-2h.sh
 
-./scripts/run-7db-sysbench-stress-128-2h.sh --schedule 19:00
-./scripts/run-7db-sysbench-stress-128-2h.sh --compare-only
-./scripts/run-7db-sysbench-stress-128-2h.sh --dry-run
+./scripts/lab/run-7db-sysbench-stress-128-2h.sh --schedule 19:00
+./scripts/lab/run-7db-sysbench-stress-128-2h.sh --compare-only
+./scripts/lab/run-7db-sysbench-stress-128-2h.sh --dry-run
 ```
 
 前置：`mvn -DskipTests package`；**先起 Console UI**（`./target/run/runUIServer.sh`，跑批脚本默认会尝试拉起）以便发压端 SQL 指标入库；本机对 DB 节点 `root@host:2233` 免密 SSH；远端有 `scripts/ha-node/host_metrics_collector.sh`（实验开始会自动 scp）。

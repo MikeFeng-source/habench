@@ -1,7 +1,0 @@
-PostgreSQL|sysbench-postgresql-stress-mock-1m|DRY|rc=0|
-MySQL|sysbench-mysql-stress-mock-1m|DRY|rc=0|
-TiDB|sysbench-tidb-stress-mock-1m|DRY|rc=0|
-KaiwuDB|sysbench-kaiwudb-stress-mock-1m|DRY|rc=0|
-OceanBase|sysbench-oceanbase-stress-mock-1m|DRY|rc=0|
-CockroachDB|sysbench-cockroachdb-stress-mock-1m|DRY|rc=0|
-Yugabyte|sysbench-yugabyte-stress-mock-1m|DRY|rc=0|

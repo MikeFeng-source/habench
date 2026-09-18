@@ -2,8 +2,8 @@
 
 ## habench 0.1.x
 
-* Product name **habench** (Apache License 2.0): independent HA / multi-workload
-  JDBC validation platform — not a BenchmarkSQL rebrand.
+* Product name **habench** (Apache License 2.0): HA / multi-workload JDBC
+  validation platform.
 * HA experiment orchestration (YAML), Sysbench / TSBS drivers, ChaosBlade & Docker chaos.
 * Embedded Jetty + React UI.
 * Load runs only via experiment YAML / UI (no classic standalone TPC-C shell
@@ -26,8 +26,8 @@
   historical Flask guides under `docs/archive/upstream-flask/`.
 * Product positioning: generic JDBC HA tool for single-node or multi-node
   clusters (examples no longer branded around a specific DB product).
-* Licensing docs: `docs/LICENSING.md` (Apache 2.0 vs TPC-C driver GPLv2
-  heritage); optional `scripts/install-githooks.sh` for Conventional Commits
+* Licensing docs: `docs/LICENSING.md` (Apache 2.0 vs TPC-C driver GPLv2);
+  optional `scripts/install-githooks.sh` for Conventional Commits
   on new commits only (no history rewrite).
 * Integration smoke (`-Psmoke`): Sysbench / TPC-C (`prepareSchema`) / TSBS
   (`runQueries`) / Sysbench accounting-HA + L2 Docker stop/recover IT.
@@ -46,7 +46,7 @@
 
 ## Historical TPC-C driver change notes
 
-The sections below are retained for attribution of heritage TPC-C driver work.
+The sections below are retained for attribution of historical TPC-C driver work.
 
 ## Version 6.0
 

@@ -16,7 +16,7 @@
 ## 生成 YAML
 
 ```bash
-python3 scripts/generate_tsbs_scenarios.py
+python3 scripts/lab/generate_tsbs_scenarios.py
 ```
 
 产出：`tsbs-{db}-scenario-{1..4}-{write|read}.yaml`
@@ -25,8 +25,8 @@ python3 scripts/generate_tsbs_scenarios.py
 
 ```bash
 mvn -DskipTests package
-./scripts/run-tsbs-scenarios.sh --scenario 1 --db kaiwudb
-./scripts/run-tsbs-scenarios.sh --scenario 1 --mode read --db tdengine
+./scripts/lab/run-tsbs-scenarios.sh --scenario 1 --db kaiwudb
+./scripts/lab/run-tsbs-scenarios.sh --scenario 1 --mode read --db tdengine
 ```
 
 ## 读写说明

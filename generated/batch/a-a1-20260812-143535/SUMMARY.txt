@@ -1,4 +1,0 @@
-suite=a1
-batch_dir=/home/blackhole/project/go/src/github.com/benchmark/generated/batch/a-a1-20260812-143535
-failures=0
-compare=/home/blackhole/project/go/src/github.com/benchmark/generated/reports/compare-a-a1-20260812-163733

@@ -26,9 +26,9 @@ python3 scripts/ha-node/install_bundle.py \
 ## 批跑
 
 ```bash
-./scripts/run-tsbs-ha-2h.sh
-./scripts/run-tsbs-ha-2h.sh --dry-run
-./scripts/run-tsbs-ha-2h.sh --db kaiwudb   # 只跑一库
+./scripts/lab/run-tsbs-ha-2h.sh
+./scripts/lab/run-tsbs-ha-2h.sh --dry-run
+./scripts/lab/run-tsbs-ha-2h.sh --db kaiwudb   # 只跑一库
 ```
 
 建议先用 `./scripts/ha-node/verify-kill-recover.sh --db kaiwudb`（及 tdengine，若已支持）冒烟。
