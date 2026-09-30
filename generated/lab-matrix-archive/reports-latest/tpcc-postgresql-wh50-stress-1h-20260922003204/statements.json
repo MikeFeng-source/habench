@@ -1,0 +1,124 @@
+{
+  "rows": [
+    {
+      "statement_type": "SELECT",
+      "count": 227334,
+      "failed": 0,
+      "service_lat_ms": 125.2,
+      "rows_mean": 1.0,
+      "query": "SELECT o_id, o_entry_d, o_carrier_id FROM bmsql_oorder WHERE o_w_id = ? AND o_d_id = ? AND o_c_id = ? ORDER BY o_id DESC LIMIT 1"
+    },
+    {
+      "statement_type": "SELECT",
+      "count": 227744,
+      "failed": 0,
+      "service_lat_ms": 36.4,
+      "rows_mean": 1.0,
+      "query": "SELECT count(*) AS low_stock FROM (SELECT s_w_id, s_i_id, s_quantity FROM bmsql_stock WHERE s_w_id = ? AND s_quantity < ? AND s_i_id IN (SELECT ol_i_id FROM ..."
+    },
+    {
+      "statement_type": "SELECT",
+      "count": 545513,
+      "failed": 0,
+      "service_lat_ms": 15.8,
+      "rows_mean": 1.0,
+      "query": "SELECT no_o_id FROM bmsql_new_order WHERE no_w_id = ? AND no_d_id = ? ORDER BY no_o_id ASC"
+    },
+    {
+      "statement_type": "UPDATE",
+      "count": 2338598,
+      "failed": 0,
+      "service_lat_ms": 5.9,
+      "rows_mean": 1.0,
+      "query": "UPDATE bmsql_warehouse SET w_ytd = w_ytd + ? WHERE w_id = ?"
+    },
+    {
+      "statement_type": "UPDATE",
+      "count": 2338602,
+      "failed": 0,
+      "service_lat_ms": 3.9,
+      "rows_mean": 1.0,
+      "query": "UPDATE bmsql_district SET d_ytd = d_ytd + ? WHERE d_w_id = ? AND d_id = ?"
+    },
+    {
+      "statement_type": "SELECT",
+      "count": 2390714,
+      "failed": 0,
+      "service_lat_ms": 3.8,
+      "rows_mean": 1.0,
+      "query": "SELECT d_tax, d_next_o_id FROM bmsql_district WHERE d_w_id = ? AND d_id = ? FOR UPDATE"
+    },
+    {
+      "statement_type": "INSERT",
+      "count": 2390713,
+      "failed": 0,
+      "service_lat_ms": 3.4,
+      "rows_mean": 10.0,
+      "query": "INSERT INTO bmsql_order_line (ol_o_id, ol_d_id, ol_w_id, ol_number, ol_i_id, ol_supply_w_id, ol_quantity, ol_amount, ol_dist_info) VALUES (?, ?, ?, ?, ?, ?, ..."
+    },
+    {
+      "statement_type": "UPDATE",
+      "count": 2390713,
+      "failed": 0,
+      "service_lat_ms": 2.7,
+      "rows_mean": 10.0,
+      "query": "UPDATE bmsql_stock SET s_quantity = ?, s_ytd = s_ytd + ?, s_order_cnt = s_order_cnt + 1, s_remote_cnt = s_remote_cnt + ? WHERE s_w_id = ? AND s_i_id = ?"
+    },
+    {
+      "statement_type": "SELECT",
+      "count": 1538737,
+      "failed": 0,
+      "service_lat_ms": 1.4,
+      "rows_mean": 3.7,
+      "query": "SELECT c_id FROM bmsql_customer WHERE c_w_id = ? AND c_d_id = ? AND c_last = ? ORDER BY c_first"
+    },
+    {
+      "statement_type": "INSERT",
+      "count": 2390714,
+      "failed": 0,
+      "service_lat_ms": 1.3,
+      "rows_mean": 1.0,
+      "query": "INSERT INTO bmsql_oorder (o_id, o_d_id, o_w_id, o_c_id, o_entry_d, o_ol_cnt, o_all_local) VALUES (?, ?, ?, ?, ?, ?, ?)"
+    },
+    {
+      "statement_type": "SELECT",
+      "count": 2338598,
+      "failed": 0,
+      "service_lat_ms": 1.2,
+      "rows_mean": 1.0,
+      "query": "SELECT c_first, c_middle, c_last, c_street_1, c_street_2, c_city, c_state, c_zip, c_phone, c_since, c_credit, c_credit_lim, c_discount, c_balance FROM bmsql_..."
+    },
+    {
+      "statement_type": "SELECT",
+      "count": 2390714,
+      "failed": 0,
+      "service_lat_ms": 1.2,
+      "rows_mean": 1.0,
+      "query": "SELECT c_discount, c_last, c_credit, w_tax FROM bmsql_customer JOIN bmsql_warehouse ON (w_id = c_w_id) WHERE c_w_id = ? AND c_d_id = ? AND c_id = ?"
+    },
+    {
+      "statement_type": "INSERT",
+      "count": 2390714,
+      "failed": 0,
+      "service_lat_ms": 1.2,
+      "rows_mean": 1.0,
+      "query": "INSERT INTO bmsql_new_order (no_o_id, no_d_id, no_w_id) VALUES (?, ?, ?)"
+    },
+    {
+      "statement_type": "SELECT",
+      "count": 227337,
+      "failed": 0,
+      "service_lat_ms": 1.2,
+      "rows_mean": 1.0,
+      "query": "SELECT c_first, c_middle, c_last, c_balance FROM bmsql_customer WHERE c_w_id = ? AND c_d_id = ? AND c_id = ?"
+    },
+    {
+      "statement_type": "SELECT",
+      "count": 227334,
+      "failed": 0,
+      "service_lat_ms": 1.2,
+      "rows_mean": 10.0,
+      "query": "SELECT ol_i_id, ol_supply_w_id, ol_quantity, ol_amount, ol_delivery_d FROM bmsql_order_line WHERE ol_w_id = ? AND ol_d_id = ? AND ol_o_id = ? ORDER BY ol_number"
+    }
+  ]
+}

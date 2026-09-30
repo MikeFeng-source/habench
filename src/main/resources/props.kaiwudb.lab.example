@@ -1,0 +1,7 @@
+# Lab KaiwuDB PG-wire — 75:26267 / 76:26268 / 77:26269
+
+db=defaultdb
+driver=org.postgresql.Driver
+conn=jdbc:postgresql://10.110.105.75:26267/defaultdb?sslmode=disable&connectTimeout=5&loginTimeout=5&socketTimeout=0
+user=root
+password=

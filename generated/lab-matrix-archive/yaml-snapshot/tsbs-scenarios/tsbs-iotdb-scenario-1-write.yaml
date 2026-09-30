@@ -1,0 +1,72 @@
+# TSBS scenario 1 (write) — iotdb
+# scale=100 window=2016-01-01T00:00:00Z → 2016-02-01T00:00:00Z
+# matrix: A7 formal (scenarios 1–2); regenerate via scripts/lab/generate_tsbs_scenarios.py
+experiment:
+  name: tsbs-iotdb-scenario-1-write
+  driver:
+    type: tsbs
+    propertiesFile: props.iotdb.local
+    tsbs:
+      target: iotdb
+      useCase: cpu-only
+      scale: 100
+      seed: 123
+      timestampStart: "2016-01-01T00:00:00Z"
+      timestampEnd: "2016-02-01T00:00:00Z"
+      logInterval: "10s"
+      orderQuantity: 10
+      columns: 10
+      insertType: insert
+      generateData: true
+      workers: 10
+      batchSize: 1000
+      reportingPeriodSec: 10
+      doCreateDb: true
+      dbName: benchmark
+      user: root
+      password: root
+      partition: false
+      runQueries: false
+  governor:
+    enabled: false
+  phases:
+    warmingUpSec: 60
+    steadySec: 300
+    postSteadySec: 30
+  chaos:
+    enabled: false
+    mode: noop
+  snapshot:
+    enabled: false
+  verify:
+    enabled: false
+  report:
+    enabled: true
+    collectHw: true
+    collectHostMetrics: true
+    hostSampleIntervalSec: 10
+  connectionStrategy: failover
+  connectionRetries: 5
+  connectionRetryDelayMs: 2000
+  connections:
+    - name: db-n1
+      url: jdbc:iotdb://10.110.105.75:6667?sql_dialect=table
+      driver: org.apache.iotdb.jdbc.IoTDBDriver
+      user: root
+      password: root
+      role: primary
+      failover: on-error
+    - name: db-n2
+      url: jdbc:iotdb://10.110.105.76:6667?sql_dialect=table
+      driver: org.apache.iotdb.jdbc.IoTDBDriver
+      user: root
+      password: root
+      role: standby
+      failover: on-error
+    - name: db-n3
+      url: jdbc:iotdb://10.110.105.77:6667?sql_dialect=table
+      driver: org.apache.iotdb.jdbc.IoTDBDriver
+      user: root
+      password: root
+      role: standby
+      failover: on-error

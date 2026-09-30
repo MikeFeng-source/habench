@@ -26,15 +26,39 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+TZ_LOCAL = timezone(timedelta(hours=8))
+
 try:
-    from evidence_export import load_json_file, rebuild_evidence_from_report_dir
+    from evidence_export import (
+        load_json_file,
+        parse_run_id_datetime,
+        rebuild_evidence_from_report_dir,
+    )
 except ImportError:
     _ev_dir = Path(__file__).resolve().parent
     if str(_ev_dir) not in sys.path:
         sys.path.insert(0, str(_ev_dir))
-    from evidence_export import load_json_file, rebuild_evidence_from_report_dir
+    from evidence_export import (
+        load_json_file,
+        parse_run_id_datetime,
+        rebuild_evidence_from_report_dir,
+    )
 
-TZ_LOCAL = timezone(timedelta(hours=8))
+
+def resolve_report_test_time(dir_path: Path, text: str, exp_id: str) -> str:
+    """Prefer report.md 测试时间 / evidence, else run_id timestamp."""
+    meta = md_meta(text, "测试时间")
+    if meta and meta not in ("—", "-", "N/A"):
+        return meta.split("~", 1)[0].strip()
+    ev = load_json_file(dir_path / "evidence.json") or {}
+    for key in ("test_time_display", "test_started_at"):
+        val = str(ev.get(key) or "").strip()
+        if val and val not in ("—", "-", "N/A"):
+            return val.split("~", 1)[0].strip()
+    dt = parse_run_id_datetime(exp_id) or parse_run_id_datetime(dir_path.name)
+    if dt is not None:
+        return dt.strftime("%Y-%m-%d %H:%M:%S %z")
+    return "—"
 
 
 def parse_inputs(raw: str) -> List[Path]:
@@ -644,8 +668,18 @@ def load_report(dir_path: Path, label: str) -> Dict[str, Any]:
 
     db_name = md_cell(text, "数据库名称") or "—"
     steady = to_float(md_cell(text, "稳态 TPS（RTO 基线）") or md_cell(text, "稳态 TPS"))
-    avg_tps = to_float(md_cell(text, "平均 TPS（窗口）"))
-    peak_tps = to_float(md_cell(text, "峰值 TPS（窗口 max）"))
+    avg_tps = to_float(
+        md_cell(text, "平均 TPS（窗口）")
+        or md_cell(text, "平均 TPS（窗口 · 驱动计数，含失败）")
+        or md_cell(text, "平均 rows/s（窗口 · TSBS 行吞吐）")
+        or md_cell(text, "参考采样 rows/s")
+        or md_cell(text, "参考采样 TPS")
+    )
+    peak_tps = to_float(
+        md_cell(text, "峰值 TPS（窗口 max）")
+        or md_cell(text, "峰值 TPS（窗口 max · 含失败）")
+        or md_cell(text, "峰值 rows/s（窗口 max）")
+    )
     tps_success_avg = to_float(
         md_cell(text, "**平均 TPS（窗口 · 仅成功）**")
         or md_cell(text, "平均 TPS（窗口 · 仅成功）")
@@ -728,7 +762,8 @@ def load_report(dir_path: Path, label: str) -> Dict[str, Any]:
     rto = md_cell(text, "业务 RTO（最差）") or "—"
     phase = md_meta(text, "阶段") or "—"
     conclusion = md_meta(text, "结论") or "—"
-    exp_id = md_meta(text, "实验 ID") or dir_path.name
+    exp_id = (md_meta(text, "实验 ID") or dir_path.name).strip("`")
+    test_time = resolve_report_test_time(dir_path, text, exp_id)
     template = md_meta(text, "报告模板") or ""
     err_rate = md_cell(text, "错误率") or md_cell(text, "Error rate")
     p99 = md_cell(text, "P99 延迟") or md_cell(text, "p99") or md_cell(text, "P99")
@@ -778,6 +813,7 @@ def load_report(dir_path: Path, label: str) -> Dict[str, Any]:
         "title": title,
         "db_name": db_name,
         "experiment_id": exp_id,
+        "test_time": test_time,
         "phase": phase,
         "conclusion": conclusion,
         "steady_tps": steady,
@@ -938,17 +974,56 @@ def plot_overlay(
 
 def build_markdown(reports: List[Dict[str, Any]], overlay_rel: Optional[str]) -> str:
     now = datetime.now(TZ_LOCAL).strftime("%Y-%m-%d %H:%M:%S %z")
+    test_times = [
+        str(r.get("test_time") or "—")
+        for r in reports
+        if r.get("test_time") and r.get("test_time") != "—"
+    ]
+    batch_range = "—"
+    if test_times:
+        batch_range = (
+            test_times[0]
+            if len(set(test_times)) == 1
+            else f"{min(test_times)} ~ {max(test_times)}"
+        )
+    scenes = sorted(
+        {
+            str(r.get("benchmark_scenario") or r.get("scenario") or "—")
+            for r in reports
+        }
+    )
+    kinds = sorted({str(r.get("test_kind") or "—")[:40] for r in reports})
+    is_tsbs_batch = any("TSBS" in s.upper() or "时序" in s for s in scenes)
+    peak_hdr = "峰值 rows/s（TSBS）" if is_tsbs_batch else "峰值 TPS（仅成功）"
+    avg_hdr = "平均 rows/s（TSBS）" if is_tsbs_batch else "平均 TPS（仅成功）"
+    primary_metric_note = (
+        "主指标为 **TSBS 行吞吐 rows/s**（数据行/秒），**不是** OLTP 事务 TPS；"
+        "SQL ops 因批量写常远小于 rows/s，勿与 Sysbench/TPC-C TPS 横比。"
+        if is_tsbs_batch
+        else "仅成功 TPS / tpmC（若有）+ 失败数/失败率；HA 批次另看 RTO/RPO/校验"
+    )
+    rate_note = (
+        "- **峰值 / 平均 rows/s**：TSBS 行吞吐（load mean rows/s 等）；**不是** OLTP 事务 TPS。"
+        if is_tsbs_batch
+        else "- **峰值 / 平均 TPS**：压力报告取窗口 max/avg；稳态/HA 报告若无窗口则回退到 RTO 基线。"
+    )
+    sql_note = (
+        "- **SQL ops / 延迟**：JDBC 语句速率；TSBS 批量写时常 **SQL ops ≪ rows/s**，二者不可等价。"
+        if is_tsbs_batch
+        else "- **SQL ops / 延迟**：来自单库 `driver_sql.json`（或报告内发压端 SQL 指标表）；mixed OLTP 时常 SQL ops > TPS。"
+    )
     headers = [
         "库 / 标签",
         "数据库",
+        "测试时间",
         "压测场景",
         "类型",
         "并发",
         "端点",
         "初始化时长",
         "初始化数据量",
-        "峰值 TPS（仅成功）",
-        "平均 TPS（仅成功）",
+        peak_hdr,
+        avg_hdr,
         "平均 tpmC（仅成功）",
         "Overall tpmC",
         "失败数（驱动）",
@@ -1000,10 +1075,19 @@ def build_markdown(reports: List[Dict[str, Any]], overlay_rel: Optional[str]) ->
         elif vp is False:
             verify_cell = "FAIL"
         fault_cell = str(ha.get("fault_type") or "—") if ha.get("enabled") else "—"
+        # Soft-rewrite legacy OLTP TPS wording in stored conclusions for TSBS batches.
+        conclusion = str(r.get("conclusion") or "—")
+        if is_tsbs_batch:
+            conclusion = (
+                conclusion.replace("峰值 TPS", "峰值 rows/s")
+                .replace("平均 TPS", "平均 rows/s")
+                .replace("TPS ", "rows/s ")
+            )
         rows.append(
             [
                 r["label"],
                 r["db_name"],
+                str(r.get("test_time") or "—"),
                 str(r.get("benchmark_scenario") or r.get("scenario") or "—"),
                 str(r.get("test_kind") or "—")[:28],
                 str(r.get("threads") or "—"),
@@ -1025,7 +1109,7 @@ def build_markdown(reports: List[Dict[str, Any]], overlay_rel: Optional[str]) ->
                 rpo_cell,
                 verify_cell,
                 fault_cell,
-                r["conclusion"],
+                conclusion,
                 link,
             ]
         )
@@ -1035,6 +1119,27 @@ def build_markdown(reports: List[Dict[str, Any]], overlay_rel: Optional[str]) ->
         "",
         f"- **生成时间**：{now}",
         f"- **样本数**：{len(reports)}",
+        f"- **测试时间（样本）**：{batch_range}",
+        "",
+        "## 测试场景说明",
+        "",
+        (
+            "本对照汇总 **同场景多库 TSBS 时序负载** 结果。"
+            if is_tsbs_batch
+            else "本对照汇总 **同场景多库** 实验结果，用于横向对比吞吐/失败率（或 HA 指标）。"
+        )
+        + "各库「测试时间」可能略有先后（串行跑库），以表内时刻为准。",
+        "",
+        md_table(
+            ["项", "值"],
+            [
+                ["对照样本数", str(len(reports))],
+                ["场景标签（去重）", "；".join(scenes) if scenes else "—"],
+                ["测试类型（去重）", "；".join(kinds) if kinds else "—"],
+                ["测试时间（样本）", batch_range],
+                ["主要看什么", primary_metric_note],
+            ],
+        ),
         "",
         "> 打开同目录 [`compare.html`](compare.html) 查看（含可选叠加图与单库图）。",
         "",
@@ -1044,19 +1149,21 @@ def build_markdown(reports: List[Dict[str, Any]], overlay_rel: Optional[str]) ->
         "",
         "## 说明",
         "",
-        "- **峰值 / 平均 TPS**：压力报告取窗口 max/avg；稳态/HA 报告若无窗口则回退到 RTO 基线。",
+        "- **测试时间**：各库实验实际开始时刻（timeline / run_id），用于区分同场景不同批次；不是报告生成时间。",
+        rate_note,
         "- **峰值 / 平均 tpmC**：TPC-C 的 New-Order/分钟（≡ NOPM）；无 TPC-C 数据时为 —。",
-        "- **SQL ops / 延迟**：来自单库 `driver_sql.json`（或报告内发压端 SQL 指标表）；mixed OLTP 时常 SQL ops > TPS。",
+        sql_note,
         "- **语句条数**：来自单库 `statements.json`（发压端 JDBC 归一化语句）；无 sidecar 时为 0。",
         "- **初始化**：PREPARING 墙钟时长。若标注「跳过灌数」表示库中已有 schema，本次未重新灌数（短耗时是检查开销，不是装数时间）。「含建表/灌数」才是真实装数。",
         "",
     ]
     if overlay_rel:
+        overlay_title = "行吞吐叠加图（相对时间对齐）" if is_tsbs_batch else "TPS 叠加图（相对时间对齐）"
         parts.extend(
             [
-                "## TPS 叠加图（相对时间对齐）",
+                f"## {overlay_title}",
                 "",
-                f"![TPS overlay](./{overlay_rel})",
+                f"![{overlay_title}](./{overlay_rel})",
                 "",
                 "粗线为约 3 分钟中心滑动均值（默认）；可用 `--overlay-smooth-window N` 调整，"
                 "`--overlay-raw` 关闭平滑。",
@@ -1483,7 +1590,7 @@ def build_html(
 </head>
 <body>
   <h1>跨库性能对比报告</h1>
-  <p class="meta">生成时间：{html.escape(now)} · 样本数：{len(reports)}</p>
+  <p class="meta">生成时间：{html.escape(now)} · 样本数：{len(reports)} · 测试时间见对比表</p>
   <h2>对比表</h2>
   <table>
     <thead>
@@ -1610,6 +1717,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 "db_name": r["db_name"],
                 "db_version": r.get("db_version") or "",
                 "experiment_id": r["experiment_id"],
+                "test_time": r.get("test_time") or "—",
                 "steady_tps": r["steady_tps"],
                 "tps_avg": r["tps_avg"],
                 "tps_max": r["tps_max"],

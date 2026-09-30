@@ -1,0 +1,70 @@
+{
+  "experiment_id": "tsbs-kaiwudb-scenario-1-read-20260928085819",
+  "name": "tsbs-kaiwudb-scenario-1-read",
+  "driver_type": "tsbs",
+  "phase": "COMPLETED",
+  "test_kind": "stress",
+  "steady_tps": 10145.1,
+  "chaos_enabled": false,
+  "insert_ha_verify": false,
+  "environment": {
+    "connection_strategy": "multi-host",
+    "connections": [
+      {
+        "name": "db-n1",
+        "url": "jdbc:postgresql://10.110.105.75:26267,10.110.105.76:26268,10.110.105.77:26269/defaultdb?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=2&loginTimeout=2&socketTimeout=30",
+        "driver": "org.postgresql.Driver",
+        "user": "root",
+        "password": "",
+        "role": "primary",
+        "failover": "on-error"
+      }
+    ],
+    "chaos": {
+      "enabled": false,
+      "mode": "noop"
+    }
+  },
+  "governor": {
+    "enabled": false,
+    "targetTps": 0
+  },
+  "workload": {
+    "driver_type": "tsbs",
+    "workers": 10,
+    "tsbs_target": "kaiwudb2.0",
+    "use_case": "cpu-only",
+    "run_queries": true,
+    "phases": {
+      "load_duration_sec": 0,
+      "warming_up_sec": 60,
+      "steady_sec": 300
+    }
+  },
+  "timeline": [
+    {
+      "phase": "CREATED",
+      "ts": 1790557099000,
+      "message": "offline rewrite"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1790557159000,
+      "message": "steady"
+    },
+    {
+      "phase": "COMPLETED",
+      "ts": 1790557459000,
+      "message": "completed"
+    }
+  ],
+  "report": {
+    "steady_tps": 10145.1,
+    "verify_passed": true,
+    "rto_ms": null,
+    "rpo_data_rows": 0.0
+  },
+  "source_yaml_path": "/home/blackhole/project/go/src/github.com/habench/generated/compare/tsbs-scenarios/tsbs-kaiwudb-scenario-1-read.yaml",
+  "_rewrite_product": "KaiwuDB",
+  "_rewrite_db_version": "KaiwuDB CCLV3.2.2_BETA1-325-ga9bf6d7a4f"
+}

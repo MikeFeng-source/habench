@@ -1,0 +1,89 @@
+{
+  "experiment_id": "tpcc-tidb-wh100-stress-1h-20260923081253",
+  "name": "tpcc-tidb-wh100-stress-1h",
+  "driver_type": "tpcc",
+  "phase": "COMPLETED",
+  "test_kind": "stress",
+  "steady_tps": 1531.7,
+  "chaos_enabled": false,
+  "insert_ha_verify": false,
+  "environment": {
+    "connection_strategy": "round-robin",
+    "connections": [
+      {
+        "name": "db-n1",
+        "url": "jdbc:mysql://10.110.105.75:4000/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&cachePrepStmts=true&prepStmtCacheSize=256&prepStmtCacheSqlLimit=2048&rewriteBatchedStatements=true&tcpKeepAlive=true&connectTimeout=2000&socketTimeout=120000",
+        "driver": "com.mysql.cj.jdbc.Driver",
+        "user": "root",
+        "password": "",
+        "role": "primary",
+        "failover": "on-error"
+      },
+      {
+        "name": "db-n2",
+        "url": "jdbc:mysql://10.110.105.76:4000/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&cachePrepStmts=true&prepStmtCacheSize=256&prepStmtCacheSqlLimit=2048&rewriteBatchedStatements=true&tcpKeepAlive=true&connectTimeout=2000&socketTimeout=120000",
+        "driver": "com.mysql.cj.jdbc.Driver",
+        "user": "root",
+        "password": "",
+        "role": "replica",
+        "failover": "on-error"
+      },
+      {
+        "name": "db-n3",
+        "url": "jdbc:mysql://10.110.105.77:4000/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&cachePrepStmts=true&prepStmtCacheSize=256&prepStmtCacheSqlLimit=2048&rewriteBatchedStatements=true&tcpKeepAlive=true&connectTimeout=2000&socketTimeout=120000",
+        "driver": "com.mysql.cj.jdbc.Driver",
+        "user": "root",
+        "password": "",
+        "role": "replica",
+        "failover": "on-error"
+      }
+    ],
+    "chaos": {
+      "enabled": false,
+      "mode": "noop",
+      "sshUser": "root",
+      "sshPort": 2233
+    }
+  },
+  "governor": {
+    "enabled": false,
+    "targetTps": 0
+  },
+  "workload": {
+    "driver_type": "tpcc",
+    "properties_file": "../../generated/compare/tpcc/props.tidb.wh100.stress",
+    "prepare_schema": true,
+    "warehouses": 100,
+    "phases": {
+      "load_duration_sec": 0,
+      "warming_up_sec": 120,
+      "steady_sec": 3450
+    }
+  },
+  "timeline": [
+    {
+      "phase": "CREATED",
+      "ts": 1790122373000,
+      "message": "offline rewrite"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1790122493000,
+      "message": "steady"
+    },
+    {
+      "phase": "COMPLETED",
+      "ts": 1790125943000,
+      "message": "completed"
+    }
+  ],
+  "report": {
+    "steady_tps": 1531.7,
+    "verify_passed": true,
+    "rto_ms": null,
+    "rpo_data_rows": 0.0
+  },
+  "source_yaml_path": "/home/blackhole/project/go/src/github.com/habench/generated/compare/tpcc/tpcc-tidb-wh100-stress-1h.yaml",
+  "_rewrite_product": "TiDB",
+  "_rewrite_db_version": "TiDB-v8.5.0"
+}

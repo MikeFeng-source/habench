@@ -1,0 +1,4 @@
+suite=a3-resume-mysql-tidb-wh100
+batch_dir=/data/fyx/habench/generated/batch/a-a3-resume-20260923-065729
+failures=0
+compare=/data/fyx/habench/generated/reports/compare-a-a3-20260923-095438

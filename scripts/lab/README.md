@@ -11,11 +11,14 @@ These scripts are **not** required to build or run habench for a single target.
 | Script | Role |
 |--------|------|
 | `run-a-suite-mock.sh` / `a-suite-quick-check.py` | Connectivity + report pipeline without schema load |
-| `run-a1.sh` … `run-a5.sh` / `run-a-suite.sh` | Formal matrix A1–A5 |
-| `run-a-matrix-all.sh` / `run-a-matrix-smoke.sh` | Batch / short smoke over the matrix |
+| `run-a1.sh` … `run-a7.sh` / `run-a-suite.sh` | Formal matrix A1–A7（`a7` = TSBS 场景 1–2 × 4 时序库） |
+| `run-a4-a5-serial.sh` / `run-a6-after-a5.sh` | A4→A5(→A6) serial; or chain A6 after running A5 |
+| `run-a-matrix-all.sh` / `run-a-matrix-smoke.sh` | Batch / short smoke over A1–A6 |
 | `run-7db-sysbench-*.sh` / `run-*-tpcc-*.sh` | Multi-DB stress |
-| `run-matrix-gap-serial.sh` | Regen 128-30m/32-2h compares + gap runs (A2 CRDB/YB, 32/64×1h, is80s20, A3) |
-| `run-tsbs-*.sh` | TSBS write / HA profiles |
+| `run-matrix-gap-serial.sh` | Regen 128-30m/32-2h compares + gap runs |
+| `run-tsbs-write-1h.sh` | **P1/B1** TSBS 写 1h · KW/TD/IoTDB |
+| `run-tsbs-*.sh` / `generate_tsbs_scenarios.py` | TSBS HA / 场景 YAML |
+| `A6-PLAN.md` / `A7-A9-PLAN.md` | A6 长稳；A7 已接线；A8/A9 计划中 |
 | `manual-run-7db-sysbench-1h.sh` | Interactive multi-DB sysbench |
 
 Profiles and fixtures used by these runners live under `generated/compare/`.

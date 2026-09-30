@@ -1,9 +1,12 @@
 # IoTDB JDBC properties for TSBS load (copy to props.iotdb.local).
 #
+# IoTDB 2.x table-model SQL (CREATE DATABASE / USE / CREATE TABLE) requires
+# sql_dialect=table. Tree dialect is the server default and will reject USE.
+#
 # dbName in experiment YAML is applied via USE <db> during load/query.
 
 db=benchmark
 driver=org.apache.iotdb.jdbc.IoTDBDriver
-conn=jdbc:iotdb://127.0.0.1:6667/
+conn=jdbc:iotdb://127.0.0.1:6667?sql_dialect=table
 user=root
 password=root

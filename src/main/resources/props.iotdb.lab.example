@@ -1,0 +1,7 @@
+# Lab IoTDB 2.x — 10.110.105.75/76/77:6667 (table dialect)
+
+db=benchmark
+driver=org.apache.iotdb.jdbc.IoTDBDriver
+conn=jdbc:iotdb://10.110.105.75:6667?sql_dialect=table
+user=root
+password=root

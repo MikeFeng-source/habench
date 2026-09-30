@@ -1,0 +1,76 @@
+{
+  "rows": [
+    {
+      "statement_type": "INSERT",
+      "count": 48067982,
+      "failed": 0,
+      "service_lat_ms": 2.1,
+      "rows_mean": 1.0,
+      "query": "INSERT INTO sbtest? (id, k, c, pad) VALUES (?, ?, ?, ?)"
+    },
+    {
+      "statement_type": "SELECT",
+      "count": 8016515,
+      "failed": 0,
+      "service_lat_ms": 0.6,
+      "rows_mean": 0.2,
+      "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ? ORDER BY c"
+    },
+    {
+      "statement_type": "SELECT",
+      "count": 8016395,
+      "failed": 0,
+      "service_lat_ms": 0.6,
+      "rows_mean": 1.0,
+      "query": "SELECT SUM(k) FROM sbtest? WHERE id BETWEEN ? AND ?"
+    },
+    {
+      "statement_type": "SELECT",
+      "count": 8018158,
+      "failed": 0,
+      "service_lat_ms": 0.6,
+      "rows_mean": 0.0,
+      "query": "SELECT DISTINCT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+    },
+    {
+      "statement_type": "SELECT",
+      "count": 24046769,
+      "failed": 0,
+      "service_lat_ms": 0.5,
+      "rows_mean": 0.2,
+      "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+    },
+    {
+      "statement_type": "UPDATE",
+      "count": 24048798,
+      "failed": 0,
+      "service_lat_ms": 0.2,
+      "rows_mean": 0.0,
+      "query": "UPDATE sbtest? SET c = ? WHERE id = ?"
+    },
+    {
+      "statement_type": "UPDATE",
+      "count": 24042651,
+      "failed": 0,
+      "service_lat_ms": 0.2,
+      "rows_mean": 0.0,
+      "query": "UPDATE sbtest? SET k = k + 1 WHERE id = ?"
+    },
+    {
+      "statement_type": "DELETE",
+      "count": 24050804,
+      "failed": 0,
+      "service_lat_ms": 0.1,
+      "rows_mean": 0.0,
+      "query": "DELETE FROM sbtest? WHERE id = ?"
+    },
+    {
+      "statement_type": "SELECT",
+      "count": 16033319,
+      "failed": 0,
+      "service_lat_ms": 0.1,
+      "rows_mean": 0.0,
+      "query": "SELECT c FROM sbtest? WHERE id = ?"
+    }
+  ]
+}

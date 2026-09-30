@@ -26,6 +26,9 @@ import java.util.Map;
  * TimeSeriesStore that only buffers points for remote ingest (no long history).
  */
 public final class CollectingTimeSeriesStore extends TimeSeriesStore {
+  /** Drop oldest when the publisher stalls so memory cannot grow without bound. */
+  static final int MAX_BUFFERED_POINTS = 8_000;
+
   private final ArrayList<Map<String, Object>> batch = new ArrayList<Map<String, Object>>();
 
   @Override
@@ -36,6 +39,10 @@ public final class CollectingTimeSeriesStore extends TimeSeriesStore {
     point.put("value", Double.valueOf(value));
     synchronized (batch) {
       batch.add(point);
+      if (batch.size() > MAX_BUFFERED_POINTS) {
+        int overflow = batch.size() - MAX_BUFFERED_POINTS;
+        batch.subList(0, overflow).clear();
+      }
     }
   }
 

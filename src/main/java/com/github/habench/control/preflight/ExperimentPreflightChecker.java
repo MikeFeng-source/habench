@@ -28,6 +28,7 @@ import org.apache.logging.log4j.Logger;
 import com.github.habench.bench.util.JdbcConnectionInfo;
 import com.github.habench.bench.util.JdbcConnectionResolver;
 import com.github.habench.bench.util.JdbcEndpointManager;
+import com.github.habench.bench.tsbs.load.InfluxSqlExecutor;
 import com.github.habench.control.chaos.ChaosBladeEndpoint;
 import com.github.habench.control.chaos.ChaosBladeInjectionJob;
 import com.github.habench.control.chaos.ChaosBladePathResolver;
@@ -209,6 +210,12 @@ public final class ExperimentPreflightChecker {
   }
 
   private static void collectDatabaseChecks(ExperimentConfig config, List<String> failures) {
+    // InfluxDB 3.x TSBS uses HTTP /api/v3/query_sql — not JDBC DriverManager.
+    if (isInfluxTsbs(config)) {
+      collectInfluxHttpChecks(config, failures);
+      return;
+    }
+
     if (config.getConnections() != null && !config.getConnections().isEmpty()) {
       for (ConnectionEndpoint endpoint : config.getConnections()) {
         String label = endpoint.getName() != null && !endpoint.getName().isEmpty()
@@ -243,6 +250,56 @@ public final class ExperimentPreflightChecker {
       testJdbc(config.getDriver().getPropertiesFile(), info);
     } catch (Exception e) {
       failures.add("[DATABASE] " + rootMessage(e));
+    }
+  }
+
+  private static boolean isInfluxTsbs(ExperimentConfig config) {
+    if (config.getDriver() == null || !"tsbs".equalsIgnoreCase(config.getDriver().getType())) {
+      return false;
+    }
+    TsbsConfig tsbs = config.getDriver().getTsbs();
+    if (tsbs == null || tsbs.getTarget() == null) {
+      return false;
+    }
+    try {
+      return TsbsTarget.parse(tsbs.getTarget()) == TsbsTarget.INFLUXDB;
+    } catch (Exception e) {
+      return false;
+    }
+  }
+
+  private static void collectInfluxHttpChecks(ExperimentConfig config, List<String> failures) {
+    String dbName = "benchmark";
+    if (config.getDriver() != null && config.getDriver().getTsbs() != null
+        && config.getDriver().getTsbs().getDbName() != null
+        && !config.getDriver().getTsbs().getDbName().trim().isEmpty()) {
+      dbName = config.getDriver().getTsbs().getDbName().trim();
+    }
+    List<JdbcConnectionInfo> endpoints = new ArrayList<JdbcConnectionInfo>();
+    try {
+      if (config.getConnections() != null && !config.getConnections().isEmpty()) {
+        for (ConnectionEndpoint endpoint : config.getConnections()) {
+          endpoints.add(JdbcConnectionInfo.fromEndpoint(endpoint));
+        }
+      } else {
+        endpoints.add(JdbcConnectionResolver.resolve(config));
+      }
+    } catch (Exception e) {
+      failures.add("[DATABASE] influx resolve: " + rootMessage(e));
+      return;
+    }
+    for (JdbcConnectionInfo info : endpoints) {
+      String label = info.getName() != null && !info.getName().isEmpty()
+          ? info.getName()
+          : info.getUrl();
+      try {
+        List<JdbcConnectionInfo> one = new ArrayList<JdbcConnectionInfo>();
+        one.add(info);
+        InfluxSqlExecutor.execSql(one, dbName, "SHOW TABLES");
+        log.info("Preflight InfluxDB HTTP SQL OK [{}] {} db={}", label, info.getUrl(), dbName);
+      } catch (Exception e) {
+        failures.add("[DATABASE] " + label + ": " + rootMessage(e));
+      }
     }
   }
 

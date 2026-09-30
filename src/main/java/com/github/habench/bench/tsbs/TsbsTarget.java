@@ -25,7 +25,7 @@ public enum TsbsTarget {
   TDENGINE("TDengine"),
   /** Apache IoTDB table-model SQL inserts. */
   IOTDB("iotdb"),
-  /** InfluxDB 3.x SQL inserts (HTTP SQL API). */
+  /** InfluxDB 3.x (line-protocol write + HTTP SQL query). */
   INFLUXDB("influxdb"),
   /** Plain PostgreSQL schema/table inserts (smoke / PG-wire peers). */
   POSTGRESQL("postgresql");

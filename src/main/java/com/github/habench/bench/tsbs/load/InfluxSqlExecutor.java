@@ -19,20 +19,28 @@ package com.github.habench.bench.tsbs.load;
 import com.github.habench.bench.util.JdbcConnectionInfo;
 import com.github.habench.metric.JdbcStatementMetrics;
 
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.List;
 
-/** Executes InfluxDB 3.x SQL over HTTP ({@code /api/v3/query_sql}). */
+/**
+ * Executes InfluxDB 3.x SQL / line-protocol over HTTP.
+ * <p>
+ * Uses a shared {@link HttpClient} so keep-alive connections are reused across
+ * concurrent {@code write_lp} calls (critical for TSBS write throughput).
+ */
 public final class InfluxSqlExecutor {
-  private static final Logger log = LogManager.getLogger(InfluxSqlExecutor.class);
+  /** Shared client — thread-safe, connection-pooling under HTTP/1.1. */
+  private static final HttpClient HTTP = HttpClient.newBuilder()
+      .connectTimeout(Duration.ofSeconds(30))
+      .version(HttpClient.Version.HTTP_1_1)
+      .followRedirects(HttpClient.Redirect.NORMAL)
+      .build();
 
   private InfluxSqlExecutor() {}
 
@@ -42,45 +50,121 @@ public final class InfluxSqlExecutor {
     String baseUrl = normalizeBaseUrl(ep.getUrl());
     String token = ep.getPassword() != null ? ep.getPassword() : "";
     long start = System.nanoTime();
-    HttpURLConnection conn = null;
     try {
-      URL url = new URL(baseUrl + "/api/v3/query_sql?db=" + urlEncode(dbName)
-          + "&format=jsonl&q=" + urlEncode(sql));
-      conn = (HttpURLConnection) url.openConnection();
-      conn.setRequestMethod("POST");
-      conn.setConnectTimeout(30_000);
-      conn.setReadTimeout(300_000);
-      conn.setDoOutput(true);
+      byte[] payload = jsonBody(dbName, sql).getBytes(StandardCharsets.UTF_8);
+      HttpRequest.Builder b = HttpRequest.newBuilder()
+          .uri(URI.create(baseUrl + "/api/v3/query_sql"))
+          .timeout(Duration.ofSeconds(300))
+          .header("Content-Type", "application/json")
+          .header("Accept", "application/json")
+          .POST(HttpRequest.BodyPublishers.ofByteArray(payload));
       if (!token.isEmpty()) {
-        conn.setRequestProperty("Authorization", "Bearer " + token);
+        b.header("Authorization", "Bearer " + token);
       }
-      conn.setRequestProperty("Accept", "application/json");
-      try (OutputStream out = conn.getOutputStream()) {
-        out.write(new byte[0]);
-      }
-      int code = conn.getResponseCode();
-      String body = readBody(conn);
+      HttpResponse<String> resp = HTTP.send(b.build(), HttpResponse.BodyHandlers.ofString());
       long latencyMs = Math.max(0L, (System.nanoTime() - start) / 1_000_000L);
-      if (code >= 400) {
+      if (resp.statusCode() >= 400) {
         JdbcStatementMetrics.record(sql, latencyMs, true, 0);
-        throw new IllegalStateException("InfluxDB SQL failed HTTP " + code + ": " + body);
+        throw new IllegalStateException(
+            "InfluxDB SQL failed HTTP " + resp.statusCode() + ": " + resp.body());
       }
+      String body = resp.body() != null ? resp.body() : "";
       JdbcStatementMetrics.record(sql, latencyMs, false, 0,
           JdbcStatementMetrics.estimateSqlBytesIn(sql), body.length());
     } catch (Exception e) {
       long latencyMs = Math.max(0L, (System.nanoTime() - start) / 1_000_000L);
       JdbcStatementMetrics.record(sql, latencyMs, true, 0);
       throw e;
-    } finally {
-      if (conn != null) {
-        conn.disconnect();
+    }
+  }
+
+  /** Builds {@code {"db":"...","q":"...","format":"jsonl"}} for /api/v3/query_sql. */
+  public static String jsonBody(String dbName, String sql) {
+    return "{\"db\":\"" + jsonEscape(dbName) + "\",\"q\":\"" + jsonEscape(sql)
+        + "\",\"format\":\"jsonl\"}";
+  }
+
+  private static String jsonEscape(String value) {
+    if (value == null) {
+      return "";
+    }
+    StringBuilder sb = new StringBuilder(value.length() + 16);
+    for (int i = 0; i < value.length(); i++) {
+      char c = value.charAt(i);
+      switch (c) {
+        case '\\':
+          sb.append("\\\\");
+          break;
+        case '"':
+          sb.append("\\\"");
+          break;
+        case '\n':
+          sb.append("\\n");
+          break;
+        case '\r':
+          sb.append("\\r");
+          break;
+        case '\t':
+          sb.append("\\t");
+          break;
+        default:
+          if (c < 0x20) {
+            sb.append(String.format("\\u%04x", (int) c));
+          } else {
+            sb.append(c);
+          }
       }
     }
+    return sb.toString();
   }
 
   public static void execQuery(List<JdbcConnectionInfo> endpoints, String dbName, String sql)
       throws Exception {
     execSql(endpoints, dbName, sql);
+  }
+
+  /**
+   * Writes Influx line protocol to {@code /api/v3/write_lp} (precision=ms).
+   * InfluxDB 3 Core does not accept SQL {@code INSERT} via {@code /api/v3/query_sql}.
+   * Safe for concurrent callers (shared {@link HttpClient}).
+   */
+  public static void writeLineProtocol(List<JdbcConnectionInfo> endpoints, String dbName,
+      String lineProtocol) throws Exception {
+    JdbcConnectionInfo ep = endpoints.get(0);
+    String baseUrl = normalizeBaseUrl(ep.getUrl());
+    String token = ep.getPassword() != null ? ep.getPassword() : "";
+    long start = System.nanoTime();
+    try {
+      byte[] payload = lineProtocol.getBytes(StandardCharsets.UTF_8);
+      HttpRequest.Builder b = HttpRequest.newBuilder()
+          .uri(URI.create(baseUrl + "/api/v3/write_lp?db=" + urlEncode(dbName) + "&precision=ms"))
+          .timeout(Duration.ofSeconds(300))
+          .header("Content-Type", "text/plain; charset=utf-8")
+          .POST(HttpRequest.BodyPublishers.ofByteArray(payload));
+      if (!token.isEmpty()) {
+        b.header("Authorization", "Bearer " + token);
+      }
+      HttpResponse<String> resp = HTTP.send(b.build(), HttpResponse.BodyHandlers.ofString());
+      long latencyMs = Math.max(0L, (System.nanoTime() - start) / 1_000_000L);
+      if (resp.statusCode() >= 400) {
+        JdbcStatementMetrics.record("write_lp", latencyMs, true, 0);
+        throw new IllegalStateException(
+            "InfluxDB write_lp failed HTTP " + resp.statusCode() + ": " + resp.body());
+      }
+      JdbcStatementMetrics.record("write_lp", latencyMs, false, 0, payload.length, 0);
+    } catch (Exception e) {
+      long latencyMs = Math.max(0L, (System.nanoTime() - start) / 1_000_000L);
+      JdbcStatementMetrics.record("write_lp", latencyMs, true, 0);
+      throw e;
+    }
+  }
+
+  private static String urlEncode(String value) {
+    try {
+      return URLEncoder.encode(value, "UTF-8");
+    } catch (Exception e) {
+      return value;
+    }
   }
 
   public static String normalizeBaseUrl(String raw) {
@@ -98,26 +182,5 @@ public final class InfluxSqlExecutor {
       url = "http://" + url;
     }
     return url;
-  }
-
-  private static String readBody(HttpURLConnection conn) throws Exception {
-    BufferedReader reader = new BufferedReader(new InputStreamReader(
-        conn.getResponseCode() >= 400 ? conn.getErrorStream() : conn.getInputStream(),
-        StandardCharsets.UTF_8));
-    StringBuilder sb = new StringBuilder();
-    String line;
-    while ((line = reader.readLine()) != null) {
-      sb.append(line).append('\n');
-    }
-    return sb.toString();
-  }
-
-  private static String urlEncode(String value) {
-    try {
-      return java.net.URLEncoder.encode(value, "UTF-8");
-    } catch (Exception e) {
-      log.warn("url encode failed: {}", e.getMessage());
-      return value;
-    }
   }
 }

@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "exported_at": "2026-09-29T15:10:56.910661+08:00",
+  "tool": "habench",
+  "run_id": "tsbs-iotdb-scenario-2-write-20260929005143",
+  "source_ref": "generated/compare/tsbs-scenarios/tsbs-iotdb-scenario-2-write.yaml",
+  "experiment_name": "tsbs-iotdb-scenario-2-write",
+  "benchmark_scenario": "TSBS 时序写入（cpu-only）· 压力",
+  "test_kind": "stress",
+  "driver_type": "tsbs",
+  "phase": "COMPLETED",
+  "test_started_at": "2026-09-29 00:52:43 +0800",
+  "test_ended_at": "2026-09-29 00:57:43 +0800",
+  "test_time_display": "2026-09-29 00:52:43 +0800 ~ 2026-09-29 00:57:43 +0800",
+  "test_time_source": "timeline",
+  "scenario": {
+    "label": "TSBS 时序写入（cpu-only）· 压力",
+    "test_kind": "stress",
+    "driver_type": "tsbs",
+    "chaos_enabled": false,
+    "primary_metric": "rows_per_sec",
+    "primary_metric_note": "TSBS rows/s (not OLTP transaction TPS); SQL ops often << rows/s under batch writes"
+  },
+  "hardware": {
+    "database_name": "IoTDB",
+    "database_version": "Apache IoTDB 2.0.10",
+    "database_version_source": "evidence",
+    "nodes": [],
+    "node_count": 0
+  },
+  "client": {
+    "database_name": "IoTDB",
+    "database_version": "Apache IoTDB 2.0.10",
+    "database_version_source": "evidence",
+    "connection_strategy": "failover",
+    "jdbc_url": "jdbc:iotdb://10.110.105.75:6667?sql_dialect=table",
+    "jdbc_driver_class": "org.apache.iotdb.jdbc.IoTDBDriver",
+    "jdbc_maven_coordinate": "org.apache.iotdb:iotdb-jdbc:2.0.11",
+    "jdbc_group_id": "org.apache.iotdb",
+    "jdbc_artifact_id": "iotdb-jdbc",
+    "jdbc_driver_version": "2.0.11",
+    "jdbc_protocol": "jdbc:iotdb",
+    "jdbc_note": "",
+    "jdbc_version_source": "pom.xml"
+  },
+  "performance": {
+    "steady_tps": 6225.1,
+    "tps_avg": 7235.649285714286,
+    "tps_max": 10468.6,
+    "tps_min": 7235.6,
+    "tps_success_avg": null,
+    "tps_success_max": null,
+    "tpmc_avg": null,
+    "tpmc_max": null,
+    "tpmc_success_avg": null,
+    "tpmc_overall": null,
+    "failed_transactions_driver": null,
+    "failed_transactions_measurement": null,
+    "statement_latency": {
+      "statement_count": 4,
+      "top_statements": [
+        {
+          "statement_type": "—",
+          "count": 1,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "CREATE TABLE IF NOT EXISTS cpu (hostname STRING TAG, region STRING TAG, datacenter STRING TAG, rack STRING TAG, os STRING TAG, arch STRING TAG, team STRING T..."
+        },
+        {
+          "statement_type": "—",
+          "count": 4939,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "INSERT INTO cpu(time,usage_user1,usage_system1,usage_idle1,usage_nice1,usage_iowait1,usage_irq1,usage_softirq1,usage_steal1,usage_guest1,usage_guest_nice1,ho..."
+        },
+        {
+          "statement_type": "—",
+          "count": 1,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "CREATE DATABASE IF NOT EXISTS benchmark"
+        },
+        {
+          "statement_type": "—",
+          "count": 4941,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "USE benchmark"
+        }
+      ],
+      "sql_ops_avg": null,
+      "sql_ops_max": null,
+      "sql_lat_max_avg_ms": null,
+      "sql_lat_max_peak_ms": null
+    }
+  },
+  "ha": {
+    "enabled": false,
+    "fault_type": "",
+    "chaos_mode": "noop",
+    "chaos_scenario": "",
+    "rto_ms": null,
+    "rto_worst_ms": null,
+    "node_restart_ms": null,
+    "cycle_rto_ms": [],
+    "cycle_node_restart_ms": [],
+    "rpo_requests": 0,
+    "rpo_data_rows": 0.0,
+    "rpo_window": "",
+    "accounted_inserts": 0,
+    "verify_passed": true,
+    "verify_message": "",
+    "insert_ha_verify": false
+  }
+}

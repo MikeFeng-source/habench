@@ -85,12 +85,17 @@ public final class TdengineLoader implements TsbsLoader {
         if (parsed.getSqlType() == TsbsFormat.CREATE_TABLE) {
           createBatch.add(parsed);
           if (createBatch.size() >= batchSize) {
-            flushCreateBatch(jdbc, createBatch);
+            flushCreateBatch(cfg, jdbc, createBatch);
             createBatch.clear();
           }
           continue;
         }
         if (parsed.getSqlType() == TsbsFormat.INSERT) {
+          // Child tables must exist before INSERT; create lines are often still buffered.
+          if (!createBatch.isEmpty()) {
+            flushCreateBatch(cfg, jdbc, createBatch);
+            createBatch.clear();
+          }
           List<String> bucket = insertByTable.get(parsed.getDevice());
           if (bucket == null) {
             bucket = new ArrayList<String>();
@@ -102,7 +107,7 @@ public final class TdengineLoader implements TsbsLoader {
           if (rowsLoaded % batchSize == 0) {
             long batchStart = System.nanoTime();
             int flushed = countPendingRows(insertByTable);
-            flushInserts(jdbc, insertByTable);
+            flushInserts(cfg, jdbc, insertByTable);
             TsbsAccounting.recordInserts(cfg, flushed);
             insertByTable.clear();
             TsbsRuntime.paceAfterBatch(flushed, batchStart);
@@ -118,12 +123,12 @@ public final class TdengineLoader implements TsbsLoader {
       }
     }
     if (!createBatch.isEmpty()) {
-      flushCreateBatch(jdbc, createBatch);
+      flushCreateBatch(cfg, jdbc, createBatch);
     }
     if (!insertByTable.isEmpty()) {
       long batchStart = System.nanoTime();
       int flushed = countPendingRows(insertByTable);
-      flushInserts(jdbc, insertByTable);
+      flushInserts(cfg, jdbc, insertByTable);
       TsbsAccounting.recordInserts(cfg, flushed);
       TsbsRuntime.paceAfterBatch(flushed, batchStart);
     }
@@ -139,7 +144,11 @@ public final class TdengineLoader implements TsbsLoader {
   private static void createSchema(TsbsConfig cfg, JdbcEndpointManager jdbc) throws Exception {
     String db = cfg.getDbName();
     try (Connection conn = jdbc.openConnection(); Statement stmt = conn.createStatement()) {
-      execIgnoreExists(stmt, "CREATE DATABASE IF NOT EXISTS " + db + " PRECISION 'ms'");
+      // KEEP must cover historical TSBS windows (e.g. 2016); default KEEP rejects old ts.
+      // IF NOT EXISTS does not raise KEEP on an existing DB — alter after create.
+      execIgnoreExists(stmt,
+          "CREATE DATABASE IF NOT EXISTS " + db + " KEEP 36500 PRECISION 'ms'");
+      execIgnoreError(stmt, "ALTER DATABASE " + db + " KEEP 36500");
       exec(stmt, "USE " + db);
       execIgnoreExists(stmt,
           "CREATE STABLE IF NOT EXISTS " + SUPER_TABLE + " ("
@@ -175,29 +184,29 @@ public final class TdengineLoader implements TsbsLoader {
     }
   }
 
-  private static void flushCreateBatch(JdbcEndpointManager jdbc, List<TsbsLine> batch)
-      throws Exception {
+  private static void flushCreateBatch(TsbsConfig cfg, JdbcEndpointManager jdbc,
+      List<TsbsLine> batch) throws Exception {
     if (batch.isEmpty()) {
       return;
     }
-    StringBuilder sql = new StringBuilder("CREATE TABLE ");
-    for (int i = 0; i < batch.size(); i++) {
-      TsbsLine row = batch.get(i);
-      if (i > 0) {
-        sql.append(' ');
+    // One statement per child table so IF NOT EXISTS / already-exists is per-device.
+    for (TsbsLine row : batch) {
+      String sql = "CREATE TABLE IF NOT EXISTS " + row.getDevice()
+          + " USING " + SUPER_TABLE
+          + " (" + TAG_COLUMNS + ") TAGS " + row.getSqlPayload();
+      try {
+        exec(cfg, jdbc, sql);
+      } catch (SQLException e) {
+        String msg = e.getMessage() != null ? e.getMessage().toLowerCase() : "";
+        if (!msg.contains("already exists") && !msg.contains("exist")) {
+          throw e;
+        }
+        log.debug("child table exists, skip: {}", row.getDevice());
       }
-      sql.append(row.getDevice())
-          .append(" USING ")
-          .append(SUPER_TABLE)
-          .append(" (")
-          .append(TAG_COLUMNS)
-          .append(") TAGS ")
-          .append(row.getSqlPayload());
     }
-    exec(jdbc, sql.toString());
   }
 
-  private static void flushInserts(JdbcEndpointManager jdbc,
+  private static void flushInserts(TsbsConfig cfg, JdbcEndpointManager jdbc,
       Map<String, List<String>> insertByTable) throws Exception {
     for (Map.Entry<String, List<String>> entry : insertByTable.entrySet()) {
       String table = entry.getKey();
@@ -209,14 +218,14 @@ public final class TdengineLoader implements TsbsLoader {
       StringBuilder sql = new StringBuilder(prefix);
       for (String tuple : values) {
         if (sql.length() > prefix.length() && sql.length() + tuple.length() > MAX_SQL_BYTES) {
-          exec(jdbc, sql.toString());
+          exec(cfg, jdbc, sql.toString());
           sql.setLength(0);
           sql.append(prefix);
         }
         sql.append(tuple);
       }
       if (sql.length() > prefix.length()) {
-        exec(jdbc, sql.toString());
+        exec(cfg, jdbc, sql.toString());
       }
     }
   }
@@ -229,9 +238,14 @@ public final class TdengineLoader implements TsbsLoader {
     return total;
   }
 
-  private static void exec(JdbcEndpointManager jdbc, String sql) throws Exception {
+  /**
+   * Each pooled/failover connection is session-scoped: always {@code USE db} before DML/DDL.
+   * (TDengine returns 0x80002616 "Database not specified" otherwise.)
+   */
+  private static void exec(TsbsConfig cfg, JdbcEndpointManager jdbc, String sql) throws Exception {
     long start = System.nanoTime();
     try (Connection conn = jdbc.openConnection(); Statement stmt = conn.createStatement()) {
+      stmt.execute("USE " + cfg.getDbName());
       stmt.execute(sql);
       long latencyMs = Math.max(0L, (System.nanoTime() - start) / 1_000_000L);
       int rows = stmt.getUpdateCount();
@@ -269,6 +283,14 @@ public final class TdengineLoader implements TsbsLoader {
         throw e;
       }
       log.debug("schema step skipped (exists): {}", sql);
+    }
+  }
+
+  private static void execIgnoreError(Statement stmt, String sql) {
+    try {
+      exec(stmt, sql);
+    } catch (SQLException e) {
+      log.warn("schema step ignored: {} ({})", sql, e.getMessage());
     }
   }
 

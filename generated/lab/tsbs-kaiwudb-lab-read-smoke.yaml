@@ -1,0 +1,75 @@
+# Lab KaiwuDB TSBS read smoke (load + single-groupby-1-1-1 × 20).
+#
+#   cd target/run
+#   ./runExperiment.sh ../../generated/lab/tsbs-kaiwudb-lab-read-smoke.yaml
+#
+experiment:
+  name: tsbs-kaiwudb-lab-read-smoke
+  driver:
+    type: tsbs
+    propertiesFile: props.kaiwudb.lab
+    tsbs:
+      target: kaiwudb2.0
+      useCase: cpu-only
+      scale: 10
+      seed: 123
+      timestampStart: "2016-01-01T00:00:00Z"
+      timestampEnd: "2016-01-01T01:00:00Z"
+      logInterval: "10s"
+      orderQuantity: 10
+      columns: 10
+      insertType: insert
+      generateData: true
+      workers: 4
+      batchSize: 500
+      reportingPeriodSec: 5
+      doCreateDb: true
+      dbName: benchmark
+      user: root
+      password: ""
+      partition: true
+      runQueries: true
+      queryType: single-groupby-1-1-1
+      queryCount: 20
+  governor:
+    enabled: false
+  phases:
+    warmingUpSec: 0
+    steadySec: 30
+    postSteadySec: 5
+  chaos:
+    enabled: false
+    mode: noop
+  snapshot:
+    enabled: false
+  verify:
+    enabled: false
+  report:
+    enabled: true
+    collectHw: false
+    collectHostMetrics: false
+  connectionStrategy: multi-host
+  connectionRetries: 5
+  connectionRetryDelayMs: 1000
+  connections:
+    - name: kw-n1
+      url: jdbc:postgresql://10.110.105.75:26267/defaultdb?sslmode=disable&connectTimeout=5&loginTimeout=5&socketTimeout=0
+      driver: org.postgresql.Driver
+      user: root
+      password: ""
+      role: primary
+      failover: on-error
+    - name: kw-n2
+      url: jdbc:postgresql://10.110.105.76:26268/defaultdb?sslmode=disable&connectTimeout=5&loginTimeout=5&socketTimeout=0
+      driver: org.postgresql.Driver
+      user: root
+      password: ""
+      role: replica
+      failover: on-error
+    - name: kw-n3
+      url: jdbc:postgresql://10.110.105.77:26269/defaultdb?sslmode=disable&connectTimeout=5&loginTimeout=5&socketTimeout=0
+      driver: org.postgresql.Driver
+      user: root
+      password: ""
+      role: replica
+      failover: on-error

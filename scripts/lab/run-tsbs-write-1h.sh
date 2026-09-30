@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Matrix B1: TSBS write stress 1h — KaiwuDB + TDengine formal compare.
+# Matrix B1 / P1: TSBS write stress 1h — KaiwuDB + TDengine + IoTDB formal compare.
 #
 # Usage:
 #   ./scripts/lab/run-tsbs-write-1h.sh
 #   ./scripts/lab/run-tsbs-write-1h.sh --dry-run
 #   ./scripts/lab/run-tsbs-write-1h.sh --compare-only
-#   ./scripts/lab/run-tsbs-write-1h.sh --db kaiwudb
+#   ./scripts/lab/run-tsbs-write-1h.sh --db iotdb
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -25,10 +25,11 @@ ONLY_DB=""
 JOBS_ALL=(
   "KaiwuDB|tsbs-kaiwudb-write-1h"
   "TDengine|tsbs-tdengine-write-1h"
+  "IoTDB|tsbs-iotdb-write-1h"
 )
 
 usage() {
-  sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
   exit 0
 }
 
@@ -62,8 +63,11 @@ for entry in "${JOBS_ALL[@]}"; do
       tdengine|td|taos)
         [[ "$name" == *tdengine* ]] || continue
         ;;
+      iotdb|iot)
+        [[ "$name" == *iotdb* ]] || continue
+        ;;
       *)
-        echo "ERROR: --db expects kaiwudb|tdengine" >&2
+        echo "ERROR: --db expects kaiwudb|tdengine|iotdb" >&2
         exit 2
         ;;
     esac

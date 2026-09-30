@@ -112,19 +112,28 @@ public final class TsbsQuerySqlBuilder {
           + " AND " + tsCol + " >= " + window[0]
           + " AND " + tsCol + " < " + window[1];
     }
-    if (dialect == TsbsSqlDialect.IOTDB || dialect == TsbsSqlDialect.INFLUXDB) {
-      return "SELECT date_bin('1 minute', " + tsCol + ") AS bucket, " + metricList
+    if (dialect == TsbsSqlDialect.IOTDB) {
+      // IoTDB 2.0.10 rejects GROUP BY alias; repeat DATE_BIN in GROUP BY / ORDER BY.
+      String bin = "DATE_BIN(1m, " + tsCol + ")";
+      return "SELECT " + bin + " AS bucket, " + metricList
           + " FROM " + table
           + " WHERE hostname IN (" + hostFilter + ")"
           + " AND " + tsCol + " >= " + window[0]
           + " AND " + tsCol + " < " + window[1]
+          + " GROUP BY " + bin + " ORDER BY " + bin;
+    }
+    if (dialect == TsbsSqlDialect.INFLUXDB) {
+      return "SELECT date_bin('1 minute', " + tsCol + ") AS bucket, " + metricList
+          + " FROM " + table
+          + " WHERE hostname IN (" + hostFilter + ")"
+          + " AND " + tsRange(tsCol, dialect, window)
           + " GROUP BY bucket ORDER BY bucket";
     }
-    return "SELECT (" + tsCol + " / 60000) * 60000 AS bucket, " + metricList
+    // KaiwuDB / PG-wire: timestamptz column — use to_timestamp + date_trunc.
+    return "SELECT date_trunc('minute', " + tsCol + ") AS bucket, " + metricList
         + " FROM " + table
         + " WHERE hostname IN (" + hostFilter + ")"
-        + " AND " + tsCol + " >= " + window[0]
-        + " AND " + tsCol + " < " + window[1]
+        + " AND " + tsRange(tsCol, dialect, window)
         + " GROUP BY bucket ORDER BY bucket";
   }
 
@@ -138,17 +147,23 @@ public final class TsbsQuerySqlBuilder {
           + " AND " + tsCol + " < " + window[1]
           + " GROUP BY hostname";
     }
-    if (dialect == TsbsSqlDialect.IOTDB || dialect == TsbsSqlDialect.INFLUXDB) {
-      return "SELECT hostname, date_bin('1 hour', " + tsCol + ") AS hour_bucket, " + metricList
+    if (dialect == TsbsSqlDialect.IOTDB) {
+      String bin = "DATE_BIN(1h, " + tsCol + ")";
+      return "SELECT hostname, " + bin + " AS hour_bucket, " + metricList
           + " FROM " + table
           + " WHERE " + tsCol + " >= " + window[0]
           + " AND " + tsCol + " < " + window[1]
+          + " GROUP BY hostname, " + bin + " ORDER BY hostname, " + bin;
+    }
+    if (dialect == TsbsSqlDialect.INFLUXDB) {
+      return "SELECT hostname, date_bin('1 hour', " + tsCol + ") AS hour_bucket, " + metricList
+          + " FROM " + table
+          + " WHERE " + tsRange(tsCol, dialect, window)
           + " GROUP BY hostname, hour_bucket ORDER BY hostname, hour_bucket";
     }
-    return "SELECT hostname, (" + tsCol + " / 3600000) * 3600000 AS hour_bucket, " + metricList
+    return "SELECT hostname, date_trunc('hour', " + tsCol + ") AS hour_bucket, " + metricList
         + " FROM " + table
-        + " WHERE " + tsCol + " >= " + window[0]
-        + " AND " + tsCol + " < " + window[1]
+        + " WHERE " + tsRange(tsCol, dialect, window)
         + " GROUP BY hostname, hour_bucket ORDER BY hostname, hour_bucket";
   }
 
@@ -163,19 +178,26 @@ public final class TsbsQuerySqlBuilder {
           + " AND " + tsCol + " >= " + window[0]
           + " AND " + tsCol + " < " + window[1];
     }
-    if (dialect == TsbsSqlDialect.IOTDB || dialect == TsbsSqlDialect.INFLUXDB) {
-      return "SELECT date_bin('1 hour', " + tsCol + ") AS hour_bucket, " + metricList
+    if (dialect == TsbsSqlDialect.IOTDB) {
+      String bin = "DATE_BIN(1h, " + tsCol + ")";
+      return "SELECT " + bin + " AS hour_bucket, " + metricList
           + " FROM " + table
           + " WHERE hostname IN (" + hostFilter + ")"
           + " AND " + tsCol + " >= " + window[0]
           + " AND " + tsCol + " < " + window[1]
+          + " GROUP BY " + bin + " ORDER BY " + bin;
+    }
+    if (dialect == TsbsSqlDialect.INFLUXDB) {
+      return "SELECT date_bin('1 hour', " + tsCol + ") AS hour_bucket, " + metricList
+          + " FROM " + table
+          + " WHERE hostname IN (" + hostFilter + ")"
+          + " AND " + tsRange(tsCol, dialect, window)
           + " GROUP BY hour_bucket ORDER BY hour_bucket";
     }
-    return "SELECT (" + tsCol + " / 3600000) * 3600000 AS hour_bucket, " + metricList
+    return "SELECT date_trunc('hour', " + tsCol + ") AS hour_bucket, " + metricList
         + " FROM " + table
         + " WHERE hostname IN (" + hostFilter + ")"
-        + " AND " + tsCol + " >= " + window[0]
-        + " AND " + tsCol + " < " + window[1]
+        + " AND " + tsRange(tsCol, dialect, window)
         + " GROUP BY hour_bucket ORDER BY hour_bucket";
   }
 
@@ -186,8 +208,7 @@ public final class TsbsQuerySqlBuilder {
     StringBuilder sql = new StringBuilder();
     sql.append("SELECT * FROM ").append(table)
         .append(" WHERE ").append(usage).append(" > 90")
-        .append(" AND ").append(tsCol).append(" >= ").append(window[0])
-        .append(" AND ").append(tsCol).append(" < ").append(window[1]);
+        .append(" AND ").append(tsRange(tsCol, dialect, window));
     if (!allHosts) {
       sql.append(" AND hostname IN (").append(hostInClause(1, scale, index)).append(')');
     }
@@ -200,9 +221,25 @@ public final class TsbsQuerySqlBuilder {
     String usage = dialect.primaryMetricColumn();
     long[] window = timeWindowMs(cfg, 12, 0);
     return "SELECT hostname, MAX(" + usage + ") AS max_usage FROM " + table
-        + " WHERE " + tsCol + " >= " + window[0]
-        + " AND " + tsCol + " < " + window[1]
+        + " WHERE " + tsRange(tsCol, dialect, window)
         + " GROUP BY hostname ORDER BY max_usage DESC LIMIT 5";
+  }
+
+  /**
+   * Time-window predicates. InfluxDB / KaiwuDB store TIMESTAMP/timestamptz — bare epoch ints fail.
+   * TDengine / IoTDB accept epoch-ms integers.
+   */
+  private static String tsRange(String tsCol, TsbsSqlDialect dialect, long[] window) {
+    if (dialect == TsbsSqlDialect.INFLUXDB) {
+      return tsCol + " >= to_timestamp_millis(" + window[0] + ") AND " + tsCol
+          + " < to_timestamp_millis(" + window[1] + ")";
+    }
+    if (dialect == TsbsSqlDialect.PG_LIKE) {
+      // to_timestamp takes seconds (double).
+      return tsCol + " >= to_timestamp(" + (window[0] / 1000.0) + ") AND " + tsCol
+          + " < to_timestamp(" + (window[1] / 1000.0) + ")";
+    }
+    return tsCol + " >= " + window[0] + " AND " + tsCol + " < " + window[1];
   }
 
   private static String metricSelectList(TsbsSqlDialect dialect, int metrics, int columns,

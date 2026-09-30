@@ -1,0 +1,6 @@
+# Lab IoTDB 2.x cluster (75/76/77). Requires iotdb-jdbc 2.x + tsfile.
+db=benchmark
+driver=org.apache.iotdb.jdbc.IoTDBDriver
+conn=jdbc:iotdb://10.110.105.75:6667?sql_dialect=table
+user=root
+password=***

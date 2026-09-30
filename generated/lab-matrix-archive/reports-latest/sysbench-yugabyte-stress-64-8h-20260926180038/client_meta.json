@@ -1,0 +1,15 @@
+{
+  "database_name": "YugabyteDB",
+  "database_version": "YugabyteDB 2026.1.0.0",
+  "database_version_source": "lab_matrix",
+  "connection_strategy": "multi-host",
+  "jdbc_url": "jdbc:postgresql://10.110.105.75:5433,10.110.105.76:5433,10.110.105.77:5433/yugabyte?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=2&loginTimeout=2&socketTimeout=30",
+  "jdbc_driver_class": "org.postgresql.Driver",
+  "jdbc_maven_coordinate": "org.postgresql:postgresql:42.7.1",
+  "jdbc_group_id": "org.postgresql",
+  "jdbc_artifact_id": "postgresql",
+  "jdbc_driver_version": "42.7.1",
+  "jdbc_protocol": "jdbc:postgresql",
+  "jdbc_note": "",
+  "jdbc_version_source": "pom.xml"
+}

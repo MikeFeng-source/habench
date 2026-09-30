@@ -263,7 +263,8 @@ public final class KaiwudbLoader implements TsbsLoader {
         Thread.sleep(RECONNECT_BACKOFF_MS);
       }
     }
-    throw new IllegalStateException("KaiwudbLoader load stopped during reconnect");
+    // Experiment stop/shutdown — not a reconnect failure.
+    log.debug("KaiwudbLoader load stopped while reconnecting (stop signal)");
   }
 
   private static void execOnce(Connection conn, String sql) throws SQLException {

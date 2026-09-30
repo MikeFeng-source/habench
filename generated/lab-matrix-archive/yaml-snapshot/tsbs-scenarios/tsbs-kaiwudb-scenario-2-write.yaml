@@ -1,0 +1,58 @@
+# TSBS scenario 2 (write) — kaiwudb
+# scale=4000 window=2016-01-01T00:00:00Z → 2016-01-05T00:00:00Z
+# matrix: A7 formal (scenarios 1–2); regenerate via scripts/lab/generate_tsbs_scenarios.py
+experiment:
+  name: tsbs-kaiwudb-scenario-2-write
+  driver:
+    type: tsbs
+    propertiesFile: props.cluster.local
+    tsbs:
+      target: kaiwudb2.0
+      useCase: cpu-only
+      scale: 4000
+      seed: 123
+      timestampStart: "2016-01-01T00:00:00Z"
+      timestampEnd: "2016-01-05T00:00:00Z"
+      logInterval: "10s"
+      orderQuantity: 10
+      columns: 10
+      insertType: insert
+      generateData: true
+      workers: 10
+      batchSize: 1000
+      reportingPeriodSec: 10
+      doCreateDb: true
+      dbName: benchmark
+      user: root
+      password: ""
+      partition: true
+      runQueries: false
+  governor:
+    enabled: false
+  phases:
+    warmingUpSec: 60
+    steadySec: 300
+    postSteadySec: 30
+  chaos:
+    enabled: false
+    mode: noop
+  snapshot:
+    enabled: false
+  verify:
+    enabled: false
+  report:
+    enabled: true
+    collectHw: true
+    collectHostMetrics: true
+    hostSampleIntervalSec: 10
+  connectionStrategy: multi-host
+  connectionRetries: 5
+  connectionRetryDelayMs: 2000
+  connections:
+    - name: db-n1
+      url: jdbc:postgresql://10.110.105.75:26267,10.110.105.76:26268,10.110.105.77:26269/defaultdb?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=2&loginTimeout=2&socketTimeout=30
+      driver: org.postgresql.Driver
+      user: root
+      password: ""
+      role: primary
+      failover: on-error

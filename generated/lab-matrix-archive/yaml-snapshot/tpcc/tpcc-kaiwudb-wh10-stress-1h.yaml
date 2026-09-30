@@ -1,0 +1,50 @@
+# TPC-C 压力测试 — kaiwudb / 10 仓 / 1h / 无故障注入
+# db=kaiwudb scene=tpcc ha=false duration=3600s
+# rate=unlimited (governor.enabled: false)
+# warehouses=10 via props.kaiwudb.wh10.stress (think/keying=0)
+# endpoints=10.110.105.75:26267,10.110.105.76:26268,10.110.105.77:26269
+#
+# Run (from target/run after mvn package):
+#   ./runExperiment.sh ../../generated/compare/tpcc/tpcc-kaiwudb-wh10-stress-1h.yaml
+#
+experiment:
+  name: tpcc-kaiwudb-wh10-stress-1h
+  driver:
+    type: tpcc
+    propertiesFile: ../../generated/compare/tpcc/props.kaiwudb.wh10.stress
+    prepareSchema: true
+  governor:
+    enabled: false
+  phases:
+    warmingUpSec: 120
+    steadySec: 3450
+    postSteadySec: 30
+    recoveryStableSec: 20
+    recoveryTimeoutSec: 300
+    degradeDetectTimeoutSec: 60
+  chaos:
+    enabled: false
+    mode: noop
+    sshUser: root
+    sshPort: 2233
+  snapshot:
+    enabled: false
+  verify:
+    enabled: false
+  report:
+    enabled: true
+    collectHw: true
+    collectHostMetrics: true
+    hostSampleIntervalSec: 10
+    onFailed: false
+  connectionStrategy: multi-host
+  connectionRetries: 5
+  connectionRetryDelayMs: 2000
+  connections:
+    - name: cluster
+      url: jdbc:postgresql://10.110.105.75:26267,10.110.105.76:26268,10.110.105.77:26269/defaultdb?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=2&loginTimeout=2&socketTimeout=30
+      driver: org.postgresql.Driver
+      user: root
+      password: ""
+      role: primary
+      failover: on-error

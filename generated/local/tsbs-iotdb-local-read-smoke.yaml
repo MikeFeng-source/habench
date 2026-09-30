@@ -1,0 +1,76 @@
+# Local IoTDB 2.x TSBS read smoke (loads small dataset then runs query suite).
+# Prefer running write-smoke first; this profile also generates+loads if empty.
+#
+#   cd target/run
+#   ./runExperiment.sh ../../generated/local/tsbs-iotdb-local-read-smoke.yaml
+#
+experiment:
+  name: tsbs-iotdb-local-read-smoke
+  driver:
+    type: tsbs
+    propertiesFile: props.iotdb.local
+    tsbs:
+      target: iotdb
+      useCase: cpu-only
+      scale: 10
+      seed: 123
+      timestampStart: "2016-01-01T00:00:00Z"
+      timestampEnd: "2016-01-01T01:00:00Z"
+      logInterval: "10s"
+      orderQuantity: 10
+      columns: 10
+      insertType: insert
+      generateData: true
+      workers: 4
+      batchSize: 500
+      reportingPeriodSec: 5
+      doCreateDb: true
+      dbName: benchmark
+      user: root
+      password: root
+      partition: false
+      runQueries: true
+      queryType: single-groupby-1-1-1
+      queryCount: 20
+  governor:
+    enabled: false
+  phases:
+    warmingUpSec: 0
+    steadySec: 30
+    postSteadySec: 5
+  chaos:
+    enabled: false
+    mode: noop
+  snapshot:
+    enabled: false
+  verify:
+    enabled: false
+  report:
+    enabled: true
+    collectHw: false
+    collectHostMetrics: false
+  connectionStrategy: failover
+  connectionRetries: 5
+  connectionRetryDelayMs: 1000
+  connections:
+    - name: iotdb-n1
+      url: jdbc:iotdb://127.0.0.1:6667?sql_dialect=table
+      driver: org.apache.iotdb.jdbc.IoTDBDriver
+      user: root
+      password: root
+      role: primary
+      failover: on-error
+    - name: iotdb-n2
+      url: jdbc:iotdb://127.0.0.1:6668?sql_dialect=table
+      driver: org.apache.iotdb.jdbc.IoTDBDriver
+      user: root
+      password: root
+      role: standby
+      failover: on-error
+    - name: iotdb-n3
+      url: jdbc:iotdb://127.0.0.1:6669?sql_dialect=table
+      driver: org.apache.iotdb.jdbc.IoTDBDriver
+      user: root
+      password: root
+      role: standby
+      failover: on-error

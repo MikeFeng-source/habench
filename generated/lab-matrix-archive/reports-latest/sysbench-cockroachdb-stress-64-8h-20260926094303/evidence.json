@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "exported_at": "2026-09-29T15:10:55.504027+08:00",
+  "tool": "habench",
+  "run_id": "sysbench-cockroachdb-stress-64-8h-20260926094303",
+  "source_ref": "generated/compare/sysbench-stress/sysbench-cockroachdb-stress-64-8h.yaml",
+  "experiment_name": "sysbench-cockroachdb-stress-64-8h",
+  "benchmark_scenario": "Sysbench OLTP（mixed OLTP） · 压力",
+  "test_kind": "stress",
+  "driver_type": "sysbench",
+  "phase": "COMPLETED",
+  "test_started_at": "2026-09-26 09:48:03 +0800",
+  "test_ended_at": "2026-09-26 17:48:03 +0800",
+  "test_time_display": "2026-09-26 09:48:03 +0800 ~ 2026-09-26 17:48:03 +0800",
+  "test_time_source": "timeline",
+  "scenario": {
+    "label": "Sysbench OLTP（mixed OLTP） · 压力",
+    "test_kind": "stress",
+    "driver_type": "sysbench",
+    "chaos_enabled": false,
+    "primary_metric": "tps",
+    "primary_metric_note": ""
+  },
+  "hardware": {
+    "database_name": "CockroachDB",
+    "database_version": "v25.4.3",
+    "database_version_source": "lab_matrix",
+    "nodes": [],
+    "node_count": 0
+  },
+  "client": {
+    "database_name": "CockroachDB",
+    "database_version": "v25.4.3",
+    "database_version_source": "lab_matrix",
+    "connection_strategy": "multi-host",
+    "jdbc_url": "jdbc:postgresql://10.110.105.75:26367,10.110.105.76:26368,10.110.105.77:26369/defaultdb?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=2&loginTimeout=2&socketTimeout=30",
+    "jdbc_driver_class": "org.postgresql.Driver",
+    "jdbc_maven_coordinate": "org.postgresql:postgresql:42.7.1",
+    "jdbc_group_id": "org.postgresql",
+    "jdbc_artifact_id": "postgresql",
+    "jdbc_driver_version": "42.7.1",
+    "jdbc_protocol": "jdbc:postgresql",
+    "jdbc_note": "",
+    "jdbc_version_source": "pom.xml"
+  },
+  "performance": {
+    "steady_tps": 198723.1,
+    "tps_avg": 198373.9802718144,
+    "tps_max": 200771.7,
+    "tps_min": 133111.4,
+    "tps_success_avg": null,
+    "tps_success_max": null,
+    "tpmc_avg": null,
+    "tpmc_max": null,
+    "tpmc_success_avg": null,
+    "tpmc_overall": null,
+    "failed_transactions_driver": null,
+    "failed_transactions_measurement": null,
+    "statement_latency": {
+      "statement_count": 9,
+      "top_statements": [
+        {
+          "statement_type": "—",
+          "count": 30647606,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "INSERT INTO sbtest? (id, k, c, pad) VALUES (?, ?, ?, ?)"
+        },
+        {
+          "statement_type": "—",
+          "count": 9681597,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ? ORDER BY c"
+        },
+        {
+          "statement_type": "—",
+          "count": 9670755,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "SELECT SUM(k) FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "—",
+          "count": 9680721,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "SELECT DISTINCT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "—",
+          "count": 29050543,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "—",
+          "count": 29065671,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET c = ? WHERE id = ?"
+        },
+        {
+          "statement_type": "—",
+          "count": 29084126,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET k = k + 1 WHERE id = ?"
+        },
+        {
+          "statement_type": "—",
+          "count": 29075549,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "DELETE FROM sbtest? WHERE id = ?"
+        },
+        {
+          "statement_type": "—",
+          "count": 19375480,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "SELECT c FROM sbtest? WHERE id = ?"
+        }
+      ],
+      "sql_ops_avg": null,
+      "sql_ops_max": null,
+      "sql_lat_max_avg_ms": null,
+      "sql_lat_max_peak_ms": null
+    }
+  },
+  "ha": {
+    "enabled": false,
+    "fault_type": "",
+    "chaos_mode": "noop",
+    "chaos_scenario": "",
+    "rto_ms": null,
+    "rto_worst_ms": null,
+    "node_restart_ms": null,
+    "cycle_rto_ms": [],
+    "cycle_node_restart_ms": [],
+    "rpo_requests": 0,
+    "rpo_data_rows": 0.0,
+    "rpo_window": "",
+    "accounted_inserts": 0,
+    "verify_passed": true,
+    "verify_message": "",
+    "insert_ha_verify": false
+  }
+}

@@ -23,12 +23,36 @@ except ImportError:  # pragma: no cover
     yaml = None
 
 try:
-    from evidence_export import benchmark_scenario_label, build_evidence, write_evidence_file
+    from evidence_export import (
+        benchmark_scenario_label,
+        build_evidence,
+        resolve_experiment_test_window,
+        write_evidence_file,
+    )
+    from db_client_meta import (
+        apply_lab_version_fallback,
+        build_client_meta,
+        client_meta_report_rows,
+        find_repo_root,
+        normalize_product_name,
+    )
 except ImportError:  # pragma: no cover
     _ev_dir = Path(__file__).resolve().parent
     if str(_ev_dir) not in sys.path:
         sys.path.insert(0, str(_ev_dir))
-    from evidence_export import benchmark_scenario_label, build_evidence, write_evidence_file
+    from evidence_export import (
+        benchmark_scenario_label,
+        build_evidence,
+        resolve_experiment_test_window,
+        write_evidence_file,
+    )
+    from db_client_meta import (
+        apply_lab_version_fallback,
+        build_client_meta,
+        client_meta_report_rows,
+        find_repo_root,
+        normalize_product_name,
+    )
 
 TZ_LOCAL = timezone(timedelta(hours=8))
 
@@ -162,6 +186,59 @@ def is_ha_report(exp: dict) -> bool:
     return mode not in ("", "noop", "none", "false")
 
 
+def driver_type_of(exp: dict, workload: Optional[dict] = None) -> str:
+    w = workload if workload is not None else (exp.get("workload") or {})
+    return str(exp.get("driver_type") or w.get("driver_type") or "").lower()
+
+
+def is_tsbs_report(exp: dict, workload: Optional[dict] = None) -> bool:
+    return driver_type_of(exp, workload) == "tsbs"
+
+
+def throughput_metric_vocab(exp: dict, workload: Optional[dict] = None) -> Dict[str, str]:
+    """Display vocabulary for the primary rate series (OLTP TPS vs TSBS rows/s)."""
+    if is_tsbs_report(exp, workload):
+        return {
+            "unit": "rows/s",
+            "avg_label": "平均 rows/s（窗口 · TSBS 行吞吐）",
+            "peak_label": "峰值 rows/s（窗口 max）",
+            "min_label": "最低 rows/s（窗口 min）",
+            "none_label": "窗口 rows/s",
+            "chart_ylabel": "rows/s",
+            "chart_title_prefix": "TSBS rows/s",
+            "chart_caption": "行吞吐时序（rows/s）",
+            "window_cell": "窗口 rows/s 时序",
+            "snap_label": "驱动末次 rows/s（快照）",
+            "conclusion_peak": "峰值 rows/s",
+            "conclusion_avg": "平均 rows/s",
+            "compare_peak": "峰值 rows/s（TSBS）",
+            "compare_avg": "平均 rows/s（TSBS）",
+            "semantics_note": (
+                "主指标为 **TSBS 行吞吐（rows/s）**：写入/加载的数据行每秒，"
+                "**不是** Sysbench/TPC-C 的事务 TPS。"
+                "批量写入时 JDBC「SQL ops/s」常远小于 rows/s（一条 SQL 可带多行），二者不可直接等价。"
+                "不宜与 OLTP 报告的 TPS 横比。"
+            ),
+        }
+    return {
+        "unit": "TPS",
+        "avg_label": "平均 TPS（窗口 · 驱动计数，含失败）",
+        "peak_label": "峰值 TPS（窗口 max · 含失败）",
+        "min_label": "最低 TPS（窗口 min · 含失败）",
+        "none_label": "窗口 TPS",
+        "chart_ylabel": "TPS",
+        "chart_title_prefix": "TPS",
+        "chart_caption": "TPS 时序",
+        "window_cell": "窗口 TPS 时序",
+        "snap_label": "驱动末次 TPS（快照）",
+        "conclusion_peak": "峰值 TPS",
+        "conclusion_avg": "平均 TPS",
+        "compare_peak": "峰值 TPS（仅成功）",
+        "compare_avg": "平均 TPS（仅成功）",
+        "semantics_note": "",
+    }
+
+
 def tps_conclusion_metrics(
     exp: dict,
     *,
@@ -169,8 +246,9 @@ def tps_conclusion_metrics(
     tps_stats: Optional[Dict[str, float]] = None,
     tpcc_success: Optional[Dict[str, Any]] = None,
 ) -> List[str]:
-    """Build TPS fragments for the report conclusion line."""
+    """Build throughput fragments for the report conclusion line."""
     report = exp.get("report") or {}
+    vocab = throughput_metric_vocab(exp)
     parts: List[str] = []
     avg = None
     peak = None
@@ -182,20 +260,21 @@ def tps_conclusion_metrics(
         peak = tps_stats.get("max")
     if stress:
         if peak is not None and peak > 0:
-            parts.append(f"峰值 TPS {peak:.1f}")
+            parts.append(f"{vocab['conclusion_peak']} {peak:.1f}")
         if avg is not None and avg > 0:
-            parts.append(f"平均 TPS {avg:.1f}")
+            parts.append(f"{vocab['conclusion_avg']} {avg:.1f}")
     else:
         if avg is not None and avg > 0:
-            parts.append(f"平均 TPS {avg:.1f}")
+            parts.append(f"{vocab['conclusion_avg']} {avg:.1f}")
         else:
             baseline = num(exp.get("steady_tps", report.get("steady_tps")))
             if baseline > 0:
-                parts.append(f"稳态 TPS {baseline:.1f}")
+                prefix = "稳态 rows/s" if is_tsbs_report(exp) else "稳态 TPS"
+                parts.append(f"{prefix} {baseline:.1f}")
     if not parts:
         baseline = num(exp.get("steady_tps", report.get("steady_tps")))
         if baseline > 0:
-            parts.append(f"TPS {baseline:.1f}")
+            parts.append(f"{vocab['unit']} {baseline:.1f}")
     return parts
 
 
@@ -249,6 +328,8 @@ def pass_verdict_with_metrics(
 
 
 def report_template_label(exp: dict) -> str:
+    if is_tsbs_report(exp):
+        return "时序负载（TSBS · rows/s）"
     if is_stress_report(exp):
         return "压力测试（stress）"
     if is_ha_report(exp):
@@ -269,11 +350,12 @@ def conclusion(
     passed = verify.get("passed")
     if passed is None:
         passed = report.get("verify_passed")
+    tsbs = is_tsbs_report(exp)
 
-    if stress:
+    if stress or tsbs:
         if phase == "FAILED":
             reason = exp.get("failure_reason") or verify.get("message") or report.get("verify_message") or ""
-            return "失败", reason.strip() or "压力测试异常结束。"
+            return "失败", reason.strip() or ("TSBS 负载异常结束。" if tsbs else "压力测试异常结束。")
         if phase not in ("COMPLETED", "INTERRUPTED", ""):
             return "进行中", f"当前阶段：{phase_label(phase)}"
         verdict = pass_verdict_with_metrics(
@@ -288,9 +370,19 @@ def conclusion(
         if passed is False and (verify_on or has_verify_payload):
             return (
                 verdict + "（校验未通过）",
-                "压力吞吐如下，但一致性/快照校验失败："
+                ("TSBS 吞吐如下，但一致性/快照校验失败：" if tsbs else "压力吞吐如下，但一致性/快照校验失败：")
                 + str(verify.get("message") or report.get("verify_message") or ""),
             )
+        if tsbs:
+            detail = (
+                "主指标为 **TSBS 行吞吐（rows/s）**，不是 OLTP 事务 TPS；"
+                "批量写时 SQL ops 常 ≪ rows/s。结论须写明 rows/s，勿与 Sysbench/TPC-C TPS 横比。"
+            )
+            if not verify_on:
+                detail += "本实验未启用一致性校验。"
+            else:
+                detail += "一致性/快照校验已启用，仅作参考。"
+            return verdict, detail
         if verify_on:
             detail = (
                 "不限速满速发压；结论须写明 TPS。"
@@ -435,8 +527,17 @@ def infer_db_product(jdbc_url: str, meta: dict) -> Tuple[str, str]:
             or "-yb-" in url
         ):
             name = "YugabyteDB"
-        elif "tdengine" in url or "taos" in url:
+        elif "tdengine" in url or "taos" in url or "taos-rs" in url:
             name = "TDengine"
+        elif "iotdb" in url or "iotdb" in exp_name:
+            name = "IoTDB"
+        elif (
+            "influx" in url
+            or "influx" in exp_name
+            or url.startswith("http://")
+            or url.startswith("https://")
+        ) and ("8181" in url or "influx" in exp_name or "influx" in url):
+            name = "InfluxDB"
         elif ":2881" in url or "oceanbase" in url or "oceanbase" in exp_name:
             name = "OceanBase"
         elif "mysql" in url and (":4000" in url or "tidb" in url or "tidb" in exp_name):
@@ -501,6 +602,17 @@ def sanitize_db_version(product: str, version: str) -> str:
         if not ("tdengine" in low or "taos" in low):
             return ""
         return shorten(v)
+    if p == "iotdb":
+        if "iotdb" not in low:
+            return ""
+        return shorten(v)
+    if p in ("influxdb", "influx"):
+        if "influx" not in low:
+            return ""
+        return shorten(v)
+    # Plain numeric / semver versions (e.g. PostgreSQL 16.4, MySQL 8.0.41).
+    if re.fullmatch(r"v?\d+(?:\.\d+)+(?:[-._][A-Za-z0-9]+)*", v):
+        return v[:max_len]
     return shorten(v)
 
 
@@ -1663,7 +1775,15 @@ def format_scenario(exp: dict, workload: dict) -> List[List[str]]:
         ["压测场景", benchmark_scenario_label(exp, workload)],
         [
             "测试类型",
-            "压力测试（不限速，测极限吞吐）" if stress else f"稳态测试（限速）· {kind}",
+            (
+                "时序负载（TSBS；主指标 rows/s，非 OLTP 事务 TPS）"
+                if dt.lower() == "tsbs"
+                else (
+                    "压力测试（不限速，测极限吞吐）"
+                    if stress
+                    else f"稳态测试（限速）· {kind}"
+                )
+            ),
         ],
     ]
     if not stress:
@@ -1705,6 +1825,9 @@ def format_scenario(exp: dict, workload: dict) -> List[List[str]]:
         rows.append(["prepareSchema", "是" if workload.get("prepare_schema") else "否"])
         if workload.get("warehouses"):
             rows.append(["warehouses", str(workload.get("warehouses"))])
+        conc, conc_label = resolve_driver_concurrency(exp, workload, None)
+        if conc > 0:
+            rows.append(["发压并发", f"{conc_label}={conc}" if conc_label else str(conc)])
     phases = workload.get("phases") or {}
     if phases:
         rows.append(
@@ -1716,6 +1839,114 @@ def format_scenario(exp: dict, workload: dict) -> List[List[str]]:
             ]
         )
     return rows
+
+
+def scenario_what_is_this(exp: dict, workload: Optional[dict] = None) -> str:
+    """One-paragraph explanation of what this experiment is measuring."""
+    w = workload or exp.get("workload") or {}
+    dt = str(exp.get("driver_type") or w.get("driver_type") or "").lower()
+    stress = is_stress_report(exp)
+    ha = is_ha_report(exp)
+    scene = benchmark_scenario_label(exp, w)
+    if dt == "tpcc":
+        wh = w.get("warehouses") or "—"
+        if stress:
+            return (
+                f"本报告为 **TPC-C 类订单混合负载压力测试**（场景：{scene}）。"
+                f"在 warehouses={wh} 规模下不限速满速发压，主要观察 **仅成功事务吞吐（TPS）与 New-Order tpmC**，"
+                "并统计失败事务数/失败率；非 TPC 官方审计成绩。"
+            )
+        return (
+            f"本报告为 **TPC-C 类稳态/HA 实验**（场景：{scene}）。"
+            f"在限速或故障注入条件下观察业务连续性（RTO/RPO）与吞吐回升；warehouses={wh}。"
+        )
+    if dt == "sysbench":
+        threads = w.get("threads") or "—"
+        tables = w.get("tables") or "—"
+        tsize = w.get("table_size") or "—"
+        if ha:
+            return (
+                f"本报告为 **Sysbench OLTP 高可用实验**（场景：{scene}）。"
+                f"线程={threads}，表={tables}×{tsize} 行；注入节点故障后测量业务 RTO/RPO、校验与恢复后吞吐。"
+            )
+        if stress:
+            return (
+                f"本报告为 **Sysbench OLTP 压力测试**（场景：{scene}）。"
+                f"线程={threads}，表={tables}×{tsize} 行；不限速测极限吞吐，"
+                "主要观察 **仅成功 TPS** 与发压端 SQL ops/延迟。"
+            )
+        return (
+            f"本报告为 **Sysbench OLTP 稳态测试**（场景：{scene}）。"
+            f"线程={threads}；在限速条件下观察稳态吞吐与稳定性。"
+        )
+    if dt == "tsbs":
+        uc = w.get("use_case") or "—"
+        rq = "读（query suite）" if w.get("run_queries") else "写（load）"
+        return (
+            f"本报告为 **TSBS 时序负载测试**（场景：{scene}）。"
+            f"useCase={uc}，本轮以 **{rq}** 为主。"
+            "主指标是 **行吞吐 rows/s**（数据行/秒），**不是** OLTP 事务 TPS；"
+            "批量写入时 SQL ops 常远小于 rows/s，不宜与 Sysbench/TPC-C 横比。"
+        )
+    kind = "压力测试" if stress else ("高可用实验" if ha else "稳态测试")
+    return f"本报告为 **{kind}**（场景：{scene}）。详见下方配置表与性能章节。"
+
+
+def scenario_overview_rows(
+    exp: dict,
+    workload: Optional[dict],
+    test_window: Optional[dict] = None,
+) -> List[List[str]]:
+    """Compact 测试场景说明 table (what / when / scale)."""
+    w = workload or exp.get("workload") or {}
+    stress = is_stress_report(exp)
+    ha = is_ha_report(exp)
+    tsbs = is_tsbs_report(exp, w)
+    gov = exp.get("governor") or {}
+    target = num(gov.get("targetTps") or gov.get("target_tps"))
+    if tsbs:
+        test_type = "时序负载（TSBS；主指标 rows/s，非 OLTP 事务 TPS）"
+        primary = "TSBS 行吞吐 rows/s；附 JDBC SQL ops（常因批量写而 ≪ rows/s）"
+    elif stress:
+        test_type = "压力测试（不限速，测极限吞吐）"
+        primary = "仅成功 TPS（及 TPC-C 时的仅成功 tpmC）；附失败数/失败率"
+    elif ha:
+        test_type = "稳态 + 高可用（故障注入）"
+        primary = "业务 RTO / RPO / 校验；恢复后吞吐"
+    else:
+        test_type = "稳态测试（限速）"
+        primary = "限速稳态 TPS / 延迟"
+    rate = "关闭（满速）"
+    if gov.get("enabled") and target > 0:
+        rate = f"开启 · targetTps={int(target) if target == int(target) else target}"
+    conc, conc_label = resolve_driver_concurrency(exp, w, None)
+    scale_bits: List[str] = []
+    if conc > 0:
+        scale_bits.append(conc_label if conc_label and conc_label != "—" else f"并发={conc}")
+    if w.get("warehouses"):
+        scale_bits.append(f"warehouses={w.get('warehouses')}")
+    if w.get("tables") or w.get("table_size"):
+        scale_bits.append(f"表 {w.get('tables') or '—'}×{w.get('table_size') or '—'} 行")
+    phases = w.get("phases") or {}
+    if phases:
+        scale_bits.append(
+            f"warmup={phases.get('warming_up_sec') or 0}s · run={phases.get('steady_sec') or 0}s"
+        )
+    tw = test_window or {}
+    fault = "无"
+    if ha:
+        chaos = (exp.get("environment") or {}).get("chaos") or exp.get("chaos") or {}
+        fault = str(chaos.get("scenario") or chaos.get("mode") or "已启用")
+    return [
+        ["测试是什么", test_type],
+        ["场景标签", benchmark_scenario_label(exp, w)],
+        ["主要看什么", primary],
+        ["测试时间", str(tw.get("display") or "—")],
+        ["限速", rate],
+        ["规模 / 时长", " · ".join(scale_bits) if scale_bits else "—"],
+        ["故障注入", fault],
+        ["报告模板", report_template_label(exp)],
+    ]
 
 
 def ssh_run(host: str, port: int, user: str, identity: str, remote: str, timeout: int = 20) -> str:
@@ -3092,21 +3323,59 @@ def build_report(
         db_version = str(meta["database"]["version"])
     if meta.get("database", {}).get("name"):
         db_name = str(meta["database"]["name"])
+    db_name = normalize_product_name(db_name) or db_name
     db_version = sanitize_db_version(db_name, db_version)
+    version_source = str((meta.get("database") or {}).get("version_source") or "")
+    if not db_version:
+        fb, src = apply_lab_version_fallback(db_name, db_version)
+        if fb:
+            db_version = sanitize_db_version(db_name, fb) or fb
+            version_source = src
+            meta.setdefault("database", {})
+            meta["database"]["version"] = db_version
+            meta["database"]["version_source"] = version_source
+    elif not version_source:
+        version_source = "collected"
+        meta.setdefault("database", {})
+        meta["database"]["version_source"] = version_source
+
+    repo_root = find_repo_root(Path(__file__).resolve())
+    client_meta = build_client_meta(
+        db_name,
+        env,
+        db_version=db_version,
+        version_source=version_source,
+        repo_root=repo_root,
+    )
+    # Keep sanitized / lab-filled version on meta for evidence.
+    if client_meta.get("database_version"):
+        meta.setdefault("database", {})
+        meta["database"]["name"] = client_meta.get("database_name") or db_name
+        meta["database"]["version"] = client_meta["database_version"]
+        meta["database"]["version_source"] = client_meta.get("database_version_source") or version_source
+    meta["_client"] = client_meta
+    db_name = client_meta.get("database_name") or db_name
+    db_version = client_meta.get("database_version") or db_version
 
     workload = exp.get("workload") or {}
     stress = is_stress_report(exp)
-    report_title = (
-        f"Habench 压力性能测试报告：{name}"
-        if stress
-        else f"Habench 稳态/HA 实验报告：{name}"
-    )
+    tsbs = is_tsbs_report(exp, workload)
+    vocab = throughput_metric_vocab(exp, workload)
+    if tsbs:
+        report_title = f"Habench TSBS 时序负载报告：{name}"
+    elif stress:
+        report_title = f"Habench 压力性能测试报告：{name}"
+    else:
+        report_title = f"Habench 稳态/HA 实验报告：{name}"
     verdict, detail = conclusion(
         exp, stress=stress, tps_stats=tps_stats, tpcc_success=tpcc_success
     )
+    test_window = resolve_experiment_test_window(exp)
+    meta["_test_window"] = test_window
     lines: List[str] = []
     lines.append(f"# {report_title}")
     lines.append("")
+    lines.append(f"- **测试时间**：{test_window.get('display') or '—'}")
     lines.append(f"- **生成时间**：{now}")
     lines.append(f"- **UI**：[{base}/#/experiment]({base}/#/experiment)")
     lines.append(f"- **实验 ID**：`{exp_id}`")
@@ -3122,14 +3391,29 @@ def build_report(
         lines.append(f"- **说明**：{detail}")
     lines.append("")
 
-    # ---- Chart first (display priority) ----
+    # ---- 测试场景说明（what / when；先于图表，便于区分同场景批次）----
+    lines.append("## 测试场景说明")
+    lines.append("")
+    lines.append(scenario_what_is_this(exp, workload))
+    lines.append("")
+    lines.append(md_table(["项", "值"], scenario_overview_rows(exp, workload, test_window)))
+    lines.append("")
+    lines.append(
+        "> 详细发压参数见下文「2.2 测试场景与发压配置」。"
+        "**测试时间**为实验实际起止，不是报告生成时间。"
+    )
+    lines.append("")
+
+    # ---- Chart ----
     lines.append("## 1. 发压时序图")
     lines.append("")
     if chart_rel:
-        lines.append(f"![TPS 时序](./{Path(chart_rel).name})")
+        lines.append(f"![{vocab['chart_caption']}](./{Path(chart_rel).name})")
         lines.append("")
     else:
-        lines.append("未生成时序图（无 TPS 数据或 matplotlib 不可用）。")
+        lines.append(
+            f"未生成时序图（无 {vocab['unit']} 数据或 matplotlib 不可用）。"
+        )
         lines.append("")
     if tpmc_chart_rel:
         lines.append(f"![tpmC 时序](./{Path(tpmc_chart_rel).name})")
@@ -3138,17 +3422,7 @@ def build_report(
     # ---- Database ----
     lines.append("## 2. 测试数据库")
     lines.append("")
-    lines.append(
-        md_table(
-            ["项", "值"],
-            [
-                ["数据库名称", db_name],
-                ["数据库版本", db_version or "—"],
-                ["连接策略", str(env.get("connection_strategy") or "—")],
-                ["JDBC URL", f"`{jdbc_url}`" if jdbc_url else "—"],
-            ],
-        )
-    )
+    lines.append(md_table(["项", "值"], client_meta_report_rows(client_meta)))
     lines.append("")
 
     concurrency, concurrency_label = resolve_driver_concurrency(exp, workload, snap)
@@ -3488,22 +3762,25 @@ def build_report(
 
     sec_metrics = sec_dir + 1
 
-    # ---- Key metrics: stress vs steady/HA templates ----
-    if stress:
+    # ---- Key metrics: stress / TSBS vs steady/HA templates ----
+    if stress or tsbs:
         lines.append(f"## {sec_metrics}. 性能结果")
         lines.append("")
+        if vocab.get("semantics_note"):
+            lines.append(f"> **指标口径**：{vocab['semantics_note']}")
+            lines.append("")
         perf_rows: List[List[str]] = []
         if tps_stats:
             perf_rows.extend(
                 [
-                    ["平均 TPS（窗口 · 驱动计数，含失败）", f"{tps_stats['avg']:.1f}"],
-                    ["峰值 TPS（窗口 max · 含失败）", f"{tps_stats['max']:.1f}"],
-                    ["最低 TPS（窗口 min · 含失败）", f"{tps_stats['min']:.1f}"],
+                    [vocab["avg_label"], f"{tps_stats['avg']:.1f}"],
+                    [vocab["peak_label"], f"{tps_stats['max']:.1f}"],
+                    [vocab["min_label"], f"{tps_stats['min']:.1f}"],
                     ["采样点数", str(int(tps_stats["n"]))],
                 ]
             )
         else:
-            perf_rows.append(["窗口 TPS", "无时序数据"])
+            perf_rows.append([vocab["none_label"], "无时序数据"])
 
         if tpcc_success:
             if num(tpcc_success.get("success_tps_avg")) > 0:
@@ -3578,7 +3855,7 @@ def build_report(
                     ["驱动 Total Ops", str(int(num(snap.get("total_transactions"))))]
                 )
             if num(snap.get("tps")) > 0:
-                perf_rows.append(["驱动末次 TPS（快照）", f"{num(snap.get('tps')):.1f}"])
+                perf_rows.append([vocab["snap_label"], f"{num(snap.get('tps')):.1f}"])
         if tpcc_success and (
             tpcc_success.get("driver_tps_inflated") or tpcc_success.get("driver_tpmc_inflated")
         ):
@@ -3599,7 +3876,8 @@ def build_report(
         # optional: sample baseline field exists but label as reference only if present
         baseline = num(exp.get("steady_tps", report.get("steady_tps")))
         if baseline > 0 and not tps_stats:
-            perf_rows.append(["参考采样 TPS", f"{baseline:.1f}"])
+            ref = "参考采样 rows/s" if tsbs else "参考采样 TPS"
+            perf_rows.append([ref, f"{baseline:.1f}"])
         lines.append(md_table(["指标", "值"], perf_rows))
         lines.append("")
         sec = sec_metrics + 1
@@ -3748,7 +4026,7 @@ def build_report(
         if snap:
             side_rows.append(["驱动 Total Ops（快照）", str(int(num(snap.get("total_transactions"))))])
             side_rows.append(["驱动 Total errors（快照）", str(int(num(snap.get("total_errors"))))])
-            side_rows.append(["驱动末次 TPS（快照）", f"{num(snap.get('tps')):.1f}"])
+            side_rows.append([vocab["snap_label"], f"{num(snap.get('tps')):.1f}"])
         _append_tpmc_rows(
             side_rows,
             snap,
@@ -3759,14 +4037,14 @@ def build_report(
         if tps_stats:
             side_rows.append(
                 [
-                    "窗口 TPS 时序",
+                    vocab["window_cell"],
                     f"avg={tps_stats['avg']:.1f} min={tps_stats['min']:.1f} max={tps_stats['max']:.1f} (n={int(tps_stats['n'])})",
                 ]
             )
         if side_rows:
             lines.append(md_table(["指标", "值"], side_rows))
         else:
-            lines.append("无驱动快照 / TPS 窗口统计。")
+            lines.append(f"无驱动快照 / {vocab['unit']} 窗口统计。")
         lines.append("")
         sec = sec_metrics + 1
 
@@ -3850,10 +4128,17 @@ def build_report(
 
     lines.append(f"### {sec_sql}.1 SQL ops / s")
     lines.append("")
-    lines.append(
-        "JDBC 成功执行的 SELECT / INSERT / UPDATE / DELETE 速率（次/秒），与 TPS 同单位；"
-        "mixed OLTP 时常大于 TPS（一事务多语句）。"
-    )
+    if tsbs:
+        lines.append(
+            "JDBC 成功执行的语句速率（次/秒）。"
+            "**与 TSBS rows/s 不同**：批量写时常远小于 rows/s（一条 INSERT 可含多行）；"
+            "勿把 SQL ops 当作行吞吐，也勿与 OLTP 事务 TPS 混淆。"
+        )
+    else:
+        lines.append(
+            "JDBC 成功执行的 SELECT / INSERT / UPDATE / DELETE 速率（次/秒），与 TPS 同单位；"
+            "mixed OLTP 时常大于 TPS（一事务多语句）。"
+        )
     lines.append("")
     if sql_stats:
         lines.append(
@@ -4230,8 +4515,20 @@ def main(argv: Optional[List[str]] = None) -> int:
     cleaned = sanitize_db_version(str(meta["database"].get("name") or dn), str(dv))
     if cleaned:
         meta["database"].setdefault("version", cleaned)
+        meta["database"].setdefault("version_source", "collected")
     else:
         meta["database"]["version"] = ""
+    # Offline / failed SSH probe: fill lab matrix default versions.
+    prod = normalize_product_name(str(meta["database"].get("name") or dn)) or dn
+    if prod:
+        meta["database"]["name"] = prod
+    cur_ver = str(meta["database"].get("version") or "")
+    if not cur_ver or cur_ver in ("—", "-"):
+        fb, src = apply_lab_version_fallback(prod, cur_ver)
+        if fb:
+            cleaned_fb = sanitize_db_version(prod, fb) or fb
+            meta["database"]["version"] = cleaned_fb
+            meta["database"]["version_source"] = src
 
     # When regenerating from --from-json, prefer that report dir for sidecars.
     sidecar_dir: Optional[Path] = None
@@ -4300,6 +4597,35 @@ def main(argv: Optional[List[str]] = None) -> int:
         benchmark_log=bench_log,
         sidecar_series=tps_sidecar or None,
     )
+    # Offline rewrite: prefer explicit tps_stats.json / prior evidence when live series missing.
+    if sidecar_dir and (not tps_stats or tps_stats.get("avg") is None):
+        saved = None
+        stats_path = sidecar_dir / "tps_stats.json"
+        if stats_path.is_file():
+            try:
+                saved = json.loads(stats_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                saved = None
+        if isinstance(saved, dict) and saved.get("avg") is not None:
+            tps_stats = {
+                "avg": float(saved["avg"]),
+                "max": float(saved["max"]) if saved.get("max") is not None else float(saved["avg"]),
+                "min": float(saved["min"]) if saved.get("min") is not None else float(saved["avg"]),
+                "n": int(saved.get("n") or 1),
+            }
+    if sidecar_dir and (not tps_stats or tps_stats.get("avg") is None):
+        try:
+            prev = json.loads((sidecar_dir / "evidence.json").read_text(encoding="utf-8"))
+            perf = prev.get("performance") or {}
+            if perf.get("tps_avg") is not None:
+                tps_stats = {
+                    "avg": float(perf["tps_avg"]),
+                    "max": float(perf["tps_max"] if perf.get("tps_max") is not None else perf["tps_avg"]),
+                    "min": float(perf["tps_min"] if perf.get("tps_min") is not None else perf["tps_avg"]),
+                    "n": 1,
+                }
+        except (OSError, json.JSONDecodeError, TypeError, ValueError):
+            pass
     nopm_stats, nopm_series = fetch_nopm_series(
         base,
         exp,
@@ -4466,7 +4792,15 @@ def main(argv: Optional[List[str]] = None) -> int:
                     print(f"warn: write nopm sidecars: {e}", file=sys.stderr)
     elif not args.no_chart and series:
         tps_png = report_dir / "report_tps.png"
-        ok = plot_tps_chart(tps_png, series, markers, f"TPS — {exp.get('name') or exp_id}")
+        _vocab = throughput_metric_vocab(exp)
+        ok = plot_tps_chart(
+            tps_png,
+            series,
+            markers,
+            f"{_vocab['chart_title_prefix']} — {exp.get('name') or exp_id}",
+            ylabel=_vocab["chart_ylabel"],
+            series_label=_vocab["unit"],
+        )
         if ok:
             chart_rel = tps_png.name
             chart_png = tps_png
@@ -4586,6 +4920,12 @@ def main(argv: Optional[List[str]] = None) -> int:
         )
         write_evidence_file(report_dir / "evidence.json", evidence)
         print(str((report_dir / "evidence.json").resolve()))
+        client_doc = meta.get("_client") or {}
+        if client_doc:
+            (report_dir / "client_meta.json").write_text(
+                json.dumps(client_doc, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
     except OSError as e:
         print(f"warn: could not write evidence.json: {e}", file=sys.stderr)
 

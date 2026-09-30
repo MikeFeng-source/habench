@@ -1,0 +1,20 @@
+{
+  "rows": [
+    {
+      "statement_type": "OTHER",
+      "count": 1,
+      "failed": 0,
+      "service_lat_ms": 9.0,
+      "rows_mean": 0.0,
+      "query": "ALTER TABLE benchmark.cpu PARTITION BY HASHPOINT(PARTITION p0 VALUES FROM (?) TO (?), PARTITION p1 VALUES FROM (?) TO (?), PARTITION p2 VALUES FROM (?) TO (?))"
+    },
+    {
+      "statement_type": "INSERT",
+      "count": 70158,
+      "failed": 0,
+      "service_lat_ms": 7.8,
+      "rows_mean": 99.8,
+      "query": "INSERT INTO benchmark.cpu (k_timestamp,usage_user1,usage_system1,usage_idle1,usage_nice1,usage_iowait1,usage_irq1,usage_softirq1,usage_steal1,usage_guest1,us..."
+    }
+  ]
+}

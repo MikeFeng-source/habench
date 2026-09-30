@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Habench — tsbs-tdengine-scenario-2-read</title>
+<style>
+  body { font-family: "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif;
+         margin: 24px auto; max-width: 960px; line-height: 1.55; color: #1a1a1a; }
+  .chart { margin: 0.75rem 0 1.25rem; }
+  .chart img { width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; }
+  table { border-collapse: collapse; width: 100%; margin: 0.75rem 0; font-size: 13px; }
+  th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #f0f0f0; }
+  code { background: #f4f4f5; padding: 0 4px; border-radius: 3px; font-size: 0.9em; }
+  blockquote { margin: 0.75rem 0; padding: 0.5rem 1rem; background: #fff8e6; border-left: 4px solid #e6a23c; }
+  h1 { font-size: 1.35rem; } h2 { font-size: 1.15rem; margin-top: 1.5rem; }
+  h3 { font-size: 1.05rem; margin-top: 1.15rem; }
+  a { color: #0b57d0; }
+</style>
+</head>
+<body>
+<h1>Habench TSBS 时序负载报告：tsbs-tdengine-scenario-2-read</h1>
+<ul><li><strong>测试时间</strong>：2026-09-28 11:13:03 +0800 ~ 2026-09-28 11:18:03 +0800</li><li><strong>生成时间</strong>：2026-09-29 15:10:56 +0800</li><li><strong>UI</strong>：<a href="http://127.0.0.1:8080/#/experiment">http://127.0.0.1:8080/#/experiment</a></li><li><strong>实验 ID</strong>：<code>tsbs-tdengine-scenario-2-read-20260928111203</code></li><li><strong>压测场景</strong>：TSBS 时序写入（cpu-only）· 压力</li><li><strong>run_id</strong>：<code>tsbs-tdengine-scenario-2-read-20260928111203</code></li><li><strong>source_ref</strong>：<code>/home/blackhole/project/go/src/github.com/habench/generated/compare/tsbs-scenarios/tsbs-tdengine-scenario-2-read.yaml</code></li><li><strong>报告模板</strong>：时序负载（TSBS · rows/s）</li><li><strong>阶段</strong>：已完成 (<code>COMPLETED</code>)</li><li><strong>结论</strong>：<strong>通过（峰值 rows/s 23795.2，平均 rows/s 23478.7）</strong></li><li><strong>说明</strong>：主指标为 <strong>TSBS 行吞吐（rows/s）</strong>，不是 OLTP 事务 TPS；批量写时 SQL ops 常 ≪ rows/s。结论须写明 rows/s，勿与 Sysbench/TPC-C TPS 横比。本实验未启用一致性校验。</li></ul>
+<h2>测试场景说明</h2>
+<p>本报告为 <strong>TSBS 时序负载测试</strong>（场景：TSBS 时序写入（cpu-only）· 压力）。useCase=cpu-only，本轮以 <strong>读（query suite）</strong> 为主。主指标是 <strong>行吞吐 rows/s</strong>（数据行/秒），<strong>不是</strong> OLTP 事务 TPS；批量写入时 SQL ops 常远小于 rows/s，不宜与 Sysbench/TPC-C 横比。</p>
+<table><thead><tr><th>项</th><th>值</th></tr></thead><tbody><tr><td>测试是什么</td><td>时序负载（TSBS；主指标 rows/s，非 OLTP 事务 TPS）</td></tr><tr><td>场景标签</td><td>TSBS 时序写入（cpu-only）· 压力</td></tr><tr><td>主要看什么</td><td>TSBS 行吞吐 rows/s；附 JDBC SQL ops（常因批量写而 ≪ rows/s）</td></tr><tr><td>测试时间</td><td>2026-09-28 11:13:03 +0800 ~ 2026-09-28 11:18:03 +0800</td></tr><tr><td>限速</td><td>关闭（满速）</td></tr><tr><td>规模 / 时长</td><td>tsbs workers=10 · warmup=60s · run=300s</td></tr><tr><td>故障注入</td><td>无</td></tr><tr><td>报告模板</td><td>时序负载（TSBS · rows/s）</td></tr></tbody></table>
+<blockquote>详细发压参数见下文「2.2 测试场景与发压配置」。<strong>测试时间</strong>为实验实际起止，不是报告生成时间。</blockquote>
+<h2>1. 发压时序图</h2>
+<p>未生成时序图（无 rows/s 数据或 matplotlib 不可用）。</p>
+<h2>2. 测试数据库</h2>
+<table><thead><tr><th>项</th><th>值</th></tr></thead><tbody><tr><td>数据库名称</td><td>TDengine</td></tr><tr><td>数据库版本</td><td>TDengine 3.3.6.13</td></tr><tr><td>连接策略</td><td>failover</td></tr><tr><td>JDBC / 连接 URL</td><td><code>jdbc:TAOS-RS://10.110.105.75:6042/</code></td></tr><tr><td>JDBC 驱动（Maven）</td><td><code>com.taosdata.jdbc:taos-jdbcdriver:3.2.11</code></td></tr><tr><td>JDBC 驱动类</td><td><code>com.taosdata.jdbc.rs.RestfulDriver</code></td></tr><tr><td>协议</td><td>jdbc:TAOS-RS</td></tr></tbody></table>
+<h3>2.1 测试连接</h3>
+<table><thead><tr><th>项</th><th>值</th></tr></thead><tbody><tr><td>JDBC 节点数</td><td>3</td></tr><tr><td>连接地址（主机:端口）</td><td>—</td></tr><tr><td>发压并发</td><td>tsbs workers=10</td></tr><tr><td>连接分配说明</td><td>发压并发合计 10，下表按节点均分。</td></tr></tbody></table>
+<table><thead><tr><th>#</th><th>名称</th><th>用户</th><th>主机:端口</th><th>连接数</th></tr></thead><tbody><tr><td>1</td><td>db-n1</td><td>root</td><td>—</td><td>4</td></tr><tr><td>2</td><td>db-n2</td><td>root</td><td>—</td><td>3</td></tr><tr><td>3</td><td>db-n3</td><td>root</td><td>—</td><td>3</td></tr></tbody></table>
+<h3>2.2 测试场景与发压配置</h3>
+<table><thead><tr><th>项</th><th>值</th></tr></thead><tbody><tr><td>压测场景</td><td>TSBS 时序写入（cpu-only）· 压力</td></tr><tr><td>测试类型</td><td>时序负载（TSBS；主指标 rows/s，非 OLTP 事务 TPS）</td></tr><tr><td>限速</td><td>关闭（无限流 / 满速发压）</td></tr><tr><td>发压 workers</td><td>10</td></tr><tr><td>TSBS target</td><td>TDengine</td></tr><tr><td>useCase</td><td>cpu-only</td></tr><tr><td>runQueries</td><td>是</td></tr><tr><td>阶段时长</td><td>load=0s · warmup=60s · run=300s</td></tr></tbody></table>
+<h3>2.3 初始化</h3>
+<table><thead><tr><th>项</th><th>值</th></tr></thead><tbody><tr><td>PREPARING 阶段耗时</td><td>—</td></tr><tr><td>初始化数据量</td><td>scale=4000 · 时间窗 2016-01-01T00:00:00Z → 2016-01-05T00:00:00Z · generate_data=True</td></tr><tr><td>是否建表/灌数</td><td>否 / 跳过（已有数据）</td></tr></tbody></table>
+<h2>3. 数据库节点硬件配置</h2>
+<p>未采集节点硬件信息。</p>
+<h2>4. 主机资源使用（压测过程）</h2>
+<p>无主机资源时序（未开启 <code>collectHostMetrics</code> 或取回失败）。</p>
+<h2>5. 数据目录占用</h2>
+<p>无目录占用数据（未开启 <code>collectHostMetrics</code> 或取回失败）。</p>
+<h2>6. 性能结果</h2>
+<blockquote><strong>指标口径</strong>：主指标为 <strong>TSBS 行吞吐（rows/s）</strong>：写入/加载的数据行每秒，<strong>不是</strong> Sysbench/TPC-C 的事务 TPS。批量写入时 JDBC「SQL ops/s」常远小于 rows/s（一条 SQL 可带多行），二者不可直接等价。不宜与 OLTP 报告的 TPS 横比。</blockquote>
+<table><thead><tr><th>指标</th><th>值</th></tr></thead><tbody><tr><td>平均 rows/s（窗口 · TSBS 行吞吐）</td><td>23478.7</td></tr><tr><td>峰值 rows/s（窗口 max）</td><td>23795.2</td></tr><tr><td>最低 rows/s（窗口 min）</td><td>23478.7</td></tr><tr><td>采样点数</td><td>1</td></tr><tr><td>驱动 Total Ops</td><td>9380000</td></tr><tr><td>驱动 Total errors</td><td>0</td></tr></tbody></table>
+<h2>7. 发压端 SQL 指标</h2>
+<p>来源：Console <strong>监控</strong>页发压端统计（<code>driver.sql.*</code>），含客户端与网络时延；与库内 Console 监控互补，不替代服务端指标。</p>
+<blockquote><strong>无发压端 SQL 时序</strong>：依赖 Console <code>/api/ts/query</code>（<code>driver.sql.*</code>）或同目录 <code>driver_sql.json</code> sidecar。常见原因：① 实验时未启动 UI（<code>runUIServer.sh</code>）；② <code>HABENCH_UI_INGEST=0</code> 关闭了推送；③ 离线 <code>--from-json</code> 重生成且无 sidecar。TPS 可从 <code>benchmark.log</code> 回填，但 SQL ops / 流量 / 延迟没有日志回退源。</blockquote>
+<h3>7.1 SQL ops / s</h3>
+<p>JDBC 成功执行的语句速率（次/秒）。<strong>与 TSBS rows/s 不同</strong>：批量写时常远小于 rows/s（一条 INSERT 可含多行）；勿把 SQL ops 当作行吞吐，也勿与 OLTP 事务 TPS 混淆。</p>
+<p>（见上方说明）</p>
+<h3>7.2 SQL Byte Traffic</h3>
+<p>客户端估算流量速率（Bytes In ≈ SQL 文本，Bytes Out ≈ 结果集读取），单位按峰值自动换算。</p>
+<p>（见上方说明）</p>
+<h3>7.3 客户端延迟：SQL Max</h3>
+<p>采样窗口内发压端观测的 SQL 最大时延（ms），含 JDBC 与网络，非数据库服务端 P99。</p>
+<p>（见上方说明）</p>
+<h3>7.4 语句统计（Top by 平均延迟）</h3>
+<table><thead><tr><th>类型</th><th>成功次数</th><th>失败</th><th>平均延迟 ms</th><th>平均行数</th><th>SQL</th></tr></thead><tbody><tr><td>—</td><td>1</td><td>0</td><td>0.0</td><td>0.0</td><td><code>CREATE DATABASE IF NOT EXISTS benchmark KEEP ? PRECISION ?</code></td></tr><tr><td>—</td><td>1</td><td>0</td><td>0.0</td><td>0.0</td><td><code>CREATE TABLE IF NOT EXISTS host_0 USING cpu (hostname,region,datacenter,rack,os,arch,team,service,service_version,ser...</code></td></tr><tr><td>—</td><td>1</td><td>0</td><td>0.0</td><td>0.0</td><td><code>CREATE TABLE IF NOT EXISTS host_2 USING cpu (hostname,region,datacenter,rack,os,arch,team,service,service_version,ser...</code></td></tr><tr><td>—</td><td>1</td><td>0</td><td>0.0</td><td>0.0</td><td><code>CREATE TABLE IF NOT EXISTS host_9 USING cpu (hostname,region,datacenter,rack,os,arch,team,service,service_version,ser...</code></td></tr><tr><td>—</td><td>1</td><td>0</td><td>0.0</td><td>0.0</td><td><code>CREATE TABLE IF NOT EXISTS host_5 USING cpu (hostname,region,datacenter,rack,os,arch,team,service,service_version,ser...</code></td></tr><tr><td>—</td><td>1</td><td>0</td><td>0.0</td><td>0.0</td><td><code>CREATE TABLE IF NOT EXISTS host_7 USING cpu (hostname,region,datacenter,rack,os,arch,team,service,service_version,ser...</code></td></tr><tr><td>—</td><td>1</td><td>0</td><td>0.0</td><td>0.0</td><td><code>CREATE TABLE IF NOT EXISTS host_1 USING cpu (hostname,region,datacenter,rack,os,arch,team,service,service_version,ser...</code></td></tr><tr><td>—</td><td>1</td><td>0</td><td>0.0</td><td>0.0</td><td><code>CREATE TABLE IF NOT EXISTS host_3 USING cpu (hostname,region,datacenter,rack,os,arch,team,service,service_version,ser...</code></td></tr><tr><td>—</td><td>346</td><td>0</td><td>0.0</td><td>0.0</td><td><code>INSERT INTO host_2 VALUES (?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?...</code></td></tr><tr><td>—</td><td>346</td><td>0</td><td>0.0</td><td>0.0</td><td><code>INSERT INTO host_8 VALUES (?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?...</code></td></tr><tr><td>—</td><td>346</td><td>0</td><td>0.0</td><td>0.0</td><td><code>INSERT INTO host_1 VALUES (?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?...</code></td></tr><tr><td>—</td><td>346</td><td>0</td><td>0.0</td><td>0.0</td><td><code>INSERT INTO host_0 VALUES (?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?...</code></td></tr><tr><td>—</td><td>346</td><td>0</td><td>0.0</td><td>0.0</td><td><code>INSERT INTO host_9 VALUES (?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?...</code></td></tr><tr><td>—</td><td>346</td><td>0</td><td>0.0</td><td>0.0</td><td><code>INSERT INTO host_4 VALUES (?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?...</code></td></tr><tr><td>—</td><td>346</td><td>0</td><td>0.0</td><td>0.0</td><td><code>INSERT INTO host_3 VALUES (?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?...</code></td></tr></tbody></table>
+<p>共 15 条归一化语句；上表展示延迟最高的 15 条。</p>
+<h2>8. 实验时间线</h2>
+<p>压力测试<strong>未注入真实故障</strong>（无 Chaos / <code>noop</code> 合成路径）；下表已过滤 inject/degrade/recover/校验等 HA 合成阶段。</p>
+<table><thead><tr><th>时间 (UTC+8)</th><th>阶段</th><th>消息</th></tr></thead><tbody><tr><td>2026-09-28 11:12:03 +0800</td><td>已创建</td><td>offline rewrite</td></tr><tr><td>2026-09-28 11:13:03 +0800</td><td>发压运行</td><td>steady</td></tr><tr><td>2026-09-28 11:18:03 +0800</td><td>已完成</td><td>completed</td></tr></tbody></table>
+<h2>9. 附录</h2>
+<ul><li>输入 URL：<code>http://127.0.0.1:8080</code></li><li>API 基址：<code>http://127.0.0.1:8080</code></li><li>报告模板：<code>stress</code></li></ul>
+<hr/>
+<p>*由 habench-ha-report / generate_ha_report.py 自动生成。*</p>
+</body>
+</html>

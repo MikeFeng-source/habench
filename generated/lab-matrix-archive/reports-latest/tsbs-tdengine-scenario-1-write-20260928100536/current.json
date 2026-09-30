@@ -1,0 +1,88 @@
+{
+  "experiment_id": "tsbs-tdengine-scenario-1-write-20260928100536",
+  "name": "tsbs-tdengine-scenario-1-write",
+  "driver_type": "tsbs",
+  "phase": "COMPLETED",
+  "test_kind": "stress",
+  "steady_tps": 22946.1,
+  "chaos_enabled": false,
+  "insert_ha_verify": false,
+  "environment": {
+    "connection_strategy": "failover",
+    "connections": [
+      {
+        "name": "db-n1",
+        "url": "jdbc:TAOS-RS://10.110.105.75:6042/",
+        "driver": "com.taosdata.jdbc.rs.RestfulDriver",
+        "user": "root",
+        "password": "taosdata",
+        "role": "primary",
+        "failover": "on-error"
+      },
+      {
+        "name": "db-n2",
+        "url": "jdbc:TAOS-RS://10.110.105.76:6042/",
+        "driver": "com.taosdata.jdbc.rs.RestfulDriver",
+        "user": "root",
+        "password": "taosdata",
+        "role": "replica",
+        "failover": "on-error"
+      },
+      {
+        "name": "db-n3",
+        "url": "jdbc:TAOS-RS://10.110.105.77:6042/",
+        "driver": "com.taosdata.jdbc.rs.RestfulDriver",
+        "user": "root",
+        "password": "taosdata",
+        "role": "replica",
+        "failover": "on-error"
+      }
+    ],
+    "chaos": {
+      "enabled": false,
+      "mode": "noop"
+    }
+  },
+  "governor": {
+    "enabled": false,
+    "targetTps": 0
+  },
+  "workload": {
+    "driver_type": "tsbs",
+    "workers": 10,
+    "tsbs_target": "TDengine",
+    "use_case": "cpu-only",
+    "run_queries": false,
+    "phases": {
+      "load_duration_sec": 0,
+      "warming_up_sec": 60,
+      "steady_sec": 300
+    }
+  },
+  "timeline": [
+    {
+      "phase": "CREATED",
+      "ts": 1790561136000,
+      "message": "offline rewrite"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1790561196000,
+      "message": "steady"
+    },
+    {
+      "phase": "COMPLETED",
+      "ts": 1790561496000,
+      "message": "completed"
+    }
+  ],
+  "report": {
+    "steady_tps": 22946.1,
+    "verify_passed": true,
+    "rto_ms": null,
+    "rpo_data_rows": 0.0
+  },
+  "source_yaml_path": "/home/blackhole/project/go/src/github.com/habench/generated/compare/tsbs-scenarios/tsbs-tdengine-scenario-1-write.yaml",
+  "_rewrite_product": "TDengine",
+  "_rewrite_db_version": "TDengine 3.3.6.13"
+}

@@ -1,0 +1,68 @@
+# Auto-generated habench profile — regenerated 2026-09-29 for CRDB A6 retest (license refresh)
+# db=cockroachdb protocol=auto scene=sysbench ha=False duration=28800s
+# rate=unlimited (governor.enabled: false)
+# matrix: A6 (7-DB · 8h stability)
+# test_kind=stress  # steady=限速稳态; stress=不限速压力
+# endpoints=10.110.105.75:26367,10.110.105.76:26368,10.110.105.77:26369
+#
+# Run (from target/run after mvn package):
+#   ./runExperiment.sh ../../generated/compare/sysbench-stress/sysbench-cockroachdb-stress-64-8h.yaml
+#
+experiment:
+  name: sysbench-cockroachdb-stress-64-8h
+  driver:
+    type: sysbench
+    propertiesFile: props.postgresql.local
+    sysbench:
+      tables: 4
+      tableSize: 10000
+      threads: 64
+      reportIntervalSec: 10
+      rangeSize: 100
+      recreateSchema: true
+      tablePrefix: sbtest
+      mix:
+        pointSelect: 10
+        simpleRange: 15
+        sumRange: 5
+        orderRange: 5
+        distinctRange: 5
+        indexUpdate: 15
+        nonIndexUpdate: 15
+        delete: 15
+        insert: 15
+  governor:
+    enabled: false
+  phases:
+    warmingUpSec: 300
+    steadySec: 28800
+    postSteadySec: 60
+    recoveryStableSec: 20
+    recoveryTimeoutSec: 300
+    degradeDetectTimeoutSec: 60
+  chaos:
+    enabled: false
+    mode: noop
+    sshUser: root
+    sshPort: 2233
+  snapshot:
+    enabled: false
+  verify:
+    enabled: false
+  report:
+    enabled: true
+    collectHw: true
+    collectHostMetrics: true
+    hostSampleIntervalSec: 30
+    onFailed: false
+  connectionStrategy: multi-host
+  connectionRetries: 5
+  connectionRetryDelayMs: 2000
+  connections:
+    - name: cluster
+      url: jdbc:postgresql://10.110.105.75:26367,10.110.105.76:26368,10.110.105.77:26369/defaultdb?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=2&loginTimeout=2&socketTimeout=30
+      driver: org.postgresql.Driver
+      user: habench
+      password: ""
+      role: primary
+      failover: on-error

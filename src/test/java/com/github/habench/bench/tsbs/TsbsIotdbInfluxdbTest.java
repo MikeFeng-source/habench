@@ -64,9 +64,26 @@ class TsbsIotdbInfluxdbTest {
   }
 
   @Test
+  void influxLineProtocol() {
+    String tags = "('host_0','eu-west-1','dc','1','os','x86','SF','1','0','test')";
+    String insert = "(1451606400000,1,2,3,4,5,6,7,8,9,10,'host_0')";
+    String lp = InfluxdbLoader.toLineProtocol(insert, tags, 10);
+    assertTrue(lp.startsWith("cpu,hostname=host_0,region=eu-west-1"));
+    assertTrue(lp.contains("usage_user1=1i"));
+    assertTrue(lp.contains("usage_guest_nice1=10i"));
+    assertTrue(lp.endsWith(" 1451606400000"));
+  }
+
+  @Test
   void influxBaseUrlNormalization() {
     assertEquals("http://127.0.0.1:8181",
         InfluxSqlExecutor.normalizeBaseUrl("jdbc:influxdb:http://127.0.0.1:8181"));
+  }
+
+  @Test
+  void influxJsonBodyEscapesQuotes() {
+    String body = InfluxSqlExecutor.jsonBody("benchmark", "SELECT 'a\"b'");
+    assertEquals("{\"db\":\"benchmark\",\"q\":\"SELECT 'a\\\"b'\",\"format\":\"jsonl\"}", body);
   }
 
   @Test
@@ -90,5 +107,45 @@ class TsbsIotdbInfluxdbTest {
     sql = TsbsQuerySqlBuilder.build(cfg, "cpu", "high-cpu-1", 0);
     assertTrue(sql.contains("usage_user"));
     assertTrue(sql.contains("time >"));
+  }
+
+  @Test
+  void influxQueryUsesTimestampMillisLiterals() {
+    TsbsConfig cfg = new TsbsConfig();
+    cfg.setTarget("influxdb");
+    cfg.setColumns(10);
+    cfg.setScale(10);
+    cfg.setTimestampStart("2016-01-01T00:00:00Z");
+    cfg.setTimestampEnd("2016-01-01T01:00:00Z");
+    String sql = TsbsQuerySqlBuilder.build(cfg, "cpu", "single-groupby-1-1-1", 0);
+    assertTrue(sql.contains("to_timestamp_millis("));
+    assertTrue(sql.contains("usage_user1"));
+    assertTrue(sql.contains("date_bin('1 minute'"));
+  }
+
+  @Test
+  void iotdbGroupByRepeatsDateBin() {
+    TsbsConfig cfg = new TsbsConfig();
+    cfg.setTarget("iotdb");
+    cfg.setColumns(10);
+    cfg.setScale(10);
+    cfg.setTimestampStart("2016-01-01T00:00:00Z");
+    cfg.setTimestampEnd("2016-01-01T01:00:00Z");
+    String sql = TsbsQuerySqlBuilder.build(cfg, "cpu", "single-groupby-1-1-1", 0);
+    assertTrue(sql.contains("GROUP BY DATE_BIN(1m, time)"));
+    assertTrue(!sql.contains("GROUP BY bucket"));
+  }
+
+  @Test
+  void kaiwudbQueryUsesToTimestamp() {
+    TsbsConfig cfg = new TsbsConfig();
+    cfg.setTarget("kaiwudb2.0");
+    cfg.setColumns(10);
+    cfg.setScale(10);
+    cfg.setTimestampStart("2016-01-01T00:00:00Z");
+    cfg.setTimestampEnd("2016-01-01T01:00:00Z");
+    String sql = TsbsQuerySqlBuilder.build(cfg, "benchmark.cpu", "single-groupby-1-1-1", 0);
+    assertTrue(sql.contains("to_timestamp("));
+    assertTrue(sql.contains("date_trunc('minute'"));
   }
 }

@@ -13,10 +13,27 @@ import java.util.regex.Pattern;
 
 /**
  * Per-SQL statement statistics collected at the benchmark driver (JDBC client).
+ * <p>
+ * SQL text is fingerprinted ({@link #normalizeSql}) so bulk INSERT/UPDATE with
+ * distinct literals collapse to one key — otherwise TSBS-scale loads explode
+ * cardinality and blow up UI ingest JSON serialization.
  */
 public final class JdbcStatementMetrics {
   private static final Pattern WS = Pattern.compile("\\s+");
   private static final Pattern SBTEST_TABLE = Pattern.compile("sbtest\\d+", Pattern.CASE_INSENSITIVE);
+  /** Collapse string literals so each unique VALUES(...) batch does not become a new key. */
+  private static final Pattern STRING_LIT = Pattern.compile("'([^']|'')*'");
+  /** Collapse numeric / scientific literals (timestamps, metrics, ids). */
+  private static final Pattern NUM_LIT =
+      Pattern.compile("(?<![\\w.])[-+]?\\d+(?:\\.\\d+)?(?:[eE][-+]?\\d+)?(?![\\w.])");
+  /**
+   * Hard cap on distinct fingerprints retained for the driver statements table.
+   * Extra shapes roll into {@link #OVERFLOW_KEY}.
+   */
+  static final int MAX_DISTINCT_SQL = 2_000;
+  /** Max rows returned by {@link #snapshotRows()} (UI / ingest). */
+  static final int MAX_SNAPSHOT_ROWS = 200;
+  static final String OVERFLOW_KEY = "__sql_cardinality_overflow__";
 
   private static final ConcurrentHashMap<String, Stat> stats = new ConcurrentHashMap<String, Stat>();
   private static volatile boolean implicitTransactions = true;
@@ -65,7 +82,14 @@ public final class JdbcStatementMetrics {
       return "";
     }
     String oneLine = WS.matcher(sql.trim()).replaceAll(" ");
-    return SBTEST_TABLE.matcher(oneLine).replaceAll("sbtest?");
+    oneLine = SBTEST_TABLE.matcher(oneLine).replaceAll("sbtest?");
+    oneLine = STRING_LIT.matcher(oneLine).replaceAll("?");
+    oneLine = NUM_LIT.matcher(oneLine).replaceAll("?");
+    // Keep keys bounded even after fingerprinting (very wide column lists, etc.).
+    if (oneLine.length() > 512) {
+      return oneLine.substring(0, 512);
+    }
+    return oneLine;
   }
 
   public static void record(String sql, long latencyMs, boolean error, int rowsAffected) {
@@ -80,9 +104,21 @@ public final class JdbcStatementMetrics {
     String key = normalizeSql(sql);
     Stat stat = stats.get(key);
     if (stat == null) {
-      Stat created = new Stat(key, classify(key));
-      Stat existing = stats.putIfAbsent(key, created);
-      stat = existing != null ? existing : created;
+      // Cap distinct fingerprints; further new shapes share one overflow bucket.
+      if (stats.size() >= MAX_DISTINCT_SQL) {
+        key = OVERFLOW_KEY;
+        Stat overflow = stats.get(OVERFLOW_KEY);
+        if (overflow == null) {
+          Stat created = new Stat(OVERFLOW_KEY, SqlCategory.OTHER);
+          Stat existing = stats.putIfAbsent(OVERFLOW_KEY, created);
+          overflow = existing != null ? existing : created;
+        }
+        stat = overflow;
+      } else {
+        Stat created = new Stat(key, classify(key));
+        Stat existing = stats.putIfAbsent(key, created);
+        stat = existing != null ? existing : created;
+      }
     }
     stat.record(latencyMs, error, rowsAffected, bytesIn, bytesOut);
     if (!error) {
@@ -208,6 +244,13 @@ public final class JdbcStatementMetrics {
   }
 
   public static List<Map<String, Object>> snapshotRows() {
+    return snapshotRows(MAX_SNAPSHOT_ROWS);
+  }
+
+  /**
+   * @param limit max rows to return; {@code <= 0} means unlimited (tests / local dump).
+   */
+  public static List<Map<String, Object>> snapshotRows(int limit) {
     List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
     for (Stat stat : stats.values()) {
       long count = stat.successCount.get();
@@ -235,12 +278,27 @@ public final class JdbcStatementMetrics {
     Collections.sort(rows, new Comparator<Map<String, Object>>() {
       @Override
       public int compare(Map<String, Object> a, Map<String, Object> b) {
+        // Prefer highest latency, then highest count — useful when truncating.
         double av = ((Number) a.get("serviceLatMs")).doubleValue();
         double bv = ((Number) b.get("serviceLatMs")).doubleValue();
-        return Double.compare(bv, av);
+        int byLat = Double.compare(bv, av);
+        if (byLat != 0) {
+          return byLat;
+        }
+        long ac = ((Number) a.get("count")).longValue();
+        long bc = ((Number) b.get("count")).longValue();
+        return Long.compare(bc, ac);
       }
     });
+    if (limit > 0 && rows.size() > limit) {
+      return new ArrayList<Map<String, Object>>(rows.subList(0, limit));
+    }
     return rows;
+  }
+
+  /** Visible for tests / diagnostics. */
+  public static int distinctSqlCount() {
+    return stats.size();
   }
 
   private enum SqlCategory {

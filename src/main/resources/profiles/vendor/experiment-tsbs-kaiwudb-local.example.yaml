@@ -48,7 +48,7 @@ experiment:
     enabled: false
   connections:
     - name: db-n1
-      url: jdbc:postgresql://127.0.0.1:26367/defaultdb?sslmode=disable
+      url: jdbc:postgresql://127.0.0.1:26267/defaultdb?sslmode=disable
       driver: org.postgresql.Driver
       user: root
       password: ""

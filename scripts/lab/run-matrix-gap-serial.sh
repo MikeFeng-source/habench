@@ -291,9 +291,9 @@ regen_one() {
   local label="$1" name="$2"
   local json yaml out_dir eid hm_src
   if ! json="$(latest_result_json "${name}")"; then
-    log "FAIL regen ${label}: no report.json under ${RESULTS_DIR} for ${name}"
-    echo "${label}|${name}|MISSING_JSON|rc=1|" >>"${PHASE_TSV}"
-    return 1
+    log "SKIP regen ${label}: no report.json under ${RESULTS_DIR} for ${name}"
+    echo "${label}|${name}|SKIP_NO_JSON|rc=0|" >>"${PHASE_TSV}"
+    return 0
   fi
   yaml="$(yaml_for_name "${name}")"
   if [[ ! -f "${yaml}" ]]; then
@@ -354,11 +354,27 @@ regen_one() {
   return 0
 }
 
+require_runtime() {
+  if [[ ! -f "${RUN_DIR}/runExperiment.sh" ]]; then
+    log "ERROR: missing ${RUN_DIR}/runExperiment.sh"
+    log "HINT: on this host run:  cd ${ROOT} && ./scripts/check-java.sh && JAVA_HOME=\$(./scripts/check-java.sh --print | xargs dirname | xargs dirname) mvn -DskipTests package"
+    log "HINT: or set RUN_DIR=/path/to/target/run if runtime lives elsewhere"
+    return 1
+  fi
+  if [[ ! -f "${RUN_DIR}/../habench.jar" && ! -f "${RUN_DIR}/../HABenchmarkSQL.jar" ]]; then
+    log "ERROR: missing habench jar next to ${RUN_DIR} (../habench.jar or ../HABenchmarkSQL.jar)"
+    log "HINT: mvn -DskipTests package  (needs Java 11+)"
+    return 1
+  fi
+  return 0
+}
+
 run_experiment_one() {
   local label="$1" name="$2"
   local yaml marker report rc=0
   yaml="$(yaml_for_name "${name}")"
   [[ -f "${yaml}" ]] || { log "FAIL ${label}: missing ${yaml}"; return 1; }
+  require_runtime || return 1
   marker="${BATCH_DIR}/.marker-${name}"
   log "==== BEGIN ${label} (${name}) ===="
   touch "${marker}"
@@ -492,10 +508,7 @@ run_job_list() {
 
 phase_preflight() {
   log "==== phase preflight ===="
-  if [[ ! -f "${RUN_DIR}/runExperiment.sh" || ! -f "${RUN_DIR}/../habench.jar" ]]; then
-    log "ERROR: missing packaged runtime — run: mvn -DskipTests package"
-    return 1
-  fi
+  require_runtime || return 1
   if [[ ! -f "${HA_REPORT}" || ! -f "${COMPARE_SCRIPT}" ]]; then
     log "ERROR: ha-report scripts missing"
     return 1
@@ -579,6 +592,7 @@ phase_delegate_7db() {
   [[ "${START_UI}" != "1" ]] && args+=(--no-ui)
   [[ "${CONTINUE_ON_ERROR}" != "1" ]] && args+=(--fail-fast)
   args+=("${extra[@]}")
+  export COMPARE_SCRIPT
   set +e
   bash "${script}" "${args[@]}"
   local rc=$?

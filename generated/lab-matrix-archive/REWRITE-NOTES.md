@@ -1,0 +1,42 @@
+# Lab matrix report rewrite
+
+- time: 2026-09-29T15:10:53.265189+08:00
+- skipped: A7 InfluxDB; A4 OceanBase / CockroachDB / Yugabyte (incomplete — not rewritten)
+- included: A3, A5, A6, A7 (KaiwuDB/TDengine/IoTDB only)
+
+- rewritten `a3` / PostgreSQL-wh50: `tpcc-postgresql-wh50-stress-1h-20260922003204`
+- rewritten `a3` / MySQL-wh50: `tpcc-mysql-wh50-stress-1h-20260922015005`
+- rewritten `a3` / TiDB-wh50: `tpcc-tidb-wh50-stress-1h-20260922060936`
+- rewritten `a3` / PostgreSQL-wh100: `tpcc-postgresql-wh100-stress-1h-20260923021353`
+- rewritten `a3` / MySQL-wh100: `tpcc-mysql-wh100-stress-1h-20260923065732`
+- rewritten `a3` / TiDB-wh100: `tpcc-tidb-wh100-stress-1h-20260923081253`
+- compare rebuilt: `compares/a3/`
+- rewritten `a5` / PostgreSQL: `sysbench-postgresql-stress-64-1h-20260924074138`
+- rewritten `a5` / MySQL: `sysbench-mysql-stress-64-1h-20260924085503`
+- rewritten `a5` / TiDB: `sysbench-tidb-stress-64-1h-20260924100915`
+- rewritten `a5` / KaiwuDB: `sysbench-kaiwudb-stress-64-1h-20260924112251`
+- rewritten `a5` / OceanBase: `sysbench-oceanbase-stress-64-1h-20260924123653`
+- rewritten `a5` / CockroachDB: `sysbench-cockroachdb-stress-64-1h-20260924135011`
+- rewritten `a5` / Yugabyte: `sysbench-yugabyte-stress-64-1h-20260924150531`
+- compare rebuilt: `compares/a5/`
+- rewritten `a6` / PostgreSQL: `sysbench-postgresql-stress-64-8h-20260924162004`
+- rewritten `a6` / MySQL: `sysbench-mysql-stress-64-8h-20260925003621`
+- rewritten `a6` / TiDB: `sysbench-tidb-stress-64-8h-20260925085251`
+- rewritten `a6` / KaiwuDB: `sysbench-kaiwudb-stress-64-8h-20260925170937`
+- rewritten `a6` / OceanBase: `sysbench-oceanbase-stress-64-8h-20260926012647`
+- rewritten `a6` / CockroachDB: `sysbench-cockroachdb-stress-64-8h-20260926094303`
+- rewritten `a6` / Yugabyte: `sysbench-yugabyte-stress-64-8h-20260926180038`
+- compare rebuilt: `compares/a6/`
+- rewritten `a7` / KaiwuDB-s1-w: `tsbs-kaiwudb-scenario-1-write-20260928065947`
+- rewritten `a7` / KaiwuDB-s1-r: `tsbs-kaiwudb-scenario-1-read-20260928085819`
+- rewritten `a7` / KaiwuDB-s2-w: `tsbs-kaiwudb-scenario-2-write-20260928091954`
+- rewritten `a7` / KaiwuDB-s2-r: `tsbs-kaiwudb-scenario-2-read-20260928094240`
+- rewritten `a7` / TDengine-s1-w: `tsbs-tdengine-scenario-1-write-20260928100536`
+- rewritten `a7` / TDengine-s1-r: `tsbs-tdengine-scenario-1-read-20260928102712`
+- rewritten `a7` / TDengine-s2-w: `tsbs-tdengine-scenario-2-write-20260928104844`
+- rewritten `a7` / TDengine-s2-r: `tsbs-tdengine-scenario-2-read-20260928111203`
+- rewritten `a7` / IoTDB-s1-w: `tsbs-iotdb-scenario-1-write-20260929000831`
+- rewritten `a7` / IoTDB-s1-r: `tsbs-iotdb-scenario-1-read-20260929003012`
+- rewritten `a7` / IoTDB-s2-w: `tsbs-iotdb-scenario-2-write-20260929005143`
+- rewritten `a7` / IoTDB-s2-r: `tsbs-iotdb-scenario-2-read-20260929011530`
+- compare rebuilt: `compares/a7/`

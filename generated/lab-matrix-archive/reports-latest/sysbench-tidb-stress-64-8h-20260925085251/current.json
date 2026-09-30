@@ -1,0 +1,103 @@
+{
+  "experiment_id": "sysbench-tidb-stress-64-8h-20260925085251",
+  "name": "sysbench-tidb-stress-64-8h",
+  "driver_type": "sysbench",
+  "phase": "COMPLETED",
+  "test_kind": "stress",
+  "steady_tps": 23092.7,
+  "chaos_enabled": false,
+  "insert_ha_verify": false,
+  "environment": {
+    "connection_strategy": "round-robin",
+    "connections": [
+      {
+        "name": "db-n1",
+        "url": "jdbc:mysql://10.110.105.75:4000/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&cachePrepStmts=true&prepStmtCacheSize=256&prepStmtCacheSqlLimit=2048&rewriteBatchedStatements=true&tcpKeepAlive=true&connectTimeout=2000&socketTimeout=120000",
+        "driver": "com.mysql.cj.jdbc.Driver",
+        "user": "root",
+        "password": "",
+        "role": "primary",
+        "failover": "on-error"
+      },
+      {
+        "name": "db-n2",
+        "url": "jdbc:mysql://10.110.105.76:4000/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&cachePrepStmts=true&prepStmtCacheSize=256&prepStmtCacheSqlLimit=2048&rewriteBatchedStatements=true&tcpKeepAlive=true&connectTimeout=2000&socketTimeout=120000",
+        "driver": "com.mysql.cj.jdbc.Driver",
+        "user": "root",
+        "password": "",
+        "role": "replica",
+        "failover": "on-error"
+      },
+      {
+        "name": "db-n3",
+        "url": "jdbc:mysql://10.110.105.77:4000/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&cachePrepStmts=true&prepStmtCacheSize=256&prepStmtCacheSqlLimit=2048&rewriteBatchedStatements=true&tcpKeepAlive=true&connectTimeout=2000&socketTimeout=120000",
+        "driver": "com.mysql.cj.jdbc.Driver",
+        "user": "root",
+        "password": "",
+        "role": "replica",
+        "failover": "on-error"
+      }
+    ],
+    "chaos": {
+      "enabled": false,
+      "mode": "noop",
+      "sshUser": "root",
+      "sshPort": 2233
+    }
+  },
+  "governor": {
+    "enabled": false,
+    "targetTps": 0
+  },
+  "workload": {
+    "driver_type": "sysbench",
+    "threads": 64,
+    "tables": 4,
+    "table_size": 10000,
+    "table_prefix": "sbtest",
+    "recreate_schema": true,
+    "mix": {
+      "pointSelect": 10,
+      "simpleRange": 15,
+      "sumRange": 5,
+      "orderRange": 5,
+      "distinctRange": 5,
+      "indexUpdate": 15,
+      "nonIndexUpdate": 15,
+      "delete": 15,
+      "insert": 15
+    },
+    "mix_summary": "mixed OLTP",
+    "phases": {
+      "load_duration_sec": 0,
+      "warming_up_sec": 300,
+      "steady_sec": 28800
+    }
+  },
+  "timeline": [
+    {
+      "phase": "CREATED",
+      "ts": 1790297571000,
+      "message": "offline rewrite"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1790297871000,
+      "message": "steady"
+    },
+    {
+      "phase": "COMPLETED",
+      "ts": 1790326671000,
+      "message": "completed"
+    }
+  ],
+  "report": {
+    "steady_tps": 23092.7,
+    "verify_passed": true,
+    "rto_ms": null,
+    "rpo_data_rows": 0.0
+  },
+  "source_yaml_path": "/home/blackhole/project/go/src/github.com/habench/generated/compare/sysbench-stress/sysbench-tidb-stress-64-8h.yaml",
+  "_rewrite_product": "TiDB",
+  "_rewrite_db_version": "TiDB-v8.5.0"
+}

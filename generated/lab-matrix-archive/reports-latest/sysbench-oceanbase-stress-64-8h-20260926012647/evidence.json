@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "exported_at": "2026-09-29T15:10:55.394945+08:00",
+  "tool": "habench",
+  "run_id": "sysbench-oceanbase-stress-64-8h-20260926012647",
+  "source_ref": "generated/compare/sysbench-stress/sysbench-oceanbase-stress-64-8h.yaml",
+  "experiment_name": "sysbench-oceanbase-stress-64-8h",
+  "benchmark_scenario": "Sysbench OLTP（mixed OLTP） · 压力",
+  "test_kind": "stress",
+  "driver_type": "sysbench",
+  "phase": "COMPLETED",
+  "test_started_at": "2026-09-26 01:31:47 +0800",
+  "test_ended_at": "2026-09-26 09:31:47 +0800",
+  "test_time_display": "2026-09-26 01:31:47 +0800 ~ 2026-09-26 09:31:47 +0800",
+  "test_time_source": "timeline",
+  "scenario": {
+    "label": "Sysbench OLTP（mixed OLTP） · 压力",
+    "test_kind": "stress",
+    "driver_type": "sysbench",
+    "chaos_enabled": false,
+    "primary_metric": "tps",
+    "primary_metric_note": ""
+  },
+  "hardware": {
+    "database_name": "OceanBase",
+    "database_version": "OceanBase 4.5.0.0",
+    "database_version_source": "evidence",
+    "nodes": [],
+    "node_count": 0
+  },
+  "client": {
+    "database_name": "OceanBase",
+    "database_version": "OceanBase 4.5.0.0",
+    "database_version_source": "evidence",
+    "connection_strategy": "round-robin",
+    "jdbc_url": "jdbc:mysql://10.110.105.75:2881/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&cachePrepStmts=true&prepStmtCacheSize=256&prepStmtCacheSqlLimit=2048&rewriteBatchedStatements=true&useUnicode=true&characterEncoding=utf-8&connectTimeout=2000&socketTimeout=120000",
+    "jdbc_driver_class": "com.mysql.cj.jdbc.Driver",
+    "jdbc_maven_coordinate": "mysql:mysql-connector-java:8.0.23",
+    "jdbc_group_id": "mysql",
+    "jdbc_artifact_id": "mysql-connector-java",
+    "jdbc_driver_version": "8.0.23",
+    "jdbc_protocol": "jdbc:mysql",
+    "jdbc_note": "",
+    "jdbc_version_source": "pom.xml"
+  },
+  "performance": {
+    "steady_tps": 10486.0,
+    "tps_avg": 10663.153555555555,
+    "tps_max": 10663.2,
+    "tps_min": 10663.2,
+    "tps_success_avg": null,
+    "tps_success_max": null,
+    "tpmc_avg": null,
+    "tpmc_max": null,
+    "tpmc_success_avg": null,
+    "tpmc_overall": null,
+    "failed_transactions_driver": null,
+    "failed_transactions_measurement": null,
+    "statement_latency": {
+      "statement_count": 9,
+      "top_statements": [
+        {
+          "statement_type": "—",
+          "count": 93385093,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "INSERT INTO sbtest? (id, k, c, pad) VALUES (?, ?, ?, ?)"
+        },
+        {
+          "statement_type": "—",
+          "count": 15563818,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "SELECT DISTINCT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "—",
+          "count": 15572234,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ? ORDER BY c"
+        },
+        {
+          "statement_type": "—",
+          "count": 15564657,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "SELECT SUM(k) FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "—",
+          "count": 46708174,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET c = ? WHERE id = ?"
+        },
+        {
+          "statement_type": "—",
+          "count": 31139472,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "SELECT c FROM sbtest? WHERE id = ?"
+        },
+        {
+          "statement_type": "—",
+          "count": 46699055,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "—",
+          "count": 46696486,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET k = k + 1 WHERE id = ?"
+        },
+        {
+          "statement_type": "—",
+          "count": 46707260,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "DELETE FROM sbtest? WHERE id = ?"
+        }
+      ],
+      "sql_ops_avg": null,
+      "sql_ops_max": null,
+      "sql_lat_max_avg_ms": null,
+      "sql_lat_max_peak_ms": null
+    }
+  },
+  "ha": {
+    "enabled": false,
+    "fault_type": "",
+    "chaos_mode": "noop",
+    "chaos_scenario": "",
+    "rto_ms": null,
+    "rto_worst_ms": null,
+    "node_restart_ms": null,
+    "cycle_rto_ms": [],
+    "cycle_node_restart_ms": [],
+    "rpo_requests": 0,
+    "rpo_data_rows": 0.0,
+    "rpo_window": "",
+    "accounted_inserts": 0,
+    "verify_passed": true,
+    "verify_message": "",
+    "insert_ha_verify": false
+  }
+}

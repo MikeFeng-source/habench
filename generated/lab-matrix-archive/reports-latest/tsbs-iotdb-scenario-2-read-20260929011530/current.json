@@ -1,0 +1,88 @@
+{
+  "experiment_id": "tsbs-iotdb-scenario-2-read-20260929011530",
+  "name": "tsbs-iotdb-scenario-2-read",
+  "driver_type": "tsbs",
+  "phase": "COMPLETED",
+  "test_kind": "stress",
+  "steady_tps": 9638.2,
+  "chaos_enabled": false,
+  "insert_ha_verify": false,
+  "environment": {
+    "connection_strategy": "failover",
+    "connections": [
+      {
+        "name": "db-n1",
+        "url": "jdbc:iotdb://10.110.105.75:6667?sql_dialect=table",
+        "driver": "org.apache.iotdb.jdbc.IoTDBDriver",
+        "user": "root",
+        "password": "root",
+        "role": "primary",
+        "failover": "on-error"
+      },
+      {
+        "name": "db-n2",
+        "url": "jdbc:iotdb://10.110.105.76:6667?sql_dialect=table",
+        "driver": "org.apache.iotdb.jdbc.IoTDBDriver",
+        "user": "root",
+        "password": "root",
+        "role": "standby",
+        "failover": "on-error"
+      },
+      {
+        "name": "db-n3",
+        "url": "jdbc:iotdb://10.110.105.77:6667?sql_dialect=table",
+        "driver": "org.apache.iotdb.jdbc.IoTDBDriver",
+        "user": "root",
+        "password": "root",
+        "role": "standby",
+        "failover": "on-error"
+      }
+    ],
+    "chaos": {
+      "enabled": false,
+      "mode": "noop"
+    }
+  },
+  "governor": {
+    "enabled": false,
+    "targetTps": 0
+  },
+  "workload": {
+    "driver_type": "tsbs",
+    "workers": 10,
+    "tsbs_target": "iotdb",
+    "use_case": "cpu-only",
+    "run_queries": true,
+    "phases": {
+      "load_duration_sec": 0,
+      "warming_up_sec": 60,
+      "steady_sec": 300
+    }
+  },
+  "timeline": [
+    {
+      "phase": "CREATED",
+      "ts": 1790615730000,
+      "message": "offline rewrite"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1790615790000,
+      "message": "steady"
+    },
+    {
+      "phase": "COMPLETED",
+      "ts": 1790616090000,
+      "message": "completed"
+    }
+  ],
+  "report": {
+    "steady_tps": 9638.2,
+    "verify_passed": true,
+    "rto_ms": null,
+    "rpo_data_rows": 0.0
+  },
+  "source_yaml_path": "/home/blackhole/project/go/src/github.com/habench/generated/compare/tsbs-scenarios/tsbs-iotdb-scenario-2-read.yaml",
+  "_rewrite_product": "IoTDB",
+  "_rewrite_db_version": "Apache IoTDB 2.0.10"
+}

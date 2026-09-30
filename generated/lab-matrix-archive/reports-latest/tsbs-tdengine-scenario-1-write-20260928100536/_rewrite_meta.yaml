@@ -1,0 +1,4 @@
+database:
+  name: TDengine
+  version: TDengine 3.3.6.13
+  version_source: evidence

@@ -11,7 +11,21 @@ if [[ -f "${REPO_ROOT}/scripts/check-java.sh" ]]; then
     . "${REPO_ROOT}/scripts/check-java.sh"
     hab_require_java 11 || exit 1
 fi
+# Prefer OpenJDK 17 when present — Java 25 ProcessBuilder has spawned "exec spawn helper"
+# failures for python3/report on some lab hosts.
+if [[ -z "${HAB_JAVA_FORCE:-}" ]]; then
+  for cand in \
+      /usr/lib/jvm/java-17-openjdk-amd64/bin/java \
+      /usr/lib/jvm/java-17-openjdk/bin/java \
+      /usr/lib/jvm/java-11-openjdk-amd64/bin/java; do
+    if [[ -x "${cand}" ]]; then
+      export HAB_JAVA="${cand}"
+      break
+    fi
+  done
+fi
 JAVA_BIN="${HAB_JAVA:-java}"
+echo "Using Java: ${JAVA_BIN} ($("${JAVA_BIN}" -version 2>&1 | head -1))"
 
 if [ $# -lt 1 ] ; then
     echo "usage: $(basename $0) EXPERIMENT_YAML" >&2
@@ -135,5 +149,13 @@ if [ -n "${REPORT_SCRIPT}" ] && [ -f "${REPORT_SCRIPT}" ]; then
     JAVA_REPORT_ARGS=(-Dhabench.report.script="${REPORT_SCRIPT}")
 fi
 
-"${JAVA_BIN}" -Dhabench.run.dir="${SCRIPT_DIR}" "${JAVA_REPORT_ARGS[@]}" -cp "$myCP" \
-    com.github.habench.Habench --experiment "${EXPERIMENT_ABS}"
+# Heap default: raise for large TSBS loads. Note: "Requested array size exceeds VM limit"
+# is NOT fixed by -Xmx alone (Java array hard cap ~2GB); UiIngest + SQL fingerprinting
+# bound that path. Override with HABENCH_JAVA_OPTS.
+DEFAULT_JAVA_OPTS="-Xms512m -Xmx4g"
+JAVA_OPTS="${HABENCH_JAVA_OPTS:-${DEFAULT_JAVA_OPTS}}"
+# shellcheck disable=SC2206
+JAVA_OPTS_ARR=( ${JAVA_OPTS} )
+
+"${JAVA_BIN}" "${JAVA_OPTS_ARR[@]}" -Dhabench.run.dir="${SCRIPT_DIR}" "${JAVA_REPORT_ARGS[@]}" \
+    -cp "$myCP" com.github.habench.Habench --experiment "${EXPERIMENT_ABS}"

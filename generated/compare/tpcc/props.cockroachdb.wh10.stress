@@ -1,10 +1,11 @@
 # Compare-suite TPC-C STRESS props — think/keying=0 (no client pacing)
+# Regenerated 2026-09-29 for CRDB A2 retest (license refresh)
 # Used by generated/compare/tpcc/*.yaml (path relative to target/run)
 db=postgres
 driver=org.postgresql.Driver
 application=Generic
-conn=jdbc:postgresql://10.110.105.75:26367,10.110.105.76:26368,10.110.105.77:26369/defaultdb?sslmode=disable
-user=root
+conn=jdbc:postgresql://10.110.105.75:26367,10.110.105.76:26368,10.110.105.77:26369/defaultdb?sslmode=disable&connectTimeout=2&loginTimeout=2&socketTimeout=300
+user=habench
 password=
 uiEnabled=false
 uiPort=8080

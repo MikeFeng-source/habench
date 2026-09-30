@@ -1,0 +1,4 @@
+suite=a5
+batch_dir=/data/fyx/habench/generated/batch/a-a5-20260924-074136
+failures=0
+compare=/data/fyx/habench/generated/reports/compare-a-a5-20260924-161937

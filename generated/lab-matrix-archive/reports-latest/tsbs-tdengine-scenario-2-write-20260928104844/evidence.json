@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "exported_at": "2026-09-29T15:10:56.464685+08:00",
+  "tool": "habench",
+  "run_id": "tsbs-tdengine-scenario-2-write-20260928104844",
+  "source_ref": "generated/compare/tsbs-scenarios/tsbs-tdengine-scenario-2-write.yaml",
+  "experiment_name": "tsbs-tdengine-scenario-2-write",
+  "benchmark_scenario": "TSBS 时序写入（cpu-only）· 压力",
+  "test_kind": "stress",
+  "driver_type": "tsbs",
+  "phase": "COMPLETED",
+  "test_started_at": "2026-09-28 10:49:44 +0800",
+  "test_ended_at": "2026-09-28 10:54:44 +0800",
+  "test_time_display": "2026-09-28 10:49:44 +0800 ~ 2026-09-28 10:54:44 +0800",
+  "test_time_source": "timeline",
+  "scenario": {
+    "label": "TSBS 时序写入（cpu-only）· 压力",
+    "test_kind": "stress",
+    "driver_type": "tsbs",
+    "chaos_enabled": false,
+    "primary_metric": "rows_per_sec",
+    "primary_metric_note": "TSBS rows/s (not OLTP transaction TPS); SQL ops often << rows/s under batch writes"
+  },
+  "hardware": {
+    "database_name": "TDengine",
+    "database_version": "TDengine 3.3.6.13",
+    "database_version_source": "evidence",
+    "nodes": [],
+    "node_count": 0
+  },
+  "client": {
+    "database_name": "TDengine",
+    "database_version": "TDengine 3.3.6.13",
+    "database_version_source": "evidence",
+    "connection_strategy": "failover",
+    "jdbc_url": "jdbc:TAOS-RS://10.110.105.75:6042/",
+    "jdbc_driver_class": "com.taosdata.jdbc.rs.RestfulDriver",
+    "jdbc_maven_coordinate": "com.taosdata.jdbc:taos-jdbcdriver:3.2.11",
+    "jdbc_group_id": "com.taosdata.jdbc",
+    "jdbc_artifact_id": "taos-jdbcdriver",
+    "jdbc_driver_version": "3.2.11",
+    "jdbc_protocol": "jdbc:TAOS-RS",
+    "jdbc_note": "",
+    "jdbc_version_source": "pom.xml"
+  },
+  "performance": {
+    "steady_tps": 23017.9,
+    "tps_avg": 22976.46618357488,
+    "tps_max": 23369.6,
+    "tps_min": 22976.5,
+    "tps_success_avg": null,
+    "tps_success_max": null,
+    "tpmc_avg": null,
+    "tpmc_max": null,
+    "tpmc_success_avg": null,
+    "tpmc_overall": null,
+    "failed_transactions_driver": null,
+    "failed_transactions_measurement": null,
+    "statement_latency": {
+      "statement_count": 15,
+      "top_statements": [
+        {
+          "statement_type": "—",
+          "count": 346,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "INSERT INTO host_194 VALUES (?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?..."
+        },
+        {
+          "statement_type": "—",
+          "count": 1,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "CREATE DATABASE IF NOT EXISTS benchmark KEEP ? PRECISION ?"
+        },
+        {
+          "statement_type": "—",
+          "count": 1,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "CREATE TABLE IF NOT EXISTS host_1 USING cpu (hostname,region,datacenter,rack,os,arch,team,service,service_version,service_environment) TAGS (?,?,?,?,?,?,?,?,..."
+        },
+        {
+          "statement_type": "—",
+          "count": 1,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "CREATE TABLE IF NOT EXISTS host_4 USING cpu (hostname,region,datacenter,rack,os,arch,team,service,service_version,service_environment) TAGS (?,?,?,?,?,?,?,?,..."
+        },
+        {
+          "statement_type": "—",
+          "count": 1,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "CREATE TABLE IF NOT EXISTS host_6 USING cpu (hostname,region,datacenter,rack,os,arch,team,service,service_version,service_environment) TAGS (?,?,?,?,?,?,?,?,..."
+        },
+        {
+          "statement_type": "—",
+          "count": 1,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "CREATE TABLE IF NOT EXISTS host_0 USING cpu (hostname,region,datacenter,rack,os,arch,team,service,service_version,service_environment) TAGS (?,?,?,?,?,?,?,?,..."
+        },
+        {
+          "statement_type": "—",
+          "count": 1,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "CREATE TABLE IF NOT EXISTS host_2 USING cpu (hostname,region,datacenter,rack,os,arch,team,service,service_version,service_environment) TAGS (?,?,?,?,?,?,?,?,..."
+        },
+        {
+          "statement_type": "—",
+          "count": 1,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "CREATE TABLE IF NOT EXISTS host_9 USING cpu (hostname,region,datacenter,rack,os,arch,team,service,service_version,service_environment) TAGS (?,?,?,?,?,?,?,?,..."
+        },
+        {
+          "statement_type": "—",
+          "count": 1,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "CREATE TABLE IF NOT EXISTS host_5 USING cpu (hostname,region,datacenter,rack,os,arch,team,service,service_version,service_environment) TAGS (?,?,?,?,?,?,?,?,..."
+        },
+        {
+          "statement_type": "—",
+          "count": 1,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "CREATE TABLE IF NOT EXISTS host_7 USING cpu (hostname,region,datacenter,rack,os,arch,team,service,service_version,service_environment) TAGS (?,?,?,?,?,?,?,?,..."
+        },
+        {
+          "statement_type": "—",
+          "count": 1,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "CREATE TABLE IF NOT EXISTS host_3 USING cpu (hostname,region,datacenter,rack,os,arch,team,service,service_version,service_environment) TAGS (?,?,?,?,?,?,?,?,..."
+        },
+        {
+          "statement_type": "—",
+          "count": 346,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "INSERT INTO host_6 VALUES (?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?..."
+        },
+        {
+          "statement_type": "—",
+          "count": 346,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "INSERT INTO host_1 VALUES (?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?..."
+        },
+        {
+          "statement_type": "—",
+          "count": 346,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "INSERT INTO host_0 VALUES (?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?..."
+        },
+        {
+          "statement_type": "—",
+          "count": 346,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "INSERT INTO host_2 VALUES (?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?,?,?,?)(?,?,?,?,?,?,?,?..."
+        }
+      ],
+      "sql_ops_avg": null,
+      "sql_ops_max": null,
+      "sql_lat_max_avg_ms": null,
+      "sql_lat_max_peak_ms": null
+    }
+  },
+  "ha": {
+    "enabled": false,
+    "fault_type": "",
+    "chaos_mode": "noop",
+    "chaos_scenario": "",
+    "rto_ms": null,
+    "rto_worst_ms": null,
+    "node_restart_ms": null,
+    "cycle_rto_ms": [],
+    "cycle_node_restart_ms": [],
+    "rpo_requests": 0,
+    "rpo_data_rows": 0.0,
+    "rpo_window": "",
+    "accounted_inserts": 0,
+    "verify_passed": true,
+    "verify_message": "",
+    "insert_ha_verify": false
+  }
+}

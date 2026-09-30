@@ -19,6 +19,16 @@ from typing import Any, Dict, List, Optional, Tuple
 SCHEMA_VERSION = 1
 TZ_LOCAL = timezone(timedelta(hours=8))
 
+try:
+    from db_client_meta import build_client_meta, find_repo_root, normalize_product_name
+except ImportError:  # pragma: no cover
+    import sys
+
+    _here = Path(__file__).resolve().parent
+    if str(_here) not in sys.path:
+        sys.path.insert(0, str(_here))
+    from db_client_meta import build_client_meta, find_repo_root, normalize_product_name
+
 _FAULT_TYPE_RE = re.compile(r"^\s*#\s*fault_type:\s*(\S+)", re.M | re.I)
 
 
@@ -29,6 +39,96 @@ def num(v: Any, default: float = -1.0) -> float:
         return float(v)
     except (TypeError, ValueError):
         return default
+
+
+def fmt_ts(ms: Any) -> str:
+    try:
+        t = int(float(ms))
+    except (TypeError, ValueError):
+        return "—"
+    if t <= 0:
+        return "—"
+    if t < 1_000_000_000_000:
+        t *= 1000
+    dt = datetime.fromtimestamp(t / 1000.0, TZ_LOCAL)
+    return dt.strftime("%Y-%m-%d %H:%M:%S %z")
+
+
+def parse_run_id_datetime(run_id: str) -> Optional[datetime]:
+    """Parse trailing YYYYMMDDHHmmss from experiment / run id."""
+    m = re.search(r"(?<!\d)(\d{14})$", str(run_id or "").strip())
+    if not m:
+        return None
+    try:
+        return datetime.strptime(m.group(1), "%Y%m%d%H%M%S").replace(tzinfo=TZ_LOCAL)
+    except ValueError:
+        return None
+
+
+def resolve_experiment_test_window(exp: dict) -> Dict[str, Any]:
+    """Wall-clock test window for distinguishing same-scene reruns.
+
+    Priority: timeline (STEADY→COMPLETED preferred) → run_id timestamp.
+    Never use report generation time as the test time.
+    """
+    timeline = exp.get("timeline") or []
+    start_ms: Optional[float] = None
+    end_ms: Optional[float] = None
+    steady_ms: Optional[float] = None
+    completed_ms: Optional[float] = None
+    for ev in timeline:
+        if not isinstance(ev, dict):
+            continue
+        try:
+            ts = float(ev.get("ts") or 0)
+        except (TypeError, ValueError):
+            continue
+        if ts <= 0:
+            continue
+        if start_ms is None or ts < start_ms:
+            start_ms = ts
+        if end_ms is None or ts > end_ms:
+            end_ms = ts
+        phase = str(ev.get("phase") or "").upper()
+        if phase == "STEADY" and (steady_ms is None or ts < steady_ms):
+            steady_ms = ts
+        if phase in ("COMPLETED", "INTERRUPTED") and (
+            completed_ms is None or ts > completed_ms
+        ):
+            completed_ms = ts
+
+    source = ""
+    win_start: Optional[float] = None
+    win_end: Optional[float] = None
+    if steady_ms is not None or completed_ms is not None or start_ms is not None:
+        source = "timeline"
+        win_start = steady_ms if steady_ms is not None else start_ms
+        win_end = completed_ms if completed_ms is not None else end_ms
+    if win_start is None:
+        rid = str(exp.get("experiment_id") or exp.get("name") or "")
+        dt = parse_run_id_datetime(rid)
+        if dt is not None:
+            source = "run_id"
+            win_start = dt.timestamp() * 1000.0
+            win_end = win_start
+
+    started = fmt_ts(win_start) if win_start is not None else "—"
+    ended = fmt_ts(win_end) if win_end is not None else "—"
+    if started == "—" and ended == "—":
+        display = "—"
+    elif ended in ("—", started):
+        display = started
+    else:
+        display = f"{started} ~ {ended}"
+
+    return {
+        "started": started,
+        "ended": ended,
+        "display": display,
+        "source": source or "unknown",
+        "started_ms": win_start,
+        "ended_ms": win_end,
+    }
 
 
 def repo_relative(path: str, repo_root: Optional[Path] = None) -> str:
@@ -216,9 +316,25 @@ def extract_hardware_block(meta: dict) -> Dict[str, Any]:
     return {
         "database_name": db.get("name") or "",
         "database_version": db.get("version") or "",
+        "database_version_source": db.get("version_source") or "",
         "nodes": nodes,
         "node_count": len(nodes),
     }
+
+
+def extract_client_block(meta: dict, exp: dict, repo_root: Optional[Path] = None) -> Dict[str, Any]:
+    """JDBC / HTTP client metadata for evidence.json."""
+    if isinstance(meta.get("_client"), dict) and meta["_client"]:
+        return dict(meta["_client"])
+    db = meta.get("database") or {}
+    product = normalize_product_name(str(db.get("name") or "")) or str(db.get("name") or "")
+    return build_client_meta(
+        product,
+        exp.get("environment") or {},
+        db_version=str(db.get("version") or ""),
+        version_source=str(db.get("version_source") or ""),
+        repo_root=repo_root or find_repo_root(),
+    )
 
 
 def build_evidence(
@@ -242,6 +358,19 @@ def build_evidence(
     name = str(exp.get("name") or exp_id)
     yaml_path = experiment_yaml or str(exp.get("source_yaml_path") or "")
     source_ref = repo_relative(yaml_path, repo_root) if yaml_path else ""
+    root = repo_root or find_repo_root()
+    client = extract_client_block(meta, exp, repo_root=root)
+    # Keep hardware.database_* aligned with client block.
+    hw = extract_hardware_block(meta)
+    if client.get("database_name") and not hw.get("database_name"):
+        hw["database_name"] = client["database_name"]
+    if client.get("database_version"):
+        hw["database_version"] = client["database_version"]
+    if client.get("database_version_source"):
+        hw["database_version_source"] = client.get("database_version_source")
+    tw = meta.get("_test_window") if isinstance(meta.get("_test_window"), dict) else None
+    if not tw or not tw.get("display") or tw.get("display") == "—":
+        tw = resolve_experiment_test_window(exp)
 
     return {
         "schema_version": SCHEMA_VERSION,
@@ -254,7 +383,30 @@ def build_evidence(
         "test_kind": str(exp.get("test_kind") or ""),
         "driver_type": str(exp.get("driver_type") or workload.get("driver_type") or ""),
         "phase": str(exp.get("phase") or ""),
-        "hardware": extract_hardware_block(meta),
+        "test_started_at": tw.get("started") or "—",
+        "test_ended_at": tw.get("ended") or "—",
+        "test_time_display": tw.get("display") or "—",
+        "test_time_source": tw.get("source") or "unknown",
+        "scenario": {
+            "label": benchmark_scenario_label(exp, workload),
+            "test_kind": str(exp.get("test_kind") or ""),
+            "driver_type": str(exp.get("driver_type") or workload.get("driver_type") or ""),
+            "chaos_enabled": bool(exp.get("chaos_enabled")),
+            "primary_metric": (
+                "rows_per_sec"
+                if str(exp.get("driver_type") or workload.get("driver_type") or "").lower()
+                == "tsbs"
+                else "tps"
+            ),
+            "primary_metric_note": (
+                "TSBS rows/s (not OLTP transaction TPS); SQL ops often << rows/s under batch writes"
+                if str(exp.get("driver_type") or workload.get("driver_type") or "").lower()
+                == "tsbs"
+                else ""
+            ),
+        },
+        "hardware": hw,
+        "client": client,
         "performance": {
             "steady_tps": num(exp.get("steady_tps") or (exp.get("report") or {}).get("steady_tps"), 0),
             "tps_avg": tps_stats.get("avg"),

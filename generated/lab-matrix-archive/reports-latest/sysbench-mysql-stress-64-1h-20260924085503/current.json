@@ -1,0 +1,85 @@
+{
+  "experiment_id": "sysbench-mysql-stress-64-1h-20260924085503",
+  "name": "sysbench-mysql-stress-64-1h",
+  "driver_type": "sysbench",
+  "phase": "COMPLETED",
+  "test_kind": "stress",
+  "steady_tps": 51495.2,
+  "chaos_enabled": false,
+  "insert_ha_verify": false,
+  "environment": {
+    "connection_strategy": "failover",
+    "connections": [
+      {
+        "name": "db-n1",
+        "url": "jdbc:mysql://10.110.105.75:3306/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&cachePrepStmts=true&prepStmtCacheSize=256&prepStmtCacheSqlLimit=2048&rewriteBatchedStatements=true&connectTimeout=2000&socketTimeout=120000",
+        "driver": "com.mysql.cj.jdbc.Driver",
+        "user": "root",
+        "password": "root",
+        "role": "primary",
+        "failover": "on-error"
+      }
+    ],
+    "chaos": {
+      "enabled": false,
+      "mode": "noop",
+      "sshUser": "root",
+      "sshPort": 2233
+    }
+  },
+  "governor": {
+    "enabled": false,
+    "targetTps": 0
+  },
+  "workload": {
+    "driver_type": "sysbench",
+    "threads": 64,
+    "tables": 4,
+    "table_size": 10000,
+    "table_prefix": "sbtest",
+    "recreate_schema": true,
+    "mix": {
+      "pointSelect": 10,
+      "simpleRange": 15,
+      "sumRange": 5,
+      "orderRange": 5,
+      "distinctRange": 5,
+      "indexUpdate": 15,
+      "nonIndexUpdate": 15,
+      "delete": 15,
+      "insert": 15
+    },
+    "mix_summary": "mixed OLTP",
+    "phases": {
+      "load_duration_sec": 0,
+      "warming_up_sec": 120,
+      "steady_sec": 3450
+    }
+  },
+  "timeline": [
+    {
+      "phase": "CREATED",
+      "ts": 1790211303000,
+      "message": "offline rewrite"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1790211423000,
+      "message": "steady"
+    },
+    {
+      "phase": "COMPLETED",
+      "ts": 1790214873000,
+      "message": "completed"
+    }
+  ],
+  "report": {
+    "steady_tps": 51495.2,
+    "verify_passed": true,
+    "rto_ms": null,
+    "rpo_data_rows": 0.0
+  },
+  "source_yaml_path": "/home/blackhole/project/go/src/github.com/habench/generated/compare/sysbench-stress/sysbench-mysql-stress-64-1h.yaml",
+  "_rewrite_product": "MySQL",
+  "_rewrite_db_version": "8.0.41"
+}

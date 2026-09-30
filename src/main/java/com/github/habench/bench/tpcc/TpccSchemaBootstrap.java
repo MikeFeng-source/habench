@@ -35,6 +35,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import com.github.habench.bench.tpcc.loader.LoadData;
+import com.github.habench.bench.util.JdbcDdlSessionTimeouts;
+import com.github.habench.bench.util.JdbcSocketTimeouts;
 import com.github.habench.bench.util.PropertiesFileResolver;
 
 /**
@@ -80,9 +82,11 @@ public final class TpccSchemaBootstrap {
       }
     } else if (health.complete && (wantWh <= 0 || health.warehouses >= wantWh)) {
       log.info("TPC-C schema already present (warehouses={}, orders={}, customersWithoutOrders={}); "
-          + "skip prepareSchema",
+          + "skip data load, ensure indexes",
           Long.valueOf(health.warehouses), Long.valueOf(health.orders),
           Long.valueOf(health.customersWithoutOrders));
+      // Prior runs may have timed out mid-indexCreates; repair missing PKs/indexes without reload.
+      ensureIndexes(url, user, password);
       return;
     } else if (health.warehouses > 0) {
       log.warn("TPC-C data incomplete (warehouses={}, orders={}, customersWithoutOrders={}); "
@@ -113,8 +117,14 @@ public final class TpccSchemaBootstrap {
     }
     String driver = ini.getProperty("driver", "org.postgresql.Driver");
     Class.forName(driver);
-    try (Connection conn = DriverManager.getConnection(url, nullToEmpty(user), nullToEmpty(password))) {
+    String ddlUrl = JdbcSocketTimeouts.forDdl(url);
+    if (!ddlUrl.equals(url)) {
+      log.info("TPC-C DDL using raised socketTimeout (OLTP props must not abort indexCreates)");
+    }
+    try (Connection conn =
+        DriverManager.getConnection(ddlUrl, nullToEmpty(user), nullToEmpty(password))) {
       conn.setAutoCommit(true);
+      JdbcDdlSessionTimeouts.apply(conn, ddlUrl);
       runSqlResource(conn, "sql.common/tableCreates.sql");
       runSqlResource(conn, "sql.common/extraCommandsBeforeLoad.sql");
     }
@@ -133,8 +143,30 @@ public final class TpccSchemaBootstrap {
       jTPCCRandom.resetGlobal();
     }
 
-    try (Connection conn = DriverManager.getConnection(url, nullToEmpty(user), nullToEmpty(password))) {
+    // Abort if parallel load left incomplete warehouses (e.g. OB tenant OOM).
+    int wantWh = parsePositiveInt(ini.getProperty("warehouses"), 0);
+    LoadHealth after = inspectLoad(url, user, password);
+    if (wantWh > 0 && (after.warehouses < wantWh || !after.complete)) {
+      throw new IllegalStateException(String.format(
+          "TPC-C LoadData incomplete after workers finished (want warehouses=%d, got warehouses=%d, "
+              + "orders=%d, customersWithoutOrders=%d)",
+          Integer.valueOf(wantWh), Long.valueOf(after.warehouses), Long.valueOf(after.orders),
+          Long.valueOf(after.customersWithoutOrders)));
+    }
+
+    ensureIndexes(url, user, password);
+  }
+
+  /**
+   * Run {@code indexCreates.sql} with a DDL-oriented JDBC URL ({@code socketTimeout=0}) so large
+   * warehouse PK builds are not aborted by short OLTP timeouts in props.
+   */
+  static void ensureIndexes(String url, String user, String password) throws Exception {
+    String ddlUrl = JdbcSocketTimeouts.forDdl(url);
+    try (Connection conn =
+        DriverManager.getConnection(ddlUrl, nullToEmpty(user), nullToEmpty(password))) {
       conn.setAutoCommit(true);
+      JdbcDdlSessionTimeouts.apply(conn, ddlUrl);
       try {
         runSqlResource(conn, "sql.common/indexCreates.sql");
       } catch (Exception e) {
@@ -241,15 +273,32 @@ public final class TpccSchemaBootstrap {
   }
 
   private static void dropSchema(String url, String user, String password) throws Exception {
-    try (Connection conn = DriverManager.getConnection(url, nullToEmpty(user), nullToEmpty(password))) {
+    String ddlUrl = JdbcSocketTimeouts.forDdl(url);
+    try (Connection conn =
+        DriverManager.getConnection(ddlUrl, nullToEmpty(user), nullToEmpty(password))) {
       conn.setAutoCommit(true);
+      JdbcDdlSessionTimeouts.apply(conn, ddlUrl);
+      String indexDrops = indexDropsResource(url);
       try {
-        runSqlResource(conn, "sql.common/indexDrops.sql");
+        runSqlResource(conn, indexDrops);
       } catch (Exception e) {
-        log.warn("TPC-C index drop (best-effort): {}", e.getMessage());
+        log.warn("TPC-C index drop (best-effort, {}): {}", indexDrops, e.getMessage());
       }
       runSqlResource(conn, "sql.common/tableDrops.sql");
     }
+  }
+
+  private static String indexDropsResource(String url) {
+    if (url == null) {
+      return "sql.common/indexDrops.sql";
+    }
+    String lower = url.toLowerCase();
+    if (lower.startsWith("jdbc:mysql:")
+        || lower.startsWith("jdbc:mariadb:")
+        || lower.contains("jdbc:oceanbase:")) {
+      return "sql.common/indexDrops.mysql.sql";
+    }
+    return "sql.common/indexDrops.sql";
   }
 
   private static int parsePositiveInt(String raw, int defaultValue) {
@@ -279,9 +328,15 @@ public final class TpccSchemaBootstrap {
           stmt.execute(statement);
         } catch (Exception e) {
           String msg = e.getMessage() != null ? e.getMessage().toLowerCase() : "";
+          // Idempotent DDL: re-prepare / ensureIndexes after partial indexCreates.
           if (msg.contains("already exists")
               || msg.contains("duplicate")
-              || msg.contains("constraint") && msg.contains("exist")) {
+              || msg.contains("multiple primary key")
+              || msg.contains("doesn't exist")
+              || msg.contains("does not exist")
+              || msg.contains("check that column/key exists")
+              || msg.contains("unknown key")
+              || (msg.contains("constraint") && msg.contains("exist"))) {
             log.info("TPC-C SQL skip (already present): {}", statement.split("\n")[0]);
             continue;
           }

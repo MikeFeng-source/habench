@@ -1,0 +1,74 @@
+# Lab TDengine 3.x (75/76/77) TSBS write smoke — Restful JDBC via taosadapter :6042.
+# Native :6030 needs cluster FQDN (server75/76/worker77) from client host; Restful works remotely.
+#
+#   cd target/run
+#   ./runExperiment.sh ../../generated/lab/tsbs-tdengine-lab-write-smoke.yaml
+#
+experiment:
+  name: tsbs-tdengine-lab-write-smoke
+  driver:
+    type: tsbs
+    propertiesFile: props.tdengine.lab
+    tsbs:
+      target: TDengine
+      useCase: cpu-only
+      scale: 10
+      seed: 123
+      timestampStart: "2016-01-01T00:00:00Z"
+      timestampEnd: "2016-01-01T01:00:00Z"
+      logInterval: "10s"
+      orderQuantity: 10
+      columns: 10
+      insertType: insert
+      generateData: true
+      workers: 4
+      batchSize: 500
+      reportingPeriodSec: 5
+      doCreateDb: true
+      dbName: benchmark
+      user: root
+      password: taosdata
+      partition: false
+      runQueries: false
+  governor:
+    enabled: false
+  phases:
+    warmingUpSec: 0
+    steadySec: 30
+    postSteadySec: 5
+  chaos:
+    enabled: false
+    mode: noop
+  snapshot:
+    enabled: false
+  verify:
+    enabled: false
+  report:
+    enabled: true
+    collectHw: false
+    collectHostMetrics: false
+  connectionStrategy: failover
+  connectionRetries: 5
+  connectionRetryDelayMs: 1000
+  connections:
+    - name: td-n1
+      url: jdbc:TAOS-RS://10.110.105.75:6042/
+      driver: com.taosdata.jdbc.rs.RestfulDriver
+      user: root
+      password: taosdata
+      role: primary
+      failover: on-error
+    - name: td-n2
+      url: jdbc:TAOS-RS://10.110.105.76:6042/
+      driver: com.taosdata.jdbc.rs.RestfulDriver
+      user: root
+      password: taosdata
+      role: standby
+      failover: on-error
+    - name: td-n3
+      url: jdbc:TAOS-RS://10.110.105.77:6042/
+      driver: com.taosdata.jdbc.rs.RestfulDriver
+      user: root
+      password: taosdata
+      role: standby
+      failover: on-error

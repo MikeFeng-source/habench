@@ -49,7 +49,7 @@ cd target/run
 |------|------|------|-----|------|
 | **A3** | 50 | 1h | PostgreSQL / MySQL / TiDB | `tpcc-*-wh50-stress-1h.yaml` |
 | **A3** | 100 | 1h | PostgreSQL / MySQL / TiDB | `tpcc-*-wh100-stress-1h.yaml` |
-| **A4** | 100 | 1h | PostgreSQL / TiDB / OceanBase | 同上 + `tpcc-oceanbase-wh100-stress-1h.yaml` |
+| **A4** | 100 | 1h | **7 库**（PG/MySQL/TiDB/KaiwuDB/OB/CRDB/YB） | `tpcc-*-wh100-stress-1h.yaml` |
 
 配套 props：`props.<db>.wh50.stress` / `props.<db>.wh100.stress`（think/keying=0，`loadWorkers` 16/24，`sutThreads=80`）。
 

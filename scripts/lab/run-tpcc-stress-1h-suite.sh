@@ -4,9 +4,9 @@
 # Suites:
 #   a3-wh50   — PostgreSQL / MySQL / TiDB · wh=50 · 1h  (A3)
 #   a3-wh100  — PostgreSQL / MySQL / TiDB · wh=100 · 1h (A3)
-#   a4-wh100  — PostgreSQL / TiDB / OceanBase · wh=100 · 1h (A4)
+#   a4-wh100  — 7 DBs · wh=100 · 1h (A4)
 #   wh50      — a3-wh50 + OceanBase
-#   wh100     — a3-wh100 + OceanBase
+#   wh100     — a4-wh100 alias (7 DBs)
 #
 # Usage:
 #   ./scripts/lab/run-tpcc-stress-1h-suite.sh --suite a3-wh50
@@ -71,11 +71,15 @@ case "${SUITE}" in
       "TiDB|tpcc-tidb-wh100-stress-1h"
     )
     ;;
-  a4-wh100)
+  a4-wh100|wh100)
     JOBS=(
       "PostgreSQL|tpcc-postgresql-wh100-stress-1h"
+      "MySQL|tpcc-mysql-wh100-stress-1h"
       "TiDB|tpcc-tidb-wh100-stress-1h"
+      "KaiwuDB|tpcc-kaiwudb-wh100-stress-1h"
       "OceanBase|tpcc-oceanbase-wh100-stress-1h"
+      "CockroachDB|tpcc-cockroachdb-wh100-stress-1h"
+      "Yugabyte|tpcc-yugabyte-wh100-stress-1h"
     )
     ;;
   wh50)
@@ -84,14 +88,6 @@ case "${SUITE}" in
       "MySQL|tpcc-mysql-wh50-stress-1h"
       "TiDB|tpcc-tidb-wh50-stress-1h"
       "OceanBase|tpcc-oceanbase-wh50-stress-1h"
-    )
-    ;;
-  wh100)
-    JOBS=(
-      "PostgreSQL|tpcc-postgresql-wh100-stress-1h"
-      "MySQL|tpcc-mysql-wh100-stress-1h"
-      "TiDB|tpcc-tidb-wh100-stress-1h"
-      "OceanBase|tpcc-oceanbase-wh100-stress-1h"
     )
     ;;
   *)

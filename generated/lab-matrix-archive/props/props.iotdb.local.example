@@ -1,0 +1,9 @@
+# IoTDB JDBC properties for TSBS load (copy to props.iotdb.local).
+#
+# dbName in experiment YAML is applied via USE <db> during load/query.
+
+db=benchmark
+driver=org.apache.iotdb.jdbc.IoTDBDriver
+conn=jdbc:iotdb://127.0.0.1:6667/
+user=root
+password=***

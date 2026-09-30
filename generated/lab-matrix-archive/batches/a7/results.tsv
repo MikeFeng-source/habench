@@ -1,0 +1,16 @@
+KaiwuDB-s1-w|tsbs-kaiwudb-scenario-1-write|OK|rc=0|/data/fyx/habench/generated/reports/tsbs-kaiwudb-scenario-1-write-20260928065947
+KaiwuDB-s1-r|tsbs-kaiwudb-scenario-1-read|OK|rc=0|/data/fyx/habench/generated/reports/tsbs-kaiwudb-scenario-1-read-20260928085819
+KaiwuDB-s2-w|tsbs-kaiwudb-scenario-2-write|OK|rc=0|/data/fyx/habench/generated/reports/tsbs-kaiwudb-scenario-2-write-20260928091954
+KaiwuDB-s2-r|tsbs-kaiwudb-scenario-2-read|OK|rc=0|/data/fyx/habench/generated/reports/tsbs-kaiwudb-scenario-2-read-20260928094240
+TDengine-s1-w|tsbs-tdengine-scenario-1-write|OK|rc=0|/data/fyx/habench/generated/reports/tsbs-tdengine-scenario-1-write-20260928100536
+TDengine-s1-r|tsbs-tdengine-scenario-1-read|OK|rc=0|/data/fyx/habench/generated/reports/tsbs-tdengine-scenario-1-read-20260928102712
+TDengine-s2-w|tsbs-tdengine-scenario-2-write|OK|rc=0|/data/fyx/habench/generated/reports/tsbs-tdengine-scenario-2-write-20260928104844
+TDengine-s2-r|tsbs-tdengine-scenario-2-read|OK|rc=0|/data/fyx/habench/generated/reports/tsbs-tdengine-scenario-2-read-20260928111203
+IoTDB-s1-w|tsbs-iotdb-scenario-1-write|OK|rc=0|/data/fyx/habench/generated/reports/tsbs-iotdb-scenario-1-write-20260929000831
+IoTDB-s1-r|tsbs-iotdb-scenario-1-read|OK|rc=0|/data/fyx/habench/generated/reports/tsbs-iotdb-scenario-1-read-20260929003012
+IoTDB-s2-w|tsbs-iotdb-scenario-2-write|OK|rc=0|/data/fyx/habench/generated/reports/tsbs-iotdb-scenario-2-write-20260929005143
+IoTDB-s2-r|tsbs-iotdb-scenario-2-read|OK|rc=0|/data/fyx/habench/generated/reports/tsbs-iotdb-scenario-2-read-20260929011530
+InfluxDB-s1-w|tsbs-influxdb-scenario-1-write|OK|rc=0|/data/fyx/habench/generated/reports/tsbs-influxdb-scenario-1-write-20260929021548
+InfluxDB-s1-r|tsbs-influxdb-scenario-1-read|OK|rc=0|/data/fyx/habench/generated/reports/tsbs-influxdb-scenario-1-read-20260929023710
+InfluxDB-s2-w|tsbs-influxdb-scenario-2-write|OK|rc=0|/data/fyx/habench/generated/reports/tsbs-influxdb-scenario-2-write-20260929025829
+InfluxDB-s2-r|tsbs-influxdb-scenario-2-read|OK|rc=0|/data/fyx/habench/generated/reports/tsbs-influxdb-scenario-2-read-20260929032125

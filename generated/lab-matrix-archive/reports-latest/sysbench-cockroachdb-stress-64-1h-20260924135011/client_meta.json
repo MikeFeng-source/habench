@@ -1,0 +1,15 @@
+{
+  "database_name": "CockroachDB",
+  "database_version": "v25.4.3",
+  "database_version_source": "lab_matrix",
+  "connection_strategy": "multi-host",
+  "jdbc_url": "jdbc:postgresql://10.110.105.75:26367,10.110.105.76:26368,10.110.105.77:26369/defaultdb?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=2&loginTimeout=2&socketTimeout=30",
+  "jdbc_driver_class": "org.postgresql.Driver",
+  "jdbc_maven_coordinate": "org.postgresql:postgresql:42.7.1",
+  "jdbc_group_id": "org.postgresql",
+  "jdbc_artifact_id": "postgresql",
+  "jdbc_driver_version": "42.7.1",
+  "jdbc_protocol": "jdbc:postgresql",
+  "jdbc_note": "",
+  "jdbc_version_source": "pom.xml"
+}

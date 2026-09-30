@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Matrix A1–A5 one-click formal batch with per-suite cgroup limits.
+# Matrix A1–A6 one-click formal batch with per-suite cgroup limits.
 #
 # Applies OS-level CPU/memory caps on lab DB nodes before each suite, then runs
 # scripts/lab/run-a-suite.sh (stress, reports + compare).
 #
 # Cgroup profiles (per DB, per node):
-#   A1       → small-4c16g   (4C + 16GiB)
-#   A2/A3/A5 → medium-8c32g  (8C + 32GiB)
-#   A4       → large-16c64g  (16C + 64GiB)
+#   A1          → small-4c16g   (4C + 16GiB)
+#   A2/A3/A5/A6 → medium-8c32g  (8C + 32GiB)
+#   A4          → large-16c64g  (16C + 64GiB)
 #
 # Usage:
-#   ./scripts/lab/run-a-matrix-all.sh                         # A1→A5 serial
+#   ./scripts/lab/run-a-matrix-all.sh                         # A1→A6 serial
 #   ./scripts/lab/run-a-matrix-all.sh --install-cgroup --dry-run   # preview install only
 #   ./scripts/lab/run-a-matrix-all.sh --install-only               # install + setup, then exit
 #   ./scripts/lab/run-a-matrix-all.sh --suite a2              # single suite
@@ -50,7 +50,7 @@ APPLY_CGROUP=0
 FAIL_FAST=0
 SUITE_EXTRA=()
 
-ALL_SUITES=(a1 a2 a3 a4 a5)
+ALL_SUITES=(a1 a2 a3 a4 a5 a6)
 
 usage() {
   sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'
@@ -67,7 +67,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     --from)
       FROM_SUITE="${2:-}"
-      [[ -n "${FROM_SUITE}" ]] || { echo "ERROR: --from needs a1|a2|a3|a4|a5" >&2; exit 2; }
+      [[ -n "${FROM_SUITE}" ]] || { echo "ERROR: --from needs a1|a2|a3|a4|a5|a6" >&2; exit 2; }
       shift 2
       ;;
     --dry-run) DRY_RUN=1; SUITE_EXTRA+=(--dry-run); shift ;;
@@ -92,7 +92,7 @@ log() { printf '[%s] %s\n' "$(stamp)" "$*"; }
 suite_profile() {
   case "$1" in
     a1) printf '%s' "small-4c16g" ;;
-    a2|a3|a5) printf '%s' "medium-8c32g" ;;
+    a2|a3|a5|a6) printf '%s' "medium-8c32g" ;;
     a4) printf '%s' "large-16c64g" ;;
     *)
       echo "ERROR: unknown suite '$1'" >&2
@@ -104,9 +104,8 @@ suite_profile() {
 suite_dbs() {
   case "$1" in
     a1) printf '%s\n' postgresql mysql ;;
-    a2|a5) printf '%s\n' postgresql mysql tidb kaiwudb oceanbase cockroachdb yugabyte ;;
+    a2|a4|a5|a6) printf '%s\n' postgresql mysql tidb kaiwudb oceanbase cockroachdb yugabyte ;;
     a3) printf '%s\n' postgresql mysql tidb ;;
-    a4) printf '%s\n' postgresql tidb oceanbase ;;
     *)
       echo "ERROR: unknown suite '$1'" >&2
       return 2
@@ -118,15 +117,15 @@ resolve_suites() {
   local out=() s start=0
   case "${SUITE}" in
     all) out=("${ALL_SUITES[@]}") ;;
-    a1|a2|a3|a4|a5) out=("${SUITE}") ;;
+    a1|a2|a3|a4|a5|a6) out=("${SUITE}") ;;
     *)
-      echo "ERROR: unknown suite '${SUITE}' (a1|a2|a3|a4|a5|all)" >&2
+      echo "ERROR: unknown suite '${SUITE}' (a1|a2|a3|a4|a5|a6|all)" >&2
       exit 2
       ;;
   esac
   if [[ -n "${FROM_SUITE}" ]]; then
     case "${FROM_SUITE}" in
-      a1|a2|a3|a4|a5) ;;
+      a1|a2|a3|a4|a5|a6) ;;
       *)
         echo "ERROR: unknown --from '${FROM_SUITE}'" >&2
         exit 2

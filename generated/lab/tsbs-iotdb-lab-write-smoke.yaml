@@ -1,0 +1,74 @@
+# Lab IoTDB 2.x (75/76/77) TSBS write smoke — table dialect.
+# Cluster: 10.110.105.75/76/77:6667 (ConfigNode+DataNode Running).
+#
+#   cd target/run
+#   ./runExperiment.sh ../../generated/lab/tsbs-iotdb-lab-write-smoke.yaml
+#
+experiment:
+  name: tsbs-iotdb-lab-write-smoke
+  driver:
+    type: tsbs
+    propertiesFile: props.iotdb.lab
+    tsbs:
+      target: iotdb
+      useCase: cpu-only
+      scale: 10
+      seed: 123
+      timestampStart: "2016-01-01T00:00:00Z"
+      timestampEnd: "2016-01-01T01:00:00Z"
+      logInterval: "10s"
+      orderQuantity: 10
+      columns: 10
+      insertType: insert
+      generateData: true
+      workers: 4
+      batchSize: 500
+      reportingPeriodSec: 5
+      doCreateDb: true
+      dbName: benchmark
+      user: root
+      password: root
+      partition: false
+      runQueries: false
+  governor:
+    enabled: false
+  phases:
+    warmingUpSec: 0
+    steadySec: 30
+    postSteadySec: 5
+  chaos:
+    enabled: false
+    mode: noop
+  snapshot:
+    enabled: false
+  verify:
+    enabled: false
+  report:
+    enabled: true
+    collectHw: false
+    collectHostMetrics: false
+  connectionStrategy: failover
+  connectionRetries: 5
+  connectionRetryDelayMs: 1000
+  connections:
+    - name: iotdb-n1
+      url: jdbc:iotdb://10.110.105.75:6667?sql_dialect=table
+      driver: org.apache.iotdb.jdbc.IoTDBDriver
+      user: root
+      password: root
+      role: primary
+      failover: on-error
+    - name: iotdb-n2
+      url: jdbc:iotdb://10.110.105.76:6667?sql_dialect=table
+      driver: org.apache.iotdb.jdbc.IoTDBDriver
+      user: root
+      password: root
+      role: standby
+      failover: on-error
+    - name: iotdb-n3
+      url: jdbc:iotdb://10.110.105.77:6667?sql_dialect=table
+      driver: org.apache.iotdb.jdbc.IoTDBDriver
+      user: root
+      password: root
+      role: standby
+      failover: on-error

@@ -1,0 +1,85 @@
+{
+  "experiment_id": "sysbench-postgresql-stress-64-1h-20260924074138",
+  "name": "sysbench-postgresql-stress-64-1h",
+  "driver_type": "sysbench",
+  "phase": "COMPLETED",
+  "test_kind": "stress",
+  "steady_tps": 34178.2,
+  "chaos_enabled": false,
+  "insert_ha_verify": false,
+  "environment": {
+    "connection_strategy": "multi-host",
+    "connections": [
+      {
+        "name": "cluster",
+        "url": "jdbc:postgresql://10.110.105.75:5432/postgres?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=2&loginTimeout=2&socketTimeout=30",
+        "driver": "org.postgresql.Driver",
+        "user": "postgres",
+        "password": "postgres",
+        "role": "primary",
+        "failover": "on-error"
+      }
+    ],
+    "chaos": {
+      "enabled": false,
+      "mode": "noop",
+      "sshUser": "root",
+      "sshPort": 2233
+    }
+  },
+  "governor": {
+    "enabled": false,
+    "targetTps": 0
+  },
+  "workload": {
+    "driver_type": "sysbench",
+    "threads": 64,
+    "tables": 4,
+    "table_size": 10000,
+    "table_prefix": "sbtest",
+    "recreate_schema": true,
+    "mix": {
+      "pointSelect": 10,
+      "simpleRange": 15,
+      "sumRange": 5,
+      "orderRange": 5,
+      "distinctRange": 5,
+      "indexUpdate": 15,
+      "nonIndexUpdate": 15,
+      "delete": 15,
+      "insert": 15
+    },
+    "mix_summary": "mixed OLTP",
+    "phases": {
+      "load_duration_sec": 0,
+      "warming_up_sec": 120,
+      "steady_sec": 3450
+    }
+  },
+  "timeline": [
+    {
+      "phase": "CREATED",
+      "ts": 1790206898000,
+      "message": "offline rewrite"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1790207018000,
+      "message": "steady"
+    },
+    {
+      "phase": "COMPLETED",
+      "ts": 1790210468000,
+      "message": "completed"
+    }
+  ],
+  "report": {
+    "steady_tps": 34178.2,
+    "verify_passed": true,
+    "rto_ms": null,
+    "rpo_data_rows": 0.0
+  },
+  "source_yaml_path": "/home/blackhole/project/go/src/github.com/habench/generated/compare/sysbench-stress/sysbench-postgresql-stress-64-1h.yaml",
+  "_rewrite_product": "PostgreSQL",
+  "_rewrite_db_version": "16.4"
+}

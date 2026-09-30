@@ -22,6 +22,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,6 +32,7 @@ import org.apache.logging.log4j.Logger;
 
 import com.github.habench.metric.BenchmarkMetrics;
 import com.github.habench.metric.CollectingTimeSeriesStore;
+import com.github.habench.metric.JdbcStatementMetrics;
 import com.github.habench.ui.ApiAuthFilter;
 import com.github.habench.ui.JsonUtil;
 import com.github.habench.ui.UIServerHolder;
@@ -38,12 +40,23 @@ import com.github.habench.ui.UiServerConfig;
 
 /**
  * Pushes metrics + experiment state from a standalone experiment JVM to the UI process.
+ * <p>
+ * Ingest failures (including OOM while serializing) must never fail the experiment:
+ * catch {@link Throwable}, bound payload size, and keep the publisher soft-fail.
  */
 public final class UiIngestClient {
   private static final Logger log = LogManager.getLogger(UiIngestClient.class);
 
   public static final String ENV_UI_URL = "HABENCH_UI_URL";
   public static final String ENV_UI_INGEST = "HABENCH_UI_INGEST";
+
+  /** Soft cap on series points per flush (collector also self-caps). */
+  static final int MAX_SERIES_PER_FLUSH = 4_000;
+  /**
+   * Soft cap on JSON body chars. Java string/array hard limit is ~Integer.MAX_VALUE;
+   * stay well below so Gson cannot hit "Requested array size exceeds VM limit".
+   */
+  static final int MAX_JSON_CHARS = 8 * 1024 * 1024;
 
   private static final Object LOCK = new Object();
   private static volatile UiIngestClient instance;
@@ -113,8 +126,8 @@ public final class UiIngestClient {
     }
     try {
       postJson("/api/experiments/ingest", state);
-    } catch (Exception e) {
-      log.debug("UiIngestClient experiment ingest failed: {}", e.getMessage());
+    } catch (Throwable e) {
+      log.debug("UiIngestClient experiment ingest failed: {}", e.toString());
     }
   }
 
@@ -122,6 +135,12 @@ public final class UiIngestClient {
     running = true;
     publisherThread = new Thread(this::loop, "habench-ui-ingest");
     publisherThread.setDaemon(true);
+    publisherThread.setUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
+      @Override
+      public void uncaughtException(Thread t, Throwable e) {
+        log.warn("UiIngestClient publisher died (experiment continues): {}", e.toString());
+      }
+    });
     publisherThread.start();
   }
 
@@ -135,6 +154,7 @@ public final class UiIngestClient {
         Thread.currentThread().interrupt();
       }
     }
+    // Final flush is best-effort; never let ingest errors escape to ExperimentRunner.
     flushOnce();
   }
 
@@ -155,20 +175,52 @@ public final class UiIngestClient {
       long nowNanos = System.currentTimeMillis() * 1_000_000L;
       BenchmarkMetrics.flushToStore(collector, nowNanos);
       List<Map<String, Object>> series = collector.drain();
+      if (series.size() > MAX_SERIES_PER_FLUSH) {
+        series = new ArrayList<Map<String, Object>>(
+            series.subList(series.size() - MAX_SERIES_PER_FLUSH, series.size()));
+      }
       Map<String, Object> body = new LinkedHashMap<String, Object>();
       body.put("timestamp_nanos", Long.valueOf(nowNanos));
       body.put("mode", BenchmarkMetrics.getMode().name());
       body.put("snapshot", BenchmarkMetrics.snapshot());
-      body.put("statements", com.github.habench.metric.JdbcStatementMetrics.snapshotRows());
+      // Cap statement rows so fingerprint bugs cannot rebuild a multi-GB payload.
+      body.put("statements", JdbcStatementMetrics.snapshotRows());
       body.put("series", series);
       postJson("/api/metrics/ingest", body);
-    } catch (Exception e) {
-      log.debug("UiIngestClient metrics ingest failed: {}", e.getMessage());
+    } catch (Throwable e) {
+      // OutOfMemoryError is Error, not Exception — must catch Throwable.
+      log.warn("UiIngestClient metrics ingest failed (ignored): {}", e.toString());
+      try {
+        collector.drain();
+      } catch (Throwable ignored) {
+        // keep soft-fail
+      }
     }
   }
 
   private void postJson(String path, Object body) throws IOException, InterruptedException {
     String json = JsonUtil.toJson(body);
+    if (json != null && json.length() > MAX_JSON_CHARS) {
+      // Drop statements first (usually the bulk), keep snapshot + truncated series.
+      if (body instanceof Map) {
+        @SuppressWarnings("unchecked")
+        Map<String, Object> map = (Map<String, Object>) body;
+        map.put("statements", java.util.Collections.emptyList());
+        Object seriesObj = map.get("series");
+        if (seriesObj instanceof List && ((List<?>) seriesObj).size() > 64) {
+          @SuppressWarnings("unchecked")
+          List<Map<String, Object>> series = (List<Map<String, Object>>) seriesObj;
+          map.put("series", new ArrayList<Map<String, Object>>(
+              series.subList(Math.max(0, series.size() - 64), series.size())));
+        }
+        json = JsonUtil.toJson(map);
+      }
+      if (json != null && json.length() > MAX_JSON_CHARS) {
+        throw new IOException("metrics ingest payload too large (" + json.length()
+            + " chars); skipped");
+      }
+      log.warn("UiIngestClient truncated oversized metrics payload before POST");
+    }
     HttpRequest.Builder b = HttpRequest.newBuilder()
         .uri(URI.create(baseUrl + path))
         .timeout(Duration.ofSeconds(5))

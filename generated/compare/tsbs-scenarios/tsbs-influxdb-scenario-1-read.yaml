@@ -1,53 +1,59 @@
 # TSBS scenario 1 (read) — influxdb
-        # scale=100 window=2016-01-01T00:00:00Z → 2016-02-01T00:00:00Z
-        experiment:
-          name: tsbs-influxdb-scenario-1-read
-          driver:
-            type: tsbs
-            propertiesFile: props.influxdb.local
-            tsbs:
-              target: influxdb
-              useCase: cpu-only
-              scale: 100
-              seed: 123
-              timestampStart: "2016-01-01T00:00:00Z"
-              timestampEnd: "2016-02-01T00:00:00Z"
-              logInterval: "10s"
-              orderQuantity: 10
-              columns: 10
-              insertType: insert
-              generateData: true
-              workers: 10
-              batchSize: 1000
-              reportingPeriodSec: 10
-              doCreateDb: true
-              dbName: benchmark
-              user: ""
-              password: ""
-              partition: false
-
-runQueries: true
-queryType: single-groupby-1-1-1
-queryCount: 30
-          governor:
-            enabled: false
-          phases:
-            warmingUpSec: 60
-            steadySec: 300
-            postSteadySec: 30
-          chaos:
-            enabled: false
-            mode: noop
-          snapshot:
-            enabled: false
-          verify:
-            enabled: false
-          report:
-            enabled: true
-          connectionStrategy: failover
-          connections:
-            - name: db-n1
-              url: http://10.110.105.75:8181
-              user: ""
-              password: ""
-              role: primary
+# scale=100 window=2016-01-01T00:00:00Z → 2016-02-01T00:00:00Z
+# matrix: A7 formal (scenarios 1–2); regenerate via scripts/lab/generate_tsbs_scenarios.py
+experiment:
+  name: tsbs-influxdb-scenario-1-read
+  driver:
+    type: tsbs
+    propertiesFile: props.influxdb.local
+    tsbs:
+      target: influxdb
+      useCase: cpu-only
+      scale: 100
+      seed: 123
+      timestampStart: "2016-01-01T00:00:00Z"
+      timestampEnd: "2016-02-01T00:00:00Z"
+      logInterval: "10s"
+      orderQuantity: 10
+      columns: 10
+      insertType: insert
+      generateData: true
+      workers: 10
+      batchSize: 1000
+      reportingPeriodSec: 10
+      doCreateDb: true
+      dbName: benchmark
+      user: ""
+      password: apiv3_WRdQFxWid7rpTw_8NpMHY67T009JlxTgu0EkQ7y7EISnEjf4FQGNXT9wepj8HWjRyBcl4M-tl44DVy85JFV2lg
+      partition: false
+      runQueries: true
+      queryType: single-groupby-1-1-1
+      queryCount: 30
+  governor:
+    enabled: false
+  phases:
+    warmingUpSec: 60
+    steadySec: 300
+    postSteadySec: 30
+  chaos:
+    enabled: false
+    mode: noop
+  snapshot:
+    enabled: false
+  verify:
+    enabled: false
+  report:
+    enabled: true
+    collectHw: true
+    collectHostMetrics: true
+    hostSampleIntervalSec: 10
+  connectionStrategy: failover
+  connectionRetries: 5
+  connectionRetryDelayMs: 2000
+  connections:
+    - name: db-n1
+      url: http://10.110.105.75:8181
+      user: ""
+      password: apiv3_WRdQFxWid7rpTw_8NpMHY67T009JlxTgu0EkQ7y7EISnEjf4FQGNXT9wepj8HWjRyBcl4M-tl44DVy85JFV2lg
+      role: primary
+      failover: on-error

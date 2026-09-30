@@ -1,0 +1,5 @@
+db=benchmark
+driver=com.taosdata.jdbc.rs.RestfulDriver
+conn=jdbc:TAOS-RS://10.110.105.75:6042/
+user=root
+password=***

@@ -8,7 +8,7 @@
 #   a1   — TPC-C mock · PostgreSQL / MySQL
 #   a2   — TPC-C mock · 7 DBs
 #   a3   — TPC-C mock · PostgreSQL / MySQL / TiDB
-#   a4   — TPC-C mock · PostgreSQL / TiDB / OceanBase
+#   a4   — TPC-C mock · 7 DBs
 #   a5   — sysbench mock · 7 DBs
 #   all  — a2 + a5 (covers A1–A5 connectivity without TPC-C duplicates)
 #   full — a1,a2,a3,a4,a5 sequentially (with intentional overlap)
@@ -116,8 +116,12 @@ jobs_for_suite() {
     a4)
       JOBS=(
         "PostgreSQL|tpcc-postgresql-wh1-mock-1m"
+        "MySQL|tpcc-mysql-wh1-mock-1m"
         "TiDB|tpcc-tidb-wh1-mock-1m"
+        "KaiwuDB|tpcc-kaiwudb-wh1-mock-1m"
         "OceanBase|tpcc-oceanbase-wh1-mock-1m"
+        "CockroachDB|tpcc-cockroachdb-wh1-mock-1m"
+        "Yugabyte|tpcc-yugabyte-wh1-mock-1m"
       )
       ;;
     a5)

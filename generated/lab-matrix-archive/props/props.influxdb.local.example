@@ -1,0 +1,8 @@
+# InfluxDB 3.x SQL properties for TSBS load (copy to props.influxdb.local).
+#
+# password field carries the API token; load/query use /api/v3/query_sql.
+
+db=benchmark
+conn=http://127.0.0.1:8181
+user=
+password=***

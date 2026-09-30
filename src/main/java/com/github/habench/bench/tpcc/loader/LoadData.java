@@ -10,6 +10,8 @@ import java.util.Properties;
 
 
 import java.util.Formatter;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
@@ -53,6 +55,10 @@ public class LoadData {
 
   private static LoadDataWorker[] workers;
   private static Thread[] workerThreads;
+
+  /** Set when any worker hits a non-retryable load error; stops further job dispatch. */
+  private static final AtomicBoolean loadFailed = new AtomicBoolean(false);
+  private static final AtomicReference<Throwable> loadFailure = new AtomicReference<Throwable>();
 
   private static String[] argv;
 
@@ -124,17 +130,26 @@ public class LoadData {
     dbProps.setProperty("user", iniGetString("user"));
     dbProps.setProperty("password", iniGetString("password"));
 
+    /*
+     * Parse worker / warehouse counts before opening the pool so Hikari can
+     * size to loadWorkers (default max pool is 10 and will starve parallel load).
+     */
+    numWarehouses = iniGetInt("warehouses");
+    numWorkers = iniGetInt("loadWorkers", 4);
+    if (numWorkers < 1) {
+      numWorkers = 1;
+    }
+
     HikariConfig config = new HikariConfig();
     config.setJdbcUrl(db);
     config.setUsername(dbProps.getProperty("user"));
     config.setPassword(dbProps.getProperty("password"));
+    // One held connection per LoadDataWorker for the whole load; pool must cover all workers.
+    config.setMaximumPoolSize(numWorkers);
+    config.setMinimumIdle(Math.min(numWorkers, 4));
+    config.setConnectionTimeout(120_000L);
     HikariDataSource dataSource = new HikariDataSource(config);
 
-    /*
-     * Parse other vital information from the props file.
-     */
-    numWarehouses = iniGetInt("warehouses");
-    numWorkers = iniGetInt("loadWorkers", 4);
     LoadMetrics.init(numWarehouses, numWorkers);
     fileLocation = iniGetString("fileLocation");
     csvNullValue = iniGetString("csvNullValue", "NULL");
@@ -190,6 +205,9 @@ public class LoadData {
     /*
      * Create the number of requested workers and start them.
      */
+    loadFailed.set(false);
+    loadFailure.set(null);
+
     workers = new LoadDataWorker[numWorkers];
     workerThreads = new Thread[numWorkers];
     for (i = 0; i < numWorkers; i++) {
@@ -217,6 +235,13 @@ public class LoadData {
         log.error("ERROR: worker {} - {}", i, ie.getMessage());
         System.exit(4);
       }
+    }
+
+    if (loadFailed.get()) {
+      Throwable cause = loadFailure.get();
+      String detail = cause != null ? cause.getMessage() : "unknown";
+      log.error("TPC-C LoadData aborted: worker failure: {}", detail);
+      throw new IllegalStateException("TPC-C LoadData aborted: " + detail, cause);
     }
 
     /*
@@ -324,6 +349,9 @@ public class LoadData {
 
   public static LoadJob getNextJob() {
     synchronized (nextJobLock) {
+      if (loadFailed.get()) {
+        return null;
+      }
       /*
        * The first job we kick off is loading the ITEM table.
        */
@@ -403,6 +431,26 @@ public class LoadData {
 
   public static int getNumWarehouses() {
     return numWarehouses;
+  }
+
+  /**
+   * Called by {@link LoadDataWorker} on non-retryable failures so the load stops instead of
+   * producing a partial schema (e.g. OceanBase tenant memory limit).
+   */
+  public static void markWorkerFailed(Throwable error) {
+    if (error == null) {
+      return;
+    }
+    if (loadFailure.compareAndSet(null, error)) {
+      loadFailed.set(true);
+      log.error("TPC-C LoadData marking failed: {}", error.getMessage());
+    } else {
+      loadFailed.set(true);
+    }
+  }
+
+  public static boolean isLoadFailed() {
+    return loadFailed.get();
   }
 
   private static String iniGetString(String name) {

@@ -3,7 +3,7 @@
 db=tidb
 driver=com.mysql.cj.jdbc.Driver
 application=Generic
-conn=jdbc:mysql://10.110.105.75:4000/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&rewriteBatchedStatements=true&tcpKeepAlive=true&connectTimeout=2000&socketTimeout=30000
+conn=jdbc:mysql://10.110.105.75:4000/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&rewriteBatchedStatements=true&tcpKeepAlive=true&connectTimeout=2000&socketTimeout=300000
 user=root
 password=
 uiEnabled=false

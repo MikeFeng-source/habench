@@ -1,0 +1,36 @@
+{
+  "rows": [
+    {
+      "statement_type": "OTHER",
+      "count": 1,
+      "failed": 0,
+      "service_lat_ms": 106.0,
+      "rows_mean": 0.0,
+      "query": "CREATE TABLE IF NOT EXISTS cpu (hostname STRING TAG, region STRING TAG, datacenter STRING TAG, rack STRING TAG, os STRING TAG, arch STRING TAG, team STRING T..."
+    },
+    {
+      "statement_type": "INSERT",
+      "count": 5155,
+      "failed": 0,
+      "service_lat_ms": 102.9,
+      "rows_mean": 0.0,
+      "query": "INSERT INTO cpu(time,usage_user1,usage_system1,usage_idle1,usage_nice1,usage_iowait1,usage_irq1,usage_softirq1,usage_steal1,usage_guest1,usage_guest_nice1,ho..."
+    },
+    {
+      "statement_type": "OTHER",
+      "count": 1,
+      "failed": 0,
+      "service_lat_ms": 10.0,
+      "rows_mean": 0.0,
+      "query": "CREATE DATABASE IF NOT EXISTS benchmark"
+    },
+    {
+      "statement_type": "OTHER",
+      "count": 5157,
+      "failed": 0,
+      "service_lat_ms": 0.1,
+      "rows_mean": 0.0,
+      "query": "USE benchmark"
+    }
+  ]
+}

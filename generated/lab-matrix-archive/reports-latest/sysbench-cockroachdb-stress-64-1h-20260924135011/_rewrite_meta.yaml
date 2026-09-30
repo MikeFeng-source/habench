@@ -1,0 +1,4 @@
+database:
+  name: CockroachDB
+  version: v25.4.3
+  version_source: evidence

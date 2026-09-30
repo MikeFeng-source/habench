@@ -1,5 +1,6 @@
 # TSBS scenario 1 (write) — influxdb
 # scale=100 window=2016-01-01T00:00:00Z → 2016-02-01T00:00:00Z
+# matrix: A7 formal (scenarios 1–2); regenerate via scripts/lab/generate_tsbs_scenarios.py
 experiment:
   name: tsbs-influxdb-scenario-1-write
   driver:
@@ -23,7 +24,7 @@ experiment:
       doCreateDb: true
       dbName: benchmark
       user: ""
-      password: ""
+      password: apiv3_WRdQFxWid7rpTw_8NpMHY67T009JlxTgu0EkQ7y7EISnEjf4FQGNXT9wepj8HWjRyBcl4M-tl44DVy85JFV2lg
       partition: false
       runQueries: false
   governor:
@@ -41,10 +42,16 @@ experiment:
     enabled: false
   report:
     enabled: true
+    collectHw: true
+    collectHostMetrics: true
+    hostSampleIntervalSec: 10
   connectionStrategy: failover
+  connectionRetries: 5
+  connectionRetryDelayMs: 2000
   connections:
     - name: db-n1
       url: http://10.110.105.75:8181
       user: ""
-      password: ""
+      password: apiv3_WRdQFxWid7rpTw_8NpMHY67T009JlxTgu0EkQ7y7EISnEjf4FQGNXT9wepj8HWjRyBcl4M-tl44DVy85JFV2lg
       role: primary
+      failover: on-error

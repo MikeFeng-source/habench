@@ -1,0 +1,85 @@
+{
+  "experiment_id": "sysbench-yugabyte-stress-64-8h-20260926180038",
+  "name": "sysbench-yugabyte-stress-64-8h",
+  "driver_type": "sysbench",
+  "phase": "COMPLETED",
+  "test_kind": "stress",
+  "steady_tps": 92.1,
+  "chaos_enabled": false,
+  "insert_ha_verify": false,
+  "environment": {
+    "connection_strategy": "multi-host",
+    "connections": [
+      {
+        "name": "cluster",
+        "url": "jdbc:postgresql://10.110.105.75:5433,10.110.105.76:5433,10.110.105.77:5433/yugabyte?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=2&loginTimeout=2&socketTimeout=30",
+        "driver": "org.postgresql.Driver",
+        "user": "yugabyte",
+        "password": "yugabyte",
+        "role": "primary",
+        "failover": "on-error"
+      }
+    ],
+    "chaos": {
+      "enabled": false,
+      "mode": "noop",
+      "sshUser": "root",
+      "sshPort": 2233
+    }
+  },
+  "governor": {
+    "enabled": false,
+    "targetTps": 0
+  },
+  "workload": {
+    "driver_type": "sysbench",
+    "threads": 64,
+    "tables": 4,
+    "table_size": 10000,
+    "table_prefix": "sbtest",
+    "recreate_schema": true,
+    "mix": {
+      "pointSelect": 10,
+      "simpleRange": 15,
+      "sumRange": 5,
+      "orderRange": 5,
+      "distinctRange": 5,
+      "indexUpdate": 15,
+      "nonIndexUpdate": 15,
+      "delete": 15,
+      "insert": 15
+    },
+    "mix_summary": "mixed OLTP",
+    "phases": {
+      "load_duration_sec": 0,
+      "warming_up_sec": 300,
+      "steady_sec": 28800
+    }
+  },
+  "timeline": [
+    {
+      "phase": "CREATED",
+      "ts": 1790416838000,
+      "message": "offline rewrite"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1790417138000,
+      "message": "steady"
+    },
+    {
+      "phase": "COMPLETED",
+      "ts": 1790445938000,
+      "message": "completed"
+    }
+  ],
+  "report": {
+    "steady_tps": 92.1,
+    "verify_passed": true,
+    "rto_ms": null,
+    "rpo_data_rows": 0.0
+  },
+  "source_yaml_path": "/home/blackhole/project/go/src/github.com/habench/generated/compare/sysbench-stress/sysbench-yugabyte-stress-64-8h.yaml",
+  "_rewrite_product": "YugabyteDB",
+  "_rewrite_db_version": "YugabyteDB 2026.1.0.0"
+}

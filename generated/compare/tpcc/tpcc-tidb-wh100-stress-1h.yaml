@@ -1,5 +1,5 @@
 # TPC-C 压力测试 — tidb / 100 仓 / 1h / 无故障注入
-# matrix: A3 (wh50/100) / A4 (wh100)
+# matrix: A3 (wh50/100) / A4 (wh100 · 7-DB)
 # db=tidb scene=tpcc ha=false duration=3600s
 # rate=unlimited (governor.enabled: false)
 # warehouses=100 via props.tidb.wh100.stress (think/keying=0)

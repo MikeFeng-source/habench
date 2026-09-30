@@ -181,7 +181,72 @@ public final class ExperimentMarkdownReportGenerator {
     } else {
       procEnv.putIfAbsent("HAB_SSH_PORT", "2233");
     }
-    Process proc = pb.start();
+    Process proc;
+    try {
+      proc = pb.start();
+    } catch (Exception spawnEx) {
+      // Java 21+/25 on some hosts: "Failed to exec spawn helper" for direct python3.
+      // Fall back to bash -c with absolute interpreter.
+      log.warn("Direct report ProcessBuilder failed ({}), retrying via /bin/bash -c",
+          spawnEx.getMessage());
+      StringBuilder shell = new StringBuilder();
+      for (int i = 0; i < cmd.size(); i++) {
+        if (i > 0) {
+          shell.append(' ');
+        }
+        shell.append(shellQuote(cmd.get(i)));
+      }
+      ProcessBuilder viaBash = new ProcessBuilder("/bin/bash", "-c", shell.toString());
+      viaBash.redirectErrorStream(true);
+      if (repoRoot != null) {
+        viaBash.directory(repoRoot);
+      }
+      viaBash.environment().putAll(procEnv);
+      try {
+        proc = viaBash.start();
+      } catch (Exception bashEx) {
+        if (useUi && richJson.isFile()) {
+          log.warn("bash spawn also failed ({}); forcing --from-json via bash", bashEx.getMessage());
+          List<String> offline = new ArrayList<String>();
+          offline.add(python);
+          offline.add(script.getAbsolutePath());
+          offline.add("--from-json");
+          offline.add(richJson.getAbsolutePath());
+          if (yamlPath != null && !yamlPath.trim().isEmpty() && new File(yamlPath).isFile()) {
+            offline.add("--experiment-yaml");
+            offline.add(new File(yamlPath).getAbsolutePath());
+          }
+          if (benchLog != null) {
+            offline.add("--benchmark-log");
+            offline.add(benchLog.getAbsolutePath());
+          }
+          if (cfg.isNoChart()) {
+            offline.add("--no-chart");
+          }
+          if (cfg.isNoHtml()) {
+            offline.add("--no-html");
+          }
+          offline.add("-o");
+          offline.add(mdOut.getAbsolutePath());
+          StringBuilder sh2 = new StringBuilder();
+          for (int i = 0; i < offline.size(); i++) {
+            if (i > 0) {
+              sh2.append(' ');
+            }
+            sh2.append(shellQuote(offline.get(i)));
+          }
+          ProcessBuilder viaBash2 = new ProcessBuilder("/bin/bash", "-c", sh2.toString());
+          viaBash2.redirectErrorStream(true);
+          if (repoRoot != null) {
+            viaBash2.directory(repoRoot);
+          }
+          viaBash2.environment().putAll(procEnv);
+          proc = viaBash2.start();
+        } else {
+          throw bashEx;
+        }
+      }
+    }
     StringBuilder output = new StringBuilder();
     try (BufferedReader reader = new BufferedReader(
         new InputStreamReader(proc.getInputStream(), StandardCharsets.UTF_8))) {
@@ -344,5 +409,12 @@ public final class ExperimentMarkdownReportGenerator {
     }
     String t = s.trim();
     return t.length() <= max ? t : t.substring(t.length() - max);
+  }
+
+  private static String shellQuote(String arg) {
+    if (arg == null) {
+      return "''";
+    }
+    return "'" + arg.replace("'", "'\\''") + "'";
   }
 }

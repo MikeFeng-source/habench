@@ -156,6 +156,7 @@ public class LoadDataWorker implements Runnable {
       if (!writeCSV)
         dbConn.close();
     } catch (SQLException se) {
+      LoadData.markWorkerFailed(se);
       while (se != null) {
         fmt.format("Worker %03d: ERROR: %s", worker, se.getMessage());
         log.error(sb.toString());
@@ -163,6 +164,7 @@ public class LoadDataWorker implements Runnable {
         se = se.getNextException();
       }
     } catch (Exception e) {
+      LoadData.markWorkerFailed(e);
       fmt.format("Worker %03d: ERROR: %s", worker, e.getMessage());
       log.error(sb.toString());
       sb.setLength(0);

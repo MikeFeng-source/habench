@@ -1,0 +1,6 @@
+# CockroachDB (PG wire) — copy to target/run/props.cockroachdb.local if needed.
+db=postgres
+driver=org.postgresql.Driver
+conn=jdbc:postgresql://10.110.105.75:26367,10.110.105.76:26368,10.110.105.77:26369/defaultdb?sslmode=disable&loadBalanceHosts=true&targetServerType=any
+user=root
+password=***

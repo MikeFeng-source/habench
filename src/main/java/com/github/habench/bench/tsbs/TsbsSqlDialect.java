@@ -22,10 +22,10 @@ public enum TsbsSqlDialect {
   PG_LIKE("k_timestamp", "usage_user1", true, false),
   /** TDengine super-table ({@code ts}, single {@code usage_user} metric column). */
   TDENGINE("ts", "usage_user", false, true),
-  /** IoTDB table model ({@code time}, multi-column metrics). */
-  IOTDB("time", "usage_user", true, false),
-  /** InfluxDB 3 SQL ({@code time}, multi-column metrics). */
-  INFLUXDB("time", "usage_user", true, false);
+  /** IoTDB table model ({@code time}, multi-column metrics usage_user1..). */
+  IOTDB("time", "usage_user1", true, false),
+  /** InfluxDB 3 SQL ({@code time}, multi-column metrics usage_user1..). */
+  INFLUXDB("time", "usage_user1", true, false);
 
   private final String timestampColumn;
   private final String primaryMetricColumn;

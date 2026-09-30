@@ -1,0 +1,15 @@
+{
+  "database_name": "TDengine",
+  "database_version": "TDengine 3.3.6.13",
+  "database_version_source": "evidence",
+  "connection_strategy": "failover",
+  "jdbc_url": "jdbc:TAOS-RS://10.110.105.75:6042/",
+  "jdbc_driver_class": "com.taosdata.jdbc.rs.RestfulDriver",
+  "jdbc_maven_coordinate": "com.taosdata.jdbc:taos-jdbcdriver:3.2.11",
+  "jdbc_group_id": "com.taosdata.jdbc",
+  "jdbc_artifact_id": "taos-jdbcdriver",
+  "jdbc_driver_version": "3.2.11",
+  "jdbc_protocol": "jdbc:TAOS-RS",
+  "jdbc_note": "",
+  "jdbc_version_source": "pom.xml"
+}

@@ -1,0 +1,12 @@
+# TDengine JDBC properties for TSBS load (copy to props.tdengine.local).
+#
+# WebSocket (recommended): port 6041, driver com.taosdata.jdbc.ws.WebSocketDriver
+# Native (legacy):         port 6030, driver com.taosdata.jdbc.TSDBDriver
+#
+# dbName in experiment YAML is applied via USE <db> during load.
+
+db=benchmark
+driver=com.taosdata.jdbc.ws.WebSocketDriver
+conn=jdbc:TAOS-WS://127.0.0.1:6041/?user=root&password=taosdata
+user=root
+password=***

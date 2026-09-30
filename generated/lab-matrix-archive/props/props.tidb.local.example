@@ -1,0 +1,42 @@
+# TiDB / MySQL — copy to props.tidb.local and edit before use.
+#
+#   cd target/run
+#   cp props.tidb.local.example props.tidb.local
+#
+# jTPCC accepts db=mysql|tidb|mariadb (MySQL wire dialect).
+db=mysql
+driver=com.mysql.cj.jdbc.Driver
+application=Generic
+conn=jdbc:mysql://10.110.105.75:4000/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&rewriteBatchedStatements=true&tcpKeepAlive=true&connectTimeout=5000&socketTimeout=30000
+user=root
+password=***
+
+# Prefer external/orchestrated UI (runUIServer.sh); avoid fighting for :8080
+uiEnabled=false
+uiPort=8080
+
+# TPC-C
+warehouses=1
+useWarehouseFrom=-1
+useWarehouseTo=-1
+loadWorkers=8
+monkeys=1
+sutThreads=8
+maxDeliveryBGThreads=4
+maxDeliveryBGPerWarehouse=1
+rampupMins=1
+rampupSUTMins=1
+rampupTerminalMins=1
+runMins=10
+reportIntervalSecs=10
+restartSUTThreadProbability=0.0
+keyingTimeMultiplier=1.0
+thinkTimeMultiplier=1.0
+terminalMultiplier=1
+traceTerminalIO=false
+paymentWeight=43.2
+orderStatusWeight=4.2
+deliveryWeight=4.2
+stockLevelWeight=4.2
+rollbackPercent=1.01
+resultDirectory=my_result_%tY-%tm-%td_%tH%tM%tS

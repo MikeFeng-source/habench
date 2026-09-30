@@ -1,0 +1,9 @@
+# Local KaiwuDB TS props for TSBS (PG-wire). Copy to target/run/props.kaiwudb.local.
+#
+# Cluster SQL: 127.0.0.1:26267 / 26268 / 26269
+
+db=defaultdb
+driver=org.postgresql.Driver
+conn=jdbc:postgresql://127.0.0.1:26267/defaultdb?sslmode=disable&connectTimeout=5&loginTimeout=5&socketTimeout=0
+user=root
+password=

@@ -1,4 +1,6 @@
 # TPC-C 压力测试 — cockroachdb / 10 仓 / 1h / 无故障注入
+# Regenerated 2026-09-29 for CRDB A2 retest (license refresh)
+# matrix: A2 (wh10 · 7-DB)
 # db=cockroachdb scene=tpcc ha=false duration=3600s
 # rate=unlimited (governor.enabled: false)
 # warehouses=10 via props.cockroachdb.wh10.stress (think/keying=0)
@@ -42,9 +44,9 @@ experiment:
   connectionRetryDelayMs: 2000
   connections:
     - name: cluster
-      url: jdbc:postgresql://10.110.105.75:26367,10.110.105.76:26368,10.110.105.77:26369/defaultdb?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=2&loginTimeout=2&socketTimeout=30
+      url: jdbc:postgresql://10.110.105.75:26367,10.110.105.76:26368,10.110.105.77:26369/defaultdb?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=2&loginTimeout=2&socketTimeout=300
       driver: org.postgresql.Driver
-      user: root
+      user: habench
       password: ""
       role: primary
       failover: on-error

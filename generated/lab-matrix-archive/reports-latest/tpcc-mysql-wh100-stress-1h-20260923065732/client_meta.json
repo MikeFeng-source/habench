@@ -1,0 +1,15 @@
+{
+  "database_name": "MySQL",
+  "database_version": "8.0.41",
+  "database_version_source": "evidence",
+  "connection_strategy": "failover",
+  "jdbc_url": "jdbc:mysql://10.110.105.75:3306/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&cachePrepStmts=true&prepStmtCacheSize=256&prepStmtCacheSqlLimit=2048&rewriteBatchedStatements=true&connectTimeout=2000&socketTimeout=120000",
+  "jdbc_driver_class": "com.mysql.cj.jdbc.Driver",
+  "jdbc_maven_coordinate": "mysql:mysql-connector-java:8.0.23",
+  "jdbc_group_id": "mysql",
+  "jdbc_artifact_id": "mysql-connector-java",
+  "jdbc_driver_version": "8.0.23",
+  "jdbc_protocol": "jdbc:mysql",
+  "jdbc_note": "",
+  "jdbc_version_source": "pom.xml"
+}

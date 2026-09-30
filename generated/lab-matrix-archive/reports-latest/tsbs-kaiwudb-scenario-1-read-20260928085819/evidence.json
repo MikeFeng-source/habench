@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "exported_at": "2026-09-29T15:10:55.905428+08:00",
+  "tool": "habench",
+  "run_id": "tsbs-kaiwudb-scenario-1-read-20260928085819",
+  "source_ref": "generated/compare/tsbs-scenarios/tsbs-kaiwudb-scenario-1-read.yaml",
+  "experiment_name": "tsbs-kaiwudb-scenario-1-read",
+  "benchmark_scenario": "TSBS 时序写入（cpu-only）· 压力",
+  "test_kind": "stress",
+  "driver_type": "tsbs",
+  "phase": "COMPLETED",
+  "test_started_at": "2026-09-28 08:59:19 +0800",
+  "test_ended_at": "2026-09-28 09:04:19 +0800",
+  "test_time_display": "2026-09-28 08:59:19 +0800 ~ 2026-09-28 09:04:19 +0800",
+  "test_time_source": "timeline",
+  "scenario": {
+    "label": "TSBS 时序写入（cpu-only）· 压力",
+    "test_kind": "stress",
+    "driver_type": "tsbs",
+    "chaos_enabled": false,
+    "primary_metric": "rows_per_sec",
+    "primary_metric_note": "TSBS rows/s (not OLTP transaction TPS); SQL ops often << rows/s under batch writes"
+  },
+  "hardware": {
+    "database_name": "KaiwuDB",
+    "database_version": "KaiwuDB CCLV3.2.2_BETA1-325-ga9bf6d7a4f",
+    "database_version_source": "evidence",
+    "nodes": [],
+    "node_count": 0
+  },
+  "client": {
+    "database_name": "KaiwuDB",
+    "database_version": "KaiwuDB CCLV3.2.2_BETA1-325-ga9bf6d7a4f",
+    "database_version_source": "evidence",
+    "connection_strategy": "multi-host",
+    "jdbc_url": "jdbc:postgresql://10.110.105.75:26267,10.110.105.76:26268,10.110.105.77:26269/defaultdb?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=2&loginTimeout=2&socketTimeout=30",
+    "jdbc_driver_class": "org.postgresql.Driver",
+    "jdbc_maven_coordinate": "org.postgresql:postgresql:42.7.1",
+    "jdbc_group_id": "org.postgresql",
+    "jdbc_artifact_id": "postgresql",
+    "jdbc_driver_version": "42.7.1",
+    "jdbc_protocol": "jdbc:postgresql",
+    "jdbc_note": "",
+    "jdbc_version_source": "pom.xml"
+  },
+  "performance": {
+    "steady_tps": 10145.1,
+    "tps_avg": 9607.461111111112,
+    "tps_max": 10587.3,
+    "tps_min": 9607.5,
+    "tps_success_avg": null,
+    "tps_success_max": null,
+    "tpmc_avg": null,
+    "tpmc_max": null,
+    "tpmc_success_avg": null,
+    "tpmc_overall": null,
+    "failed_transactions_driver": null,
+    "failed_transactions_measurement": null,
+    "statement_latency": {
+      "statement_count": 2,
+      "top_statements": [
+        {
+          "statement_type": "—",
+          "count": 1,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "ALTER TABLE benchmark.cpu PARTITION BY HASHPOINT(PARTITION p0 VALUES FROM (?) TO (?), PARTITION p1 VALUES FROM (?) TO (?), PARTITION p2 VALUES FROM (?) TO (?))"
+        },
+        {
+          "statement_type": "—",
+          "count": 67689,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "INSERT INTO benchmark.cpu (k_timestamp,usage_user1,usage_system1,usage_idle1,usage_nice1,usage_iowait1,usage_irq1,usage_softirq1,usage_steal1,usage_guest1,us..."
+        }
+      ],
+      "sql_ops_avg": null,
+      "sql_ops_max": null,
+      "sql_lat_max_avg_ms": null,
+      "sql_lat_max_peak_ms": null
+    }
+  },
+  "ha": {
+    "enabled": false,
+    "fault_type": "",
+    "chaos_mode": "noop",
+    "chaos_scenario": "",
+    "rto_ms": null,
+    "rto_worst_ms": null,
+    "node_restart_ms": null,
+    "cycle_rto_ms": [],
+    "cycle_node_restart_ms": [],
+    "rpo_requests": 0,
+    "rpo_data_rows": 0.0,
+    "rpo_window": "",
+    "accounted_inserts": 0,
+    "verify_passed": true,
+    "verify_message": "",
+    "insert_ha_verify": false
+  }
+}

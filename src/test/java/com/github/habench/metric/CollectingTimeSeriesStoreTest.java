@@ -38,4 +38,16 @@ class CollectingTimeSeriesStoreTest {
     assertEquals(12.5, ((Number) batch.get(0).get("value")).doubleValue(), 0.001);
     assertTrue(store.drain().isEmpty());
   }
+
+  @Test
+  void dropsOldestWhenBufferExceedsCap() {
+    CollectingTimeSeriesStore store = new CollectingTimeSeriesStore();
+    int cap = CollectingTimeSeriesStore.MAX_BUFFERED_POINTS;
+    for (int i = 0; i < cap + 100; i++) {
+      store.record("m", i, i);
+    }
+    List<Map<String, Object>> batch = store.drain();
+    assertEquals(cap, batch.size());
+    assertEquals(100L, ((Number) batch.get(0).get("timestamp_nanos")).longValue());
+  }
 }

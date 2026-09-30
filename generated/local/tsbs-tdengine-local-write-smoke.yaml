@@ -1,0 +1,74 @@
+# Local TDengine 3.x TSBS write smoke — native JDBC only.
+# dnodes: tdnode1:6030 / tdnode2:6130 / tdnode3:6230 (→ 127.0.0.1)
+#
+#   cd target/run
+#   ./runExperiment.sh ../../generated/local/tsbs-tdengine-local-write-smoke.yaml
+#
+experiment:
+  name: tsbs-tdengine-local-write-smoke
+  driver:
+    type: tsbs
+    propertiesFile: props.tdengine.local
+    tsbs:
+      target: TDengine
+      useCase: cpu-only
+      scale: 10
+      seed: 123
+      timestampStart: "2016-01-01T00:00:00Z"
+      timestampEnd: "2016-01-01T01:00:00Z"
+      logInterval: "10s"
+      orderQuantity: 10
+      columns: 10
+      insertType: insert
+      generateData: true
+      workers: 4
+      batchSize: 500
+      reportingPeriodSec: 5
+      doCreateDb: true
+      dbName: benchmark
+      user: root
+      password: taosdata
+      partition: false
+      runQueries: false
+  governor:
+    enabled: false
+  phases:
+    warmingUpSec: 0
+    steadySec: 30
+    postSteadySec: 5
+  chaos:
+    enabled: false
+    mode: noop
+  snapshot:
+    enabled: false
+  verify:
+    enabled: false
+  report:
+    enabled: true
+    collectHw: false
+    collectHostMetrics: false
+  connectionStrategy: failover
+  connectionRetries: 5
+  connectionRetryDelayMs: 1000
+  connections:
+    - name: tdnode1
+      url: jdbc:TAOS://127.0.0.1:6030/
+      driver: com.taosdata.jdbc.TSDBDriver
+      user: root
+      password: taosdata
+      role: primary
+      failover: on-error
+    - name: tdnode2
+      url: jdbc:TAOS://127.0.0.1:6130/
+      driver: com.taosdata.jdbc.TSDBDriver
+      user: root
+      password: taosdata
+      role: standby
+      failover: on-error
+    - name: tdnode3
+      url: jdbc:TAOS://127.0.0.1:6230/
+      driver: com.taosdata.jdbc.TSDBDriver
+      user: root
+      password: taosdata
+      role: standby
+      failover: on-error

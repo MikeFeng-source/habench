@@ -1,5 +1,5 @@
 # TPC-C 压力测试 — postgresql / 100 仓 / 1h / 无故障注入
-# matrix: A3 (wh50/100) / A4 (wh100); resource tip: HAB_CGROUP_PROFILE=medium-8c32g or large-16c64g
+# matrix: A3 (wh50/100) / A4 (wh100 · 7-DB); resource tip: large-16c64g for A4
 # db=postgresql scene=tpcc ha=false duration=3600s
 # rate=unlimited (governor.enabled: false)
 # warehouses=100 via props.postgresql.wh100.stress (think/keying=0)

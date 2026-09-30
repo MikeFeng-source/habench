@@ -1,0 +1,52 @@
+# TSBS write stress — iotdb / 10m smoke (matrix B1 short)
+# Same shape as 1h; shorter steady for connectivity / jar checks.
+#
+experiment:
+  name: tsbs-iotdb-write-10m
+  driver:
+    type: tsbs
+    propertiesFile: props.iotdb.local
+    tsbs:
+      target: iotdb
+      useCase: cpu-only
+      scale: 100
+      seed: 123
+      timestampStart: "2016-01-01T00:00:00Z"
+      timestampEnd: "2016-01-01T06:00:00Z"
+      generateData: true
+      workers: 8
+      batchSize: 1000
+      reportingPeriodSec: 10
+      doCreateDb: true
+      dbName: benchmark
+      user: root
+      password: root
+      partition: false
+      runQueries: false
+  governor:
+    enabled: false
+  phases:
+    warmingUpSec: 30
+    steadySec: 540
+    postSteadySec: 30
+  chaos:
+    enabled: false
+    mode: noop
+  snapshot:
+    enabled: false
+  verify:
+    enabled: false
+  report:
+    enabled: true
+    collectHw: true
+    collectHostMetrics: true
+    hostSampleIntervalSec: 10
+  connectionStrategy: failover
+  connections:
+    - name: db-n1
+      url: jdbc:iotdb://10.110.105.75:6667?sql_dialect=table
+      driver: org.apache.iotdb.jdbc.IoTDBDriver
+      user: root
+      password: root
+      role: primary
+      failover: on-error

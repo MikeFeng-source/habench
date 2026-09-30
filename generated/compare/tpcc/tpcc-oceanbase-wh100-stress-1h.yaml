@@ -1,5 +1,5 @@
 # TPC-C 压力测试 — oceanbase / 100 仓 / 1h / 无故障注入
-# matrix: A4 (wh100); optional A3-scale for OB
+# matrix: A4 (wh100 · 7-DB)
 # db=oceanbase scene=tpcc ha=false duration=3600s
 # rate=unlimited (governor.enabled: false)
 # warehouses=100 via props.oceanbase.wh100.stress (think/keying=0)

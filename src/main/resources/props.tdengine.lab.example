@@ -1,0 +1,8 @@
+# Lab TDengine — Restful via taosadapter :6042 (6041 not listening on lab).
+# Native :6030 needs /etc/hosts for server75/server76/worker77 from remote clients.
+
+db=benchmark
+driver=com.taosdata.jdbc.rs.RestfulDriver
+conn=jdbc:TAOS-RS://10.110.105.75:6042/
+user=root
+password=taosdata
