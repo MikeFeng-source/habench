@@ -24,17 +24,25 @@ public final class ChaosBladeDestroyRef {
   private final String recoverCommand;
   /** Optional SQL listen port for post-recover liveness check. */
   private final int sqlPort;
+  /** Optional JVM cmdline fragment for post-recover liveness (pgrep -f). */
+  private final String processCmd;
 
   public ChaosBladeDestroyRef(String uid, ChaosBladeEndpoint endpoint) {
-    this(uid, endpoint, "", 0);
+    this(uid, endpoint, "", 0, "");
   }
 
   public ChaosBladeDestroyRef(String uid, ChaosBladeEndpoint endpoint, String recoverCommand,
       int sqlPort) {
+    this(uid, endpoint, recoverCommand, sqlPort, "");
+  }
+
+  public ChaosBladeDestroyRef(String uid, ChaosBladeEndpoint endpoint, String recoverCommand,
+      int sqlPort, String processCmd) {
     this.uid = uid;
     this.endpoint = endpoint;
     this.recoverCommand = recoverCommand != null ? recoverCommand : "";
     this.sqlPort = sqlPort;
+    this.processCmd = processCmd != null ? processCmd : "";
   }
 
   public String getUid() {
@@ -51,5 +59,9 @@ public final class ChaosBladeDestroyRef {
 
   public int getSqlPort() {
     return sqlPort;
+  }
+
+  public String getProcessCmd() {
+    return processCmd;
   }
 }

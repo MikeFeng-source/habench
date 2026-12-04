@@ -59,6 +59,12 @@ public class TsbsConfig {
   private int queryCount = 1000;
   private String queryHost = "";
   private int queryPort = 26257;
+  /**
+   * When true, reload the data file until the driver stop signal (orchestrator
+   * loadDuration / experiment end). Enables sustained TSBS HA + performance pressure
+   * instead of a one-shot finite write burst.
+   */
+  private boolean loopData = false;
 
   public String getTsbsHome() {
     return tsbsHome;
@@ -330,6 +336,14 @@ public class TsbsConfig {
 
   public void setQueryPort(int queryPort) {
     this.queryPort = queryPort;
+  }
+
+  public boolean isLoopData() {
+    return loopData;
+  }
+
+  public void setLoopData(boolean loopData) {
+    this.loopData = loopData;
   }
 
   /** Data format flag for tsbs_generate_data (defaults to target). */

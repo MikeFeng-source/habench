@@ -19,6 +19,8 @@ package com.github.habench.bench;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.github.habench.bench.jmeter.JMeterLoadDriver;
+import com.github.habench.bench.jmeter.JMeterScenes;
 import com.github.habench.bench.spi.LoadDriver;
 import com.github.habench.bench.sysbench.SysbenchLoadDriver;
 import com.github.habench.bench.tsbs.TsbsLoadDriver;
@@ -31,6 +33,9 @@ public final class DriverRegistry {
     register(new TpccLoadDriver());
     register(new SysbenchLoadDriver());
     register(new TsbsLoadDriver());
+    for (String scene : JMeterScenes.all()) {
+      register(new JMeterLoadDriver(scene));
+    }
   }
 
   private DriverRegistry() {}

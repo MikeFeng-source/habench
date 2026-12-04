@@ -2,29 +2,38 @@
   "experiment_id": "tpcc-postgresql-wh100-stress-1h-20260923021353",
   "name": "tpcc-postgresql-wh100-stress-1h",
   "driver_type": "tpcc",
+  "prepare_schema": true,
+  "recreate_schema": false,
   "phase": "COMPLETED",
-  "test_kind": "stress",
   "steady_tps": 1297.2,
+  "baseline_success_count": 2434,
+  "post_success_count": 4577684,
   "chaos_enabled": false,
   "insert_ha_verify": false,
+  "chaos": {
+    "mode": "noop",
+    "scenario": "kill-db-process",
+    "target_host": "",
+    "destroyed": false
+  },
   "environment": {
     "connection_strategy": "multi-host",
     "connections": [
       {
         "name": "cluster",
-        "url": "jdbc:postgresql://10.110.105.75:5432/postgres?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=2&loginTimeout=2&socketTimeout=30",
+        "url": "jdbc:postgresql://10.110.105.75:5432/postgres?sslmode\u003ddisable\u0026loadBalanceHosts\u003dtrue\u0026targetServerType\u003dany\u0026connectTimeout\u003d2\u0026loginTimeout\u003d2\u0026socketTimeout\u003d30",
         "driver": "org.postgresql.Driver",
         "user": "postgres",
-        "password": "postgres",
-        "role": "primary",
-        "failover": "on-error"
+        "role": "primary"
       }
     ],
     "chaos": {
-      "enabled": false,
-      "mode": "noop",
-      "sshUser": "root",
-      "sshPort": 2233
+      "ssh_user": "root",
+      "ssh_port": 2233,
+      "ssh_identity_file": "",
+      "cycle_interval_sec": 0,
+      "recover_command": "",
+      "blade_targets": []
     }
   },
   "governor": {
@@ -35,37 +44,119 @@
     "driver_type": "tpcc",
     "properties_file": "../../generated/compare/tpcc/props.postgresql.wh100.stress",
     "prepare_schema": true,
-    "warehouses": 100,
+    "recreate_schema": false,
     "phases": {
       "load_duration_sec": 0,
       "warming_up_sec": 120,
       "steady_sec": 3450
-    }
+    },
+    "jdbc_endpoint_count": 1
   },
+  "test_kind": "stress",
   "timeline": [
     {
       "phase": "CREATED",
-      "ts": 1790100833000,
-      "message": "offline rewrite"
+      "ts": 1790129633493,
+      "message": "experiment created"
+    },
+    {
+      "phase": "PREPARING",
+      "ts": 1790129633496,
+      "message": "driver.prepare()"
+    },
+    {
+      "phase": "PREPARING",
+      "ts": 1790130102346,
+      "message": "host metrics collector started on 1 node(s)"
+    },
+    {
+      "phase": "WARMING_UP",
+      "ts": 1790130102346,
+      "message": "starting load + governor"
     },
     {
       "phase": "STEADY",
-      "ts": 1790100953000,
-      "message": "steady"
+      "ts": 1790130164360,
+      "message": "baseline window"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1790133632372,
+      "message": "steady TPS baseline\u003d1297.2"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1790133632376,
+      "message": "chaos disabled, skipping fault phases"
+    },
+    {
+      "phase": "STEADY_POST",
+      "ts": 1790133632376,
+      "message": "post-steady without fault"
+    },
+    {
+      "phase": "VERIFYING",
+      "ts": 1790133662380,
+      "message": "consistency + RPO/RTO"
     },
     {
       "phase": "COMPLETED",
-      "ts": 1790104403000,
-      "message": "completed"
+      "ts": 1790133662387,
+      "message": "experiment completed"
+    }
+  ],
+  "markers": [
+    {
+      "ts": 1790129633493,
+      "label": "已创建",
+      "kind": "phase"
+    },
+    {
+      "ts": 1790129633496,
+      "label": "准备",
+      "kind": "phase"
+    },
+    {
+      "ts": 1790130102346,
+      "label": "预热",
+      "kind": "phase"
+    },
+    {
+      "ts": 1790130164360,
+      "label": "稳态基线",
+      "kind": "phase"
+    },
+    {
+      "ts": 1790133632376,
+      "label": "恢复后稳态",
+      "kind": "phase"
+    },
+    {
+      "ts": 1790133662380,
+      "label": "一致性验证",
+      "kind": "phase"
+    },
+    {
+      "ts": 1790133662387,
+      "label": "完成",
+      "kind": "phase"
     }
   ],
   "report": {
-    "steady_tps": 1297.2,
+    "rto_ms": -1,
+    "node_restart_ms": -1,
+    "rpo_requests": 0,
+    "rpo_data_rows": 0,
+    "accounted_inserts": 0,
     "verify_passed": true,
-    "rto_ms": null,
-    "rpo_data_rows": 0.0
+    "verify_message": "verify disabled",
+    "steady_tps": 1297.2
   },
-  "source_yaml_path": "/home/blackhole/project/go/src/github.com/habench/generated/compare/tpcc/tpcc-postgresql-wh100-stress-1h.yaml",
-  "_rewrite_product": "PostgreSQL",
-  "_rewrite_db_version": "16.4"
+  "verify": {
+    "passed": true,
+    "message": "verify disabled",
+    "rpo_requests": 0,
+    "diffs": []
+  },
+  "source_yaml_path": "/data/fyx/habench/generated/compare/tpcc/tpcc-postgresql-wh100-stress-1h.yaml"
 }

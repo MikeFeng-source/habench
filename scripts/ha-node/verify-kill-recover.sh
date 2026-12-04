@@ -70,7 +70,7 @@ if [[ -z "$DBS_ARG" ]]; then
 fi
 
 if [[ "$DBS_ARG" == "all" ]]; then
-  DBS_ARG="kaiwudb,tidb,oceanbase,cockroachdb,yugabyte,tdengine"
+  DBS_ARG="kaiwudb,tidb,oceanbase,cockroachdb,yugabyte,tdengine,iotdb"
 fi
 
 IFS=',' read -r -a DBS <<< "$DBS_ARG"
@@ -154,6 +154,10 @@ try_connect() {
         -d 'select 1' "http://${host}:6042/rest/sql" \
         | grep -qiE '"code"[[:space:]]*:[[:space:]]*0|rows|data' 
       ;;
+    iotdb)
+      # JDBC port 6667 — use ss locally on the DB host when possible; here probe TCP.
+      timeout "$CONNECT_TIMEOUT" bash -c "echo >/dev/tcp/${host}/${port}" 2>/dev/null
+      ;;
     *)
       echo "unsupported db for connect: $db" >&2
       return 2
@@ -188,6 +192,7 @@ resolve_port() {
     oceanbase) echo 2881 ;;
     yugabyte) echo 5433 ;;
     tdengine) echo 6030 ;;
+    iotdb) echo 6667 ;;
     *) echo 0 ;;
   esac
 }
@@ -233,6 +238,7 @@ stop_cmd() {
       echo "bash ${REMOTE_DIR}/yugabyte-inject.sh"
       ;;
     tdengine) echo "bash ${REMOTE_DIR}/tdengine-inject.sh" ;;
+    iotdb) echo "bash ${REMOTE_DIR}/iotdb-inject.sh" ;;
     *) return 1 ;;
   esac
 }
@@ -246,6 +252,7 @@ recover_cmd() {
     cockroachdb) echo "bash ${REMOTE_DIR}/cockroachdb-recover.sh" ;;
     yugabyte) echo "bash ${REMOTE_DIR}/yugabyte-recover.sh" ;;
     tdengine) echo "bash ${REMOTE_DIR}/tdengine-recover.sh" ;;
+    iotdb) echo "bash ${REMOTE_DIR}/iotdb-recover.sh" ;;
     *) return 1 ;;
   esac
 }
@@ -258,6 +265,7 @@ proc_name() {
     cockroachdb) echo cockroach ;;
     yugabyte) echo "yb-tserver+yb-master+yugabyted" ;;
     tdengine) echo taosd ;;
+    iotdb) echo DataNode ;;
     *) echo unknown ;;
   esac
 }

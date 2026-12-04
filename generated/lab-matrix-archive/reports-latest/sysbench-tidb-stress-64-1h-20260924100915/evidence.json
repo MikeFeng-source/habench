@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "exported_at": "2026-09-29T15:10:54.336581+08:00",
+  "exported_at": "2026-09-24T19:22:48.916318+08:00",
   "tool": "habench",
   "run_id": "sysbench-tidb-stress-64-1h-20260924100915",
   "source_ref": "generated/compare/sysbench-stress/sysbench-tidb-stress-64-1h.yaml",
@@ -9,45 +9,39 @@
   "test_kind": "stress",
   "driver_type": "sysbench",
   "phase": "COMPLETED",
-  "test_started_at": "2026-09-24 10:11:15 +0800",
-  "test_ended_at": "2026-09-24 11:08:45 +0800",
-  "test_time_display": "2026-09-24 10:11:15 +0800 ~ 2026-09-24 11:08:45 +0800",
-  "test_time_source": "timeline",
-  "scenario": {
-    "label": "Sysbench OLTP（mixed OLTP） · 压力",
-    "test_kind": "stress",
-    "driver_type": "sysbench",
-    "chaos_enabled": false,
-    "primary_metric": "tps",
-    "primary_metric_note": ""
-  },
   "hardware": {
     "database_name": "TiDB",
     "database_version": "TiDB-v8.5.0",
-    "database_version_source": "evidence",
-    "nodes": [],
-    "node_count": 0
-  },
-  "client": {
-    "database_name": "TiDB",
-    "database_version": "TiDB-v8.5.0",
-    "database_version_source": "evidence",
-    "connection_strategy": "round-robin",
-    "jdbc_url": "jdbc:mysql://10.110.105.75:4000/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&cachePrepStmts=true&prepStmtCacheSize=256&prepStmtCacheSqlLimit=2048&rewriteBatchedStatements=true&tcpKeepAlive=true&connectTimeout=2000&socketTimeout=120000",
-    "jdbc_driver_class": "com.mysql.cj.jdbc.Driver",
-    "jdbc_maven_coordinate": "mysql:mysql-connector-java:8.0.23",
-    "jdbc_group_id": "mysql",
-    "jdbc_artifact_id": "mysql-connector-java",
-    "jdbc_driver_version": "8.0.23",
-    "jdbc_protocol": "jdbc:mysql",
-    "jdbc_note": "",
-    "jdbc_version_source": "pom.xml"
+    "nodes": [
+      {
+        "host": "10.110.105.75",
+        "cpu": "96C Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz",
+        "memory": "",
+        "disk": "sda 447.1G rota=0 SAMSUNG; sdb 447.1G rota=0 SAMSUNG; sdc 894.3G rota=0 Micron_5300_MTFD; sdd 7.3T rota=1 HGST; sde 3.6T rota=1 TOSHIBA; sdf 7.3T rota=1 HGST; sdg 7.3T rota=1 HGST; sdh 7.3T rota=1 HGST;",
+        "kernel": ""
+      },
+      {
+        "host": "10.110.105.76",
+        "cpu": "96C Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz",
+        "memory": "",
+        "disk": "sda 894.3G rota=0 INTEL; sdb 894.3G rota=0 Micron_5300_MTFD; sdc 3.6T rota=1 ST4000NM000A-2HZ; sdd 447.1G rota=0 LOGICAL;",
+        "kernel": ""
+      },
+      {
+        "host": "10.110.105.77",
+        "cpu": "64C Intel(R) Xeon(R) Gold 5218 CPU @ 2.30GHz",
+        "memory": "",
+        "disk": "sda 1.7T rota=0 INTEL; sdb 3.6T rota=1 ST4000NM000A-2HZ; sdc 447.1G rota=0 LOGICAL;",
+        "kernel": ""
+      }
+    ],
+    "node_count": 3
   },
   "performance": {
     "steady_tps": 22568.9,
     "tps_avg": 22855.42222222222,
     "tps_max": 24630.1,
-    "tps_min": 20000.0,
+    "tps_min": 18559.9,
     "tps_success_avg": null,
     "tps_success_max": null,
     "tpmc_avg": null,
@@ -60,74 +54,74 @@
       "statement_count": 9,
       "top_statements": [
         {
-          "statement_type": "—",
+          "statement_type": "INSERT",
           "count": 26214407,
           "failed": 0,
-          "service_lat_ms": 0.0,
-          "rows_mean": 0.0,
+          "service_lat_ms": 3.2,
+          "rows_mean": 1.0,
           "query": "INSERT INTO sbtest? (id, k, c, pad) VALUES (?, ?, ?, ?)"
         },
         {
-          "statement_type": "—",
+          "statement_type": "SELECT",
           "count": 4374104,
           "failed": 0,
-          "service_lat_ms": 0.0,
+          "service_lat_ms": 2.1,
           "rows_mean": 0.0,
           "query": "SELECT DISTINCT c FROM sbtest? WHERE id BETWEEN ? AND ?"
         },
         {
-          "statement_type": "—",
+          "statement_type": "SELECT",
           "count": 4376386,
           "failed": 0,
-          "service_lat_ms": 0.0,
-          "rows_mean": 0.0,
+          "service_lat_ms": 2.0,
+          "rows_mean": 0.3,
           "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ? ORDER BY c"
         },
         {
-          "statement_type": "—",
+          "statement_type": "SELECT",
           "count": 4375837,
           "failed": 0,
-          "service_lat_ms": 0.0,
-          "rows_mean": 0.0,
+          "service_lat_ms": 1.9,
+          "rows_mean": 1.0,
           "query": "SELECT SUM(k) FROM sbtest? WHERE id BETWEEN ? AND ?"
         },
         {
-          "statement_type": "—",
+          "statement_type": "SELECT",
           "count": 13120992,
           "failed": 0,
-          "service_lat_ms": 0.0,
-          "rows_mean": 0.0,
+          "service_lat_ms": 1.9,
+          "rows_mean": 0.3,
           "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ?"
         },
         {
-          "statement_type": "—",
+          "statement_type": "DELETE",
           "count": 13126582,
           "failed": 0,
-          "service_lat_ms": 0.0,
+          "service_lat_ms": 1.4,
           "rows_mean": 0.0,
           "query": "DELETE FROM sbtest? WHERE id = ?"
         },
         {
-          "statement_type": "—",
+          "statement_type": "UPDATE",
           "count": 13126338,
           "failed": 0,
-          "service_lat_ms": 0.0,
+          "service_lat_ms": 1.4,
           "rows_mean": 0.0,
           "query": "UPDATE sbtest? SET c = ? WHERE id = ?"
         },
         {
-          "statement_type": "—",
+          "statement_type": "UPDATE",
           "count": 13122657,
           "failed": 0,
-          "service_lat_ms": 0.0,
+          "service_lat_ms": 1.4,
           "rows_mean": 0.0,
           "query": "UPDATE sbtest? SET k = k + 1 WHERE id = ?"
         },
         {
-          "statement_type": "—",
+          "statement_type": "SELECT",
           "count": 8752613,
           "failed": 0,
-          "service_lat_ms": 0.0,
+          "service_lat_ms": 0.4,
           "rows_mean": 0.0,
           "query": "SELECT c FROM sbtest? WHERE id = ?"
         }
@@ -142,18 +136,18 @@
     "enabled": false,
     "fault_type": "",
     "chaos_mode": "noop",
-    "chaos_scenario": "",
+    "chaos_scenario": "kill-db-process",
     "rto_ms": null,
     "rto_worst_ms": null,
     "node_restart_ms": null,
     "cycle_rto_ms": [],
     "cycle_node_restart_ms": [],
-    "rpo_requests": 0,
+    "rpo_requests": 0.0,
     "rpo_data_rows": 0.0,
     "rpo_window": "",
-    "accounted_inserts": 0,
+    "accounted_inserts": 0.0,
     "verify_passed": true,
-    "verify_message": "",
+    "verify_message": "verify disabled",
     "insert_ha_verify": false
   }
 }

@@ -1,0 +1,13 @@
+{
+  "host": "server76",
+  "experiment_id": "tsbs-kaiwudb-scenario-1-write-20260928065947",
+  "data_paths": [],
+  "disk_device": "dm-0",
+  "interval_sec": 10,
+  "started_at_ms": 1790578808335,
+  "stopped_at_ms": 1790579218789,
+  "bytes_before": {"_total":0},
+  "bytes_after": {"_total":0},
+  "disk_read_bytes_total": 1937370,
+  "disk_write_bytes_total": 2637385718
+}

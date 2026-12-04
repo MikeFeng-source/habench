@@ -484,6 +484,20 @@ public final class ExperimentOrchestrator {
       transition(run, ExperimentPhase.STEADY_POST, "post-steady without fault");
       capturePostSnapshot(run, config, jdbc, driver);
     }
+    // Sustained TSBS (loopData) keeps writers alive until stop — halt before verify.
+    if (isSustainedTsbsLoop(config)) {
+      run.addEvent(ExperimentPhase.STEADY_POST, "stopping sustained TSBS load after timed window");
+      ExperimentStatePublisher.publish(run);
+      stopDriverQuietly(driver);
+    }
+  }
+
+  private static boolean isSustainedTsbsLoop(ExperimentConfig config) {
+    if (config == null || config.getDriver() == null || config.getDriver().getTsbs() == null) {
+      return false;
+    }
+    return "tsbs".equalsIgnoreCase(config.getDriver().getType())
+        && config.getDriver().getTsbs().isLoopData();
   }
 
   private static long sumRows(DataSnapshot snapshot) {

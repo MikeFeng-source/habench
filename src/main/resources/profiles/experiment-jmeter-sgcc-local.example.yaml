@@ -1,0 +1,40 @@
+# SGCC (sgcc) JMeter SVT scene — requires sampleDataFile (data.csv).
+#
+# Set driver.jmeter.sampleDataFile to a real CSV before running.
+# Optional HTTP read side: driver.jmeter.props.user.read.webapp_host / _port.
+#
+experiment:
+  name: jmeter-sgcc-local
+  databaseId: kaiwudb
+  driver:
+    type: sgcc
+    jmeter:
+      runSetup: false
+      installExtJars: true
+      sampleDataFile: /path/to/data.csv
+      # props:
+      #   user.read.webapp_host: "127.0.0.1"
+      #   user.read.webapp_port: "8085"
+  governor:
+    enabled: false
+  phases:
+    warmingUpSec: 15
+    steadySec: 60
+    postSteadySec: 15
+    quiesceBeforeFault: false
+  chaos:
+    enabled: false
+  snapshot:
+    enabled: false
+  verify:
+    enabled: false
+  report:
+    enabled: true
+  connections:
+    - name: kw-1
+      url: jdbc:kaiwudb://127.0.0.1:26257/defaultdb
+      driver: com.kaiwudb.Driver
+      user: root
+      password: ""
+      role: primary
+      failover: on-error

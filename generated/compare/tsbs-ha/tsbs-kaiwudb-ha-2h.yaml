@@ -82,7 +82,8 @@ experiment:
   snapshot:
     enabled: true
     tables:
-      - tsbs_benchmark.cpu
+      # Align with tsbs.dbName=benchmark (not smoke fixture tsbs_benchmark).
+      - benchmark.cpu
   verify:
     enabled: true
     maxRowDelta: 2

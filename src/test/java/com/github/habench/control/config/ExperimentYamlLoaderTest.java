@@ -17,6 +17,7 @@
 package com.github.habench.control.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -25,6 +26,8 @@ import java.nio.file.Paths;
 
 import org.junit.jupiter.api.Test;
 
+import com.github.habench.bench.DriverRegistry;
+import com.github.habench.bench.jmeter.JMeterScenes;
 import com.github.habench.control.experiment.ExperimentConfig;
 
 class ExperimentYamlLoaderTest {
@@ -52,5 +55,36 @@ class ExperimentYamlLoaderTest {
     assertEquals("sysbench", config.getDriver().getType());
     assertNotNull(config.getDriver().getSysbench());
     assertTrue(config.getDriver().getSysbench().getThreads() > 0);
+  }
+
+  @Test
+  void loadsJmeterShigLocalExampleProfile() throws Exception {
+    Path path = Paths.get("src/main/resources/profiles/experiment-jmeter-shig-local.example.yaml");
+    ExperimentConfig config = ExperimentYamlLoader.load(path.toString());
+
+    assertEquals("jmeter-shig-local", config.getName());
+    assertEquals("shig", config.getDriver().getType());
+    assertEquals("kaiwudb", config.getDatabaseId());
+    assertNotNull(config.getDriver().getJmeter());
+    assertTrue(config.getDriver().getJmeter().isRunSetup());
+    assertFalse(config.getChaos().isEnabled());
+    assertFalse(config.getPhases().isQuiesceBeforeFault());
+    assertNotNull(DriverRegistry.resolve("shig"));
+    assertEquals("shig", DriverRegistry.resolve("shig").id());
+  }
+
+  @Test
+  void loadsJmeterShigHaExampleProfile() throws Exception {
+    Path path = Paths.get(
+        "src/main/resources/profiles/vendor/experiment-jmeter-shig-chaosblade-ha.example.yaml");
+    ExperimentConfig config = ExperimentYamlLoader.load(path.toString());
+
+    assertEquals("shig", config.getDriver().getType());
+    assertTrue(config.getChaos().isEnabled());
+    assertEquals("chaosblade", config.getChaos().getMode());
+    assertFalse(config.getPhases().isQuiesceBeforeFault());
+    for (String scene : JMeterScenes.all()) {
+      assertNotNull(DriverRegistry.resolve(scene), scene);
+    }
   }
 }

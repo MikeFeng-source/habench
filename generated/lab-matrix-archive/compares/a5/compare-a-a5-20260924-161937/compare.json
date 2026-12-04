@@ -1,0 +1,1000 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-09-25T00:19:38.578182+08:00",
+  "rows": [
+    {
+      "label": "PostgreSQL",
+      "run_id": "sysbench-postgresql-stress-64-1h-20260924074138",
+      "source_ref": "generated/compare/sysbench-stress/sysbench-postgresql-stress-64-1h.yaml",
+      "benchmark_scenario": "Sysbench OLTP（mixed OLTP） · 压力",
+      "db_name": "PostgreSQL",
+      "db_version": "",
+      "experiment_id": "sysbench-postgresql-stress-64-1h-20260924074138",
+      "steady_tps": null,
+      "tps_avg": 35094.97646638055,
+      "tps_max": 48205.2,
+      "tps_min": null,
+      "tpmc_avg": null,
+      "tpmc_max": null,
+      "sql_ops_avg": 34473.510503099664,
+      "sql_ops_max": 59500.950000000004,
+      "sql_select_avg": 11989.922234144015,
+      "sql_insert_avg": 8994.248783977111,
+      "sql_update_avg": 8992.762577491656,
+      "sql_delete_avg": 4496.576907486886,
+      "sql_lat_max_avg_ms": 82.801263710062,
+      "sql_lat_max_peak_ms": 918.5,
+      "statement_count": 9,
+      "statement_top": [
+        {
+          "statement_type": "INSERT",
+          "count": 39886080,
+          "failed": 0,
+          "service_lat_ms": 3.4,
+          "rows_mean": 1.0,
+          "query": "INSERT INTO sbtest? (id, k, c, pad) VALUES (?, ?, ?, ?)"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 6651398,
+          "failed": 0,
+          "service_lat_ms": 0.6,
+          "rows_mean": 0.2,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ? ORDER BY c"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 6653185,
+          "failed": 0,
+          "service_lat_ms": 0.6,
+          "rows_mean": 1.0,
+          "query": "SELECT SUM(k) FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 19952464,
+          "failed": 0,
+          "service_lat_ms": 0.6,
+          "rows_mean": 0.2,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 6655164,
+          "failed": 0,
+          "service_lat_ms": 0.6,
+          "rows_mean": 0.0,
+          "query": "SELECT DISTINCT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "DELETE",
+          "count": 19961428,
+          "failed": 0,
+          "service_lat_ms": 0.5,
+          "rows_mean": 0.0,
+          "query": "DELETE FROM sbtest? WHERE id = ?"
+        },
+        {
+          "statement_type": "UPDATE",
+          "count": 19954372,
+          "failed": 0,
+          "service_lat_ms": 0.5,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET c = ? WHERE id = ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 13307752,
+          "failed": 0,
+          "service_lat_ms": 0.5,
+          "rows_mean": 0.0,
+          "query": "SELECT c FROM sbtest? WHERE id = ?"
+        },
+        {
+          "statement_type": "UPDATE",
+          "count": 19957999,
+          "failed": 0,
+          "service_lat_ms": 0.5,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET k = k + 1 WHERE id = ?"
+        }
+      ],
+      "ha": {
+        "enabled": false,
+        "fault_type": "",
+        "chaos_mode": "noop",
+        "chaos_scenario": "kill-db-process",
+        "rto_ms": null,
+        "rto_worst_ms": null,
+        "node_restart_ms": null,
+        "cycle_rto_ms": [],
+        "cycle_node_restart_ms": [],
+        "rpo_requests": 0.0,
+        "rpo_data_rows": 0.0,
+        "rpo_window": "",
+        "accounted_inserts": 0.0,
+        "verify_passed": true,
+        "verify_message": "verify disabled",
+        "insert_ha_verify": false
+      },
+      "hardware": {
+        "database_name": "PostgreSQL",
+        "database_version": "",
+        "nodes": [
+          {
+            "host": "10.110.105.75",
+            "cpu": "96C Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz",
+            "memory": "",
+            "disk": "sda 447.1G rota=0 SAMSUNG; sdb 447.1G rota=0 SAMSUNG; sdc 894.3G rota=0 Micron_5300_MTFD; sdd 7.3T rota=1 HGST; sde 3.6T rota=1 TOSHIBA; sdf 7.3T rota=1 HGST; sdg 7.3T rota=1 HGST; sdh 7.3T rota=1 HGST;",
+            "kernel": ""
+          }
+        ],
+        "node_count": 1
+      },
+      "conclusion": "通过（峰值 TPS 48205.2，平均 TPS 35095.0）",
+      "report_dir": "/data/fyx/habench/generated/reports/sysbench-postgresql-stress-64-1h-20260924074138"
+    },
+    {
+      "label": "MySQL",
+      "run_id": "sysbench-mysql-stress-64-1h-20260924085503",
+      "source_ref": "generated/compare/sysbench-stress/sysbench-mysql-stress-64-1h.yaml",
+      "benchmark_scenario": "Sysbench OLTP（mixed OLTP） · 压力",
+      "db_name": "MySQL",
+      "db_version": "8.0.41",
+      "experiment_id": "sysbench-mysql-stress-64-1h-20260924085503",
+      "steady_tps": null,
+      "tps_avg": 51495.20319504053,
+      "tps_max": 77620.9,
+      "tps_min": null,
+      "tpmc_avg": null,
+      "tpmc_max": null,
+      "sql_ops_avg": 50613.91806151645,
+      "sql_ops_max": 90901.95,
+      "sql_select_avg": 17605.64582737244,
+      "sql_insert_avg": 13205.29018836433,
+      "sql_update_avg": 13201.339151168335,
+      "sql_delete_avg": 6601.64289461135,
+      "sql_lat_max_avg_ms": 57.83476394849785,
+      "sql_lat_max_peak_ms": 163.66666666666666,
+      "statement_count": 9,
+      "statement_top": [
+        {
+          "statement_type": "INSERT",
+          "count": 58866725,
+          "failed": 0,
+          "service_lat_ms": 2.9,
+          "rows_mean": 1.0,
+          "query": "INSERT INTO sbtest? (id, k, c, pad) VALUES (?, ?, ?, ?)"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 9818846,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.1,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ? ORDER BY c"
+        },
+        {
+          "statement_type": "DELETE",
+          "count": 29449436,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "DELETE FROM sbtest? WHERE id = ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 9816918,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 1.0,
+          "query": "SELECT SUM(k) FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "UPDATE",
+          "count": 29446939,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET c = ? WHERE id = ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 19635360,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "SELECT c FROM sbtest? WHERE id = ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 29442494,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.1,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "UPDATE",
+          "count": 29436568,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET k = k + 1 WHERE id = ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 9816916,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "SELECT DISTINCT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        }
+      ],
+      "ha": {
+        "enabled": false,
+        "fault_type": "",
+        "chaos_mode": "noop",
+        "chaos_scenario": "kill-db-process",
+        "rto_ms": null,
+        "rto_worst_ms": null,
+        "node_restart_ms": null,
+        "cycle_rto_ms": [],
+        "cycle_node_restart_ms": [],
+        "rpo_requests": 0.0,
+        "rpo_data_rows": 0.0,
+        "rpo_window": "",
+        "accounted_inserts": 0.0,
+        "verify_passed": true,
+        "verify_message": "verify disabled",
+        "insert_ha_verify": false
+      },
+      "hardware": {
+        "database_name": "MySQL",
+        "database_version": "8.0.41",
+        "nodes": [
+          {
+            "host": "10.110.105.75",
+            "cpu": "96C Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz",
+            "memory": "",
+            "disk": "sda 447.1G rota=0 SAMSUNG; sdb 447.1G rota=0 SAMSUNG; sdc 894.3G rota=0 Micron_5300_MTFD; sdd 7.3T rota=1 HGST; sde 3.6T rota=1 TOSHIBA; sdf 7.3T rota=1 HGST; sdg 7.3T rota=1 HGST; sdh 7.3T rota=1 HGST;",
+            "kernel": ""
+          }
+        ],
+        "node_count": 1
+      },
+      "conclusion": "通过（峰值 TPS 77620.9，平均 TPS 51495.2）",
+      "report_dir": "/data/fyx/habench/generated/reports/sysbench-mysql-stress-64-1h-20260924085503"
+    },
+    {
+      "label": "TiDB",
+      "run_id": "sysbench-tidb-stress-64-1h-20260924100915",
+      "source_ref": "generated/compare/sysbench-stress/sysbench-tidb-stress-64-1h.yaml",
+      "benchmark_scenario": "Sysbench OLTP（mixed OLTP） · 压力",
+      "db_name": "TiDB",
+      "db_version": "TiDB-v8.5.0",
+      "experiment_id": "sysbench-tidb-stress-64-1h-20260924100915",
+      "steady_tps": null,
+      "tps_avg": 22855.42222222222,
+      "tps_max": 24630.1,
+      "tps_min": null,
+      "tpmc_avg": null,
+      "tpmc_max": null,
+      "sql_ops_avg": 22425.574701955175,
+      "sql_ops_max": 28651.7,
+      "sql_select_avg": 7799.424117787315,
+      "sql_insert_avg": 5850.321483071054,
+      "sql_update_avg": 5850.102956604674,
+      "sql_delete_avg": 2925.7261444921314,
+      "sql_lat_max_avg_ms": 63.59644730567477,
+      "sql_lat_max_peak_ms": 782.5,
+      "statement_count": 9,
+      "statement_top": [
+        {
+          "statement_type": "INSERT",
+          "count": 26214407,
+          "failed": 0,
+          "service_lat_ms": 3.2,
+          "rows_mean": 1.0,
+          "query": "INSERT INTO sbtest? (id, k, c, pad) VALUES (?, ?, ?, ?)"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 4374104,
+          "failed": 0,
+          "service_lat_ms": 2.1,
+          "rows_mean": 0.0,
+          "query": "SELECT DISTINCT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 4376386,
+          "failed": 0,
+          "service_lat_ms": 2.0,
+          "rows_mean": 0.3,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ? ORDER BY c"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 4375837,
+          "failed": 0,
+          "service_lat_ms": 1.9,
+          "rows_mean": 1.0,
+          "query": "SELECT SUM(k) FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 13120992,
+          "failed": 0,
+          "service_lat_ms": 1.9,
+          "rows_mean": 0.3,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "DELETE",
+          "count": 13126582,
+          "failed": 0,
+          "service_lat_ms": 1.4,
+          "rows_mean": 0.0,
+          "query": "DELETE FROM sbtest? WHERE id = ?"
+        },
+        {
+          "statement_type": "UPDATE",
+          "count": 13126338,
+          "failed": 0,
+          "service_lat_ms": 1.4,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET c = ? WHERE id = ?"
+        },
+        {
+          "statement_type": "UPDATE",
+          "count": 13122657,
+          "failed": 0,
+          "service_lat_ms": 1.4,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET k = k + 1 WHERE id = ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 8752613,
+          "failed": 0,
+          "service_lat_ms": 0.4,
+          "rows_mean": 0.0,
+          "query": "SELECT c FROM sbtest? WHERE id = ?"
+        }
+      ],
+      "ha": {
+        "enabled": false,
+        "fault_type": "",
+        "chaos_mode": "noop",
+        "chaos_scenario": "kill-db-process",
+        "rto_ms": null,
+        "rto_worst_ms": null,
+        "node_restart_ms": null,
+        "cycle_rto_ms": [],
+        "cycle_node_restart_ms": [],
+        "rpo_requests": 0.0,
+        "rpo_data_rows": 0.0,
+        "rpo_window": "",
+        "accounted_inserts": 0.0,
+        "verify_passed": true,
+        "verify_message": "verify disabled",
+        "insert_ha_verify": false
+      },
+      "hardware": {
+        "database_name": "TiDB",
+        "database_version": "TiDB-v8.5.0",
+        "nodes": [
+          {
+            "host": "10.110.105.75",
+            "cpu": "96C Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz",
+            "memory": "",
+            "disk": "sda 447.1G rota=0 SAMSUNG; sdb 447.1G rota=0 SAMSUNG; sdc 894.3G rota=0 Micron_5300_MTFD; sdd 7.3T rota=1 HGST; sde 3.6T rota=1 TOSHIBA; sdf 7.3T rota=1 HGST; sdg 7.3T rota=1 HGST; sdh 7.3T rota=1 HGST;",
+            "kernel": ""
+          },
+          {
+            "host": "10.110.105.76",
+            "cpu": "96C Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz",
+            "memory": "",
+            "disk": "sda 894.3G rota=0 INTEL; sdb 894.3G rota=0 Micron_5300_MTFD; sdc 3.6T rota=1 ST4000NM000A-2HZ; sdd 447.1G rota=0 LOGICAL;",
+            "kernel": ""
+          },
+          {
+            "host": "10.110.105.77",
+            "cpu": "64C Intel(R) Xeon(R) Gold 5218 CPU @ 2.30GHz",
+            "memory": "",
+            "disk": "sda 1.7T rota=0 INTEL; sdb 3.6T rota=1 ST4000NM000A-2HZ; sdc 447.1G rota=0 LOGICAL;",
+            "kernel": ""
+          }
+        ],
+        "node_count": 3
+      },
+      "conclusion": "通过（峰值 TPS 24630.1，平均 TPS 22855.4）",
+      "report_dir": "/data/fyx/habench/generated/reports/sysbench-tidb-stress-64-1h-20260924100915"
+    },
+    {
+      "label": "KaiwuDB",
+      "run_id": "sysbench-kaiwudb-stress-64-1h-20260924112251",
+      "source_ref": "generated/compare/sysbench-stress/sysbench-kaiwudb-stress-64-1h.yaml",
+      "benchmark_scenario": "Sysbench OLTP（mixed OLTP） · 压力",
+      "db_name": "KaiwuDB",
+      "db_version": "",
+      "experiment_id": "sysbench-kaiwudb-stress-64-1h-20260924112251",
+      "steady_tps": null,
+      "tps_avg": 5851.10467334287,
+      "tps_max": 7820.9,
+      "tps_min": null,
+      "tpmc_avg": null,
+      "tpmc_max": null,
+      "sql_ops_avg": 5729.4172389127325,
+      "sql_ops_max": 8639.65,
+      "sql_select_avg": 1994.675345731998,
+      "sql_insert_avg": 1490.742668097282,
+      "sql_update_avg": 1496.0548044825941,
+      "sql_delete_avg": 747.9444206008584,
+      "sql_lat_max_avg_ms": 115.39186933714831,
+      "sql_lat_max_peak_ms": 546.0,
+      "statement_count": 9,
+      "statement_top": [
+        {
+          "statement_type": "INSERT",
+          "count": 6649100,
+          "failed": 0,
+          "service_lat_ms": 16.3,
+          "rows_mean": 1.0,
+          "query": "INSERT INTO sbtest? (id, k, c, pad) VALUES (?, ?, ?, ?)"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 1113619,
+          "failed": 0,
+          "service_lat_ms": 7.9,
+          "rows_mean": 1.0,
+          "query": "SELECT SUM(k) FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 1115435,
+          "failed": 0,
+          "service_lat_ms": 7.8,
+          "rows_mean": 1.2,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ? ORDER BY c"
+        },
+        {
+          "statement_type": "UPDATE",
+          "count": 3343382,
+          "failed": 0,
+          "service_lat_ms": 7.4,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET k = k + 1 WHERE id = ?"
+        },
+        {
+          "statement_type": "UPDATE",
+          "count": 3344624,
+          "failed": 0,
+          "service_lat_ms": 7.3,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET c = ? WHERE id = ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 1113126,
+          "failed": 0,
+          "service_lat_ms": 6.1,
+          "rows_mean": 0.1,
+          "query": "SELECT DISTINCT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 3342408,
+          "failed": 0,
+          "service_lat_ms": 6.0,
+          "rows_mean": 1.2,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "DELETE",
+          "count": 3344119,
+          "failed": 0,
+          "service_lat_ms": 5.3,
+          "rows_mean": 0.0,
+          "query": "DELETE FROM sbtest? WHERE id = ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 2231506,
+          "failed": 0,
+          "service_lat_ms": 5.0,
+          "rows_mean": 0.0,
+          "query": "SELECT c FROM sbtest? WHERE id = ?"
+        }
+      ],
+      "ha": {
+        "enabled": false,
+        "fault_type": "",
+        "chaos_mode": "noop",
+        "chaos_scenario": "kill-db-process",
+        "rto_ms": null,
+        "rto_worst_ms": null,
+        "node_restart_ms": null,
+        "cycle_rto_ms": [],
+        "cycle_node_restart_ms": [],
+        "rpo_requests": 0.0,
+        "rpo_data_rows": 0.0,
+        "rpo_window": "",
+        "accounted_inserts": 0.0,
+        "verify_passed": true,
+        "verify_message": "verify disabled",
+        "insert_ha_verify": false
+      },
+      "hardware": {
+        "database_name": "KaiwuDB",
+        "database_version": "",
+        "nodes": [
+          {
+            "host": "10.110.105.75",
+            "cpu": "96C Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz",
+            "memory": "",
+            "disk": "sda 447.1G rota=0 SAMSUNG; sdb 447.1G rota=0 SAMSUNG; sdc 894.3G rota=0 Micron_5300_MTFD; sdd 7.3T rota=1 HGST; sde 3.6T rota=1 TOSHIBA; sdf 7.3T rota=1 HGST; sdg 7.3T rota=1 HGST; sdh 7.3T rota=1 HGST;",
+            "kernel": ""
+          },
+          {
+            "host": "10.110.105.76",
+            "cpu": "96C Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz",
+            "memory": "",
+            "disk": "sda 894.3G rota=0 INTEL; sdb 894.3G rota=0 Micron_5300_MTFD; sdc 3.6T rota=1 ST4000NM000A-2HZ; sdd 447.1G rota=0 LOGICAL;",
+            "kernel": ""
+          },
+          {
+            "host": "10.110.105.77",
+            "cpu": "64C Intel(R) Xeon(R) Gold 5218 CPU @ 2.30GHz",
+            "memory": "",
+            "disk": "sda 1.7T rota=0 INTEL; sdb 3.6T rota=1 ST4000NM000A-2HZ; sdc 447.1G rota=0 LOGICAL;",
+            "kernel": ""
+          }
+        ],
+        "node_count": 3
+      },
+      "conclusion": "通过（峰值 TPS 7820.9，平均 TPS 5851.1）",
+      "report_dir": "/data/fyx/habench/generated/reports/sysbench-kaiwudb-stress-64-1h-20260924112251"
+    },
+    {
+      "label": "OceanBase",
+      "run_id": "sysbench-oceanbase-stress-64-1h-20260924123653",
+      "source_ref": "generated/compare/sysbench-stress/sysbench-oceanbase-stress-64-1h.yaml",
+      "benchmark_scenario": "Sysbench OLTP（mixed OLTP） · 压力",
+      "db_name": "OceanBase",
+      "db_version": "OceanBase 4.5.0.0",
+      "experiment_id": "sysbench-oceanbase-stress-64-1h-20260924123653",
+      "steady_tps": null,
+      "tps_avg": 10687.364067715784,
+      "tps_max": 11123.9,
+      "tps_min": null,
+      "tpmc_avg": null,
+      "tpmc_max": null,
+      "sql_ops_avg": 10479.915939437291,
+      "sql_ops_max": 12952.35,
+      "sql_select_avg": 3646.9519551740577,
+      "sql_insert_avg": 2730.751072961373,
+      "sql_update_avg": 2734.260813066285,
+      "sql_delete_avg": 1367.9520982355746,
+      "sql_lat_max_avg_ms": 176.72269909394373,
+      "sql_lat_max_peak_ms": 1399.5,
+      "statement_count": 9,
+      "statement_top": [
+        {
+          "statement_type": "INSERT",
+          "count": 12170727,
+          "failed": 0,
+          "service_lat_ms": 6.5,
+          "rows_mean": 1.0,
+          "query": "INSERT INTO sbtest? (id, k, c, pad) VALUES (?, ?, ?, ?)"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 2032667,
+          "failed": 0,
+          "service_lat_ms": 4.2,
+          "rows_mean": 0.1,
+          "query": "SELECT DISTINCT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 2037259,
+          "failed": 0,
+          "service_lat_ms": 4.1,
+          "rows_mean": 0.7,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ? ORDER BY c"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 2035483,
+          "failed": 0,
+          "service_lat_ms": 4.1,
+          "rows_mean": 1.0,
+          "query": "SELECT SUM(k) FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 6103526,
+          "failed": 0,
+          "service_lat_ms": 4.1,
+          "rows_mean": 0.6,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "DELETE",
+          "count": 6106130,
+          "failed": 0,
+          "service_lat_ms": 4.0,
+          "rows_mean": 0.0,
+          "query": "DELETE FROM sbtest? WHERE id = ?"
+        },
+        {
+          "statement_type": "UPDATE",
+          "count": 6104542,
+          "failed": 0,
+          "service_lat_ms": 4.0,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET c = ? WHERE id = ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 4071630,
+          "failed": 0,
+          "service_lat_ms": 4.0,
+          "rows_mean": 0.0,
+          "query": "SELECT c FROM sbtest? WHERE id = ?"
+        },
+        {
+          "statement_type": "UPDATE",
+          "count": 6100944,
+          "failed": 0,
+          "service_lat_ms": 4.0,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET k = k + 1 WHERE id = ?"
+        }
+      ],
+      "ha": {
+        "enabled": false,
+        "fault_type": "",
+        "chaos_mode": "noop",
+        "chaos_scenario": "kill-db-process",
+        "rto_ms": null,
+        "rto_worst_ms": null,
+        "node_restart_ms": null,
+        "cycle_rto_ms": [],
+        "cycle_node_restart_ms": [],
+        "rpo_requests": 0.0,
+        "rpo_data_rows": 0.0,
+        "rpo_window": "",
+        "accounted_inserts": 0.0,
+        "verify_passed": true,
+        "verify_message": "verify disabled",
+        "insert_ha_verify": false
+      },
+      "hardware": {
+        "database_name": "OceanBase",
+        "database_version": "OceanBase 4.5.0.0",
+        "nodes": [
+          {
+            "host": "10.110.105.75",
+            "cpu": "96C Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz",
+            "memory": "",
+            "disk": "sda 447.1G rota=0 SAMSUNG; sdb 447.1G rota=0 SAMSUNG; sdc 894.3G rota=0 Micron_5300_MTFD; sdd 7.3T rota=1 HGST; sde 3.6T rota=1 TOSHIBA; sdf 7.3T rota=1 HGST; sdg 7.3T rota=1 HGST; sdh 7.3T rota=1 HGST;",
+            "kernel": ""
+          },
+          {
+            "host": "10.110.105.76",
+            "cpu": "96C Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz",
+            "memory": "",
+            "disk": "sda 894.3G rota=0 INTEL; sdb 894.3G rota=0 Micron_5300_MTFD; sdc 3.6T rota=1 ST4000NM000A-2HZ; sdd 447.1G rota=0 LOGICAL;",
+            "kernel": ""
+          },
+          {
+            "host": "10.110.105.77",
+            "cpu": "64C Intel(R) Xeon(R) Gold 5218 CPU @ 2.30GHz",
+            "memory": "",
+            "disk": "sda 1.7T rota=0 INTEL; sdb 3.6T rota=1 ST4000NM000A-2HZ; sdc 447.1G rota=0 LOGICAL;",
+            "kernel": ""
+          }
+        ],
+        "node_count": 3
+      },
+      "conclusion": "通过（峰值 TPS 11123.9，平均 TPS 10687.4）",
+      "report_dir": "/data/fyx/habench/generated/reports/sysbench-oceanbase-stress-64-1h-20260924123653"
+    },
+    {
+      "label": "CockroachDB",
+      "run_id": "sysbench-cockroachdb-stress-64-1h-20260924135011",
+      "source_ref": "generated/compare/sysbench-stress/sysbench-cockroachdb-stress-64-1h.yaml",
+      "benchmark_scenario": "Sysbench OLTP（mixed OLTP） · 压力",
+      "db_name": "CockroachDB",
+      "db_version": "",
+      "experiment_id": "sysbench-cockroachdb-stress-64-1h-20260924135011",
+      "steady_tps": null,
+      "tps_avg": 41417.744015259894,
+      "tps_max": 43763.69999999999,
+      "tps_min": null,
+      "tpmc_avg": null,
+      "tpmc_max": null,
+      "sql_ops_avg": 40689.54337148307,
+      "sql_ops_max": 50526.13333333334,
+      "sql_select_avg": 14152.36220791607,
+      "sql_insert_avg": 10615.626561754889,
+      "sql_update_avg": 10614.145743919886,
+      "sql_delete_avg": 5307.4088578922265,
+      "sql_lat_max_avg_ms": 20.187410586552218,
+      "sql_lat_max_peak_ms": 58.5,
+      "statement_count": 9,
+      "statement_top": [
+        {
+          "statement_type": "INSERT",
+          "count": 48067982,
+          "failed": 0,
+          "service_lat_ms": 2.1,
+          "rows_mean": 1.0,
+          "query": "INSERT INTO sbtest? (id, k, c, pad) VALUES (?, ?, ?, ?)"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 8016515,
+          "failed": 0,
+          "service_lat_ms": 0.6,
+          "rows_mean": 0.2,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ? ORDER BY c"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 8016395,
+          "failed": 0,
+          "service_lat_ms": 0.6,
+          "rows_mean": 1.0,
+          "query": "SELECT SUM(k) FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 8018158,
+          "failed": 0,
+          "service_lat_ms": 0.6,
+          "rows_mean": 0.0,
+          "query": "SELECT DISTINCT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 24046769,
+          "failed": 0,
+          "service_lat_ms": 0.5,
+          "rows_mean": 0.2,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "UPDATE",
+          "count": 24048798,
+          "failed": 0,
+          "service_lat_ms": 0.2,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET c = ? WHERE id = ?"
+        },
+        {
+          "statement_type": "UPDATE",
+          "count": 24042651,
+          "failed": 0,
+          "service_lat_ms": 0.2,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET k = k + 1 WHERE id = ?"
+        },
+        {
+          "statement_type": "DELETE",
+          "count": 24050804,
+          "failed": 0,
+          "service_lat_ms": 0.1,
+          "rows_mean": 0.0,
+          "query": "DELETE FROM sbtest? WHERE id = ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 16033319,
+          "failed": 0,
+          "service_lat_ms": 0.1,
+          "rows_mean": 0.0,
+          "query": "SELECT c FROM sbtest? WHERE id = ?"
+        }
+      ],
+      "ha": {
+        "enabled": false,
+        "fault_type": "",
+        "chaos_mode": "noop",
+        "chaos_scenario": "kill-db-process",
+        "rto_ms": null,
+        "rto_worst_ms": null,
+        "node_restart_ms": null,
+        "cycle_rto_ms": [],
+        "cycle_node_restart_ms": [],
+        "rpo_requests": 0.0,
+        "rpo_data_rows": 0.0,
+        "rpo_window": "",
+        "accounted_inserts": 0.0,
+        "verify_passed": true,
+        "verify_message": "verify disabled",
+        "insert_ha_verify": false
+      },
+      "hardware": {
+        "database_name": "CockroachDB",
+        "database_version": "",
+        "nodes": [
+          {
+            "host": "10.110.105.75",
+            "cpu": "96C Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz",
+            "memory": "",
+            "disk": "sda 447.1G rota=0 SAMSUNG; sdb 447.1G rota=0 SAMSUNG; sdc 894.3G rota=0 Micron_5300_MTFD; sdd 7.3T rota=1 HGST; sde 3.6T rota=1 TOSHIBA; sdf 7.3T rota=1 HGST; sdg 7.3T rota=1 HGST; sdh 7.3T rota=1 HGST;",
+            "kernel": ""
+          },
+          {
+            "host": "10.110.105.76",
+            "cpu": "96C Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz",
+            "memory": "",
+            "disk": "sda 894.3G rota=0 INTEL; sdb 894.3G rota=0 Micron_5300_MTFD; sdc 3.6T rota=1 ST4000NM000A-2HZ; sdd 447.1G rota=0 LOGICAL;",
+            "kernel": ""
+          },
+          {
+            "host": "10.110.105.77",
+            "cpu": "64C Intel(R) Xeon(R) Gold 5218 CPU @ 2.30GHz",
+            "memory": "",
+            "disk": "sda 1.7T rota=0 INTEL; sdb 3.6T rota=1 ST4000NM000A-2HZ; sdc 447.1G rota=0 LOGICAL;",
+            "kernel": ""
+          }
+        ],
+        "node_count": 3
+      },
+      "conclusion": "通过（峰值 TPS 43763.7，平均 TPS 41417.7）",
+      "report_dir": "/data/fyx/habench/generated/reports/sysbench-cockroachdb-stress-64-1h-20260924135011"
+    },
+    {
+      "label": "Yugabyte",
+      "run_id": "sysbench-yugabyte-stress-64-1h-20260924150531",
+      "source_ref": "generated/compare/sysbench-stress/sysbench-yugabyte-stress-64-1h.yaml",
+      "benchmark_scenario": "Sysbench OLTP（mixed OLTP） · 压力",
+      "db_name": "YugabyteDB",
+      "db_version": "",
+      "experiment_id": "sysbench-yugabyte-stress-64-1h-20260924150531",
+      "steady_tps": null,
+      "tps_avg": 502.7402956604673,
+      "tps_max": 1381.0,
+      "tps_min": null,
+      "tpmc_avg": null,
+      "tpmc_max": null,
+      "sql_ops_avg": 484.94531473533624,
+      "sql_ops_max": 1395.05,
+      "sql_select_avg": 171.6595255126371,
+      "sql_insert_avg": 120.14407486886027,
+      "sql_update_avg": 128.635443490701,
+      "sql_delete_avg": 64.50627086313781,
+      "sql_lat_max_avg_ms": 2086.869933237959,
+      "sql_lat_max_peak_ms": 4791.0,
+      "statement_count": 9,
+      "statement_top": [
+        {
+          "statement_type": "SELECT",
+          "count": 279282,
+          "failed": 0,
+          "service_lat_ms": 412.7,
+          "rows_mean": 14.1,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 93224,
+          "failed": 0,
+          "service_lat_ms": 412.0,
+          "rows_mean": 1.1,
+          "query": "SELECT DISTINCT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 93478,
+          "failed": 0,
+          "service_lat_ms": 408.6,
+          "rows_mean": 14.3,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ? ORDER BY c"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 92869,
+          "failed": 0,
+          "service_lat_ms": 395.0,
+          "rows_mean": 1.0,
+          "query": "SELECT SUM(k) FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "INSERT",
+          "count": 519954,
+          "failed": 0,
+          "service_lat_ms": 13.6,
+          "rows_mean": 1.0,
+          "query": "INSERT INTO sbtest? (id, k, c, pad) VALUES (?, ?, ?, ?)"
+        },
+        {
+          "statement_type": "UPDATE",
+          "count": 279170,
+          "failed": 0,
+          "service_lat_ms": 9.7,
+          "rows_mean": 0.1,
+          "query": "UPDATE sbtest? SET c = ? WHERE id = ?"
+        },
+        {
+          "statement_type": "DELETE",
+          "count": 280218,
+          "failed": 0,
+          "service_lat_ms": 6.8,
+          "rows_mean": 0.1,
+          "query": "DELETE FROM sbtest? WHERE id = ?"
+        },
+        {
+          "statement_type": "UPDATE",
+          "count": 279120,
+          "failed": 0,
+          "service_lat_ms": 6.8,
+          "rows_mean": 0.1,
+          "query": "UPDATE sbtest? SET k = k + 1 WHERE id = ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 186571,
+          "failed": 0,
+          "service_lat_ms": 5.0,
+          "rows_mean": 0.1,
+          "query": "SELECT c FROM sbtest? WHERE id = ?"
+        }
+      ],
+      "ha": {
+        "enabled": false,
+        "fault_type": "",
+        "chaos_mode": "noop",
+        "chaos_scenario": "kill-db-process",
+        "rto_ms": null,
+        "rto_worst_ms": null,
+        "node_restart_ms": null,
+        "cycle_rto_ms": [],
+        "cycle_node_restart_ms": [],
+        "rpo_requests": 0.0,
+        "rpo_data_rows": 0.0,
+        "rpo_window": "",
+        "accounted_inserts": 0.0,
+        "verify_passed": true,
+        "verify_message": "verify disabled",
+        "insert_ha_verify": false
+      },
+      "hardware": {
+        "database_name": "YugabyteDB",
+        "database_version": "",
+        "nodes": [
+          {
+            "host": "10.110.105.75",
+            "cpu": "96C Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz",
+            "memory": "",
+            "disk": "sda 447.1G rota=0 SAMSUNG; sdb 447.1G rota=0 SAMSUNG; sdc 894.3G rota=0 Micron_5300_MTFD; sdd 7.3T rota=1 HGST; sde 3.6T rota=1 TOSHIBA; sdf 7.3T rota=1 HGST; sdg 7.3T rota=1 HGST; sdh 7.3T rota=1 HGST;",
+            "kernel": ""
+          },
+          {
+            "host": "10.110.105.76",
+            "cpu": "96C Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz",
+            "memory": "",
+            "disk": "sda 894.3G rota=0 INTEL; sdb 894.3G rota=0 Micron_5300_MTFD; sdc 3.6T rota=1 ST4000NM000A-2HZ; sdd 447.1G rota=0 LOGICAL;",
+            "kernel": ""
+          },
+          {
+            "host": "10.110.105.77",
+            "cpu": "64C Intel(R) Xeon(R) Gold 5218 CPU @ 2.30GHz",
+            "memory": "",
+            "disk": "sda 1.7T rota=0 INTEL; sdb 3.6T rota=1 ST4000NM000A-2HZ; sdc 447.1G rota=0 LOGICAL;",
+            "kernel": ""
+          }
+        ],
+        "node_count": 3
+      },
+      "conclusion": "通过（峰值 TPS 1381.0，平均 TPS 502.7）",
+      "report_dir": "/data/fyx/habench/generated/reports/sysbench-yugabyte-stress-64-1h-20260924150531"
+    }
+  ]
+}

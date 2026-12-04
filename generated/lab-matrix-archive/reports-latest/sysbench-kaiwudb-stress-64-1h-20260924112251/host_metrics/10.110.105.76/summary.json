@@ -1,0 +1,13 @@
+{
+  "host": "server76",
+  "experiment_id": "sysbench-kaiwudb-stress-64-1h-20260924112251",
+  "data_paths": [],
+  "disk_device": "dm-0",
+  "interval_sec": 10,
+  "started_at_ms": 1790249010634,
+  "stopped_at_ms": 1790252531129,
+  "bytes_before": {"_total":0},
+  "bytes_after": {"_total":0},
+  "disk_read_bytes_total": 27459718,
+  "disk_write_bytes_total": 42204459067
+}

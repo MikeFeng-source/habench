@@ -8,7 +8,7 @@ import java.util.function.BooleanSupplier;
  */
 public final class BenchmarkMetrics {
   public enum Mode {
-    NONE, LOAD, TPCC, SYSBENCH, TSBS
+    NONE, LOAD, TPCC, SYSBENCH, TSBS, JMETER
   }
 
   private static volatile Mode mode = Mode.NONE;
@@ -52,6 +52,9 @@ public final class BenchmarkMetrics {
       case TSBS:
         TsbsMetrics.flushToStore(store, timestampNanos);
         break;
+      case JMETER:
+        JmeterMetrics.flushToStore(store, timestampNanos);
+        break;
       default:
         // Keep time axis moving after load stops: write zero data points
         // for all driver types so front-end charts continue to show
@@ -87,6 +90,9 @@ public final class BenchmarkMetrics {
         break;
       case TSBS:
         snap = TsbsMetrics.snapshot();
+        break;
+      case JMETER:
+        snap = JmeterMetrics.snapshot();
         break;
       default:
         snap = driverSnapshotIfPresent();
@@ -125,6 +131,11 @@ public final class BenchmarkMetrics {
         || "QUERYING".equals(TsbsMetrics.getPhase())
         || "FAILED".equals(TsbsMetrics.getPhase())) {
       return TsbsMetrics.snapshot();
+    }
+    String jmPhase = JmeterMetrics.getPhase();
+    if ("RUNNING".equals(jmPhase) || "STOPPED".equals(jmPhase) || "FAILED".equals(jmPhase)
+        || "READY".equals(jmPhase) || "PREPARING".equals(jmPhase)) {
+      return JmeterMetrics.snapshot();
     }
     return idleSnapshot();
   }

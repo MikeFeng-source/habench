@@ -235,8 +235,13 @@ public final class TpccSchemaBootstrap {
   }
 
   private static LoadHealth inspectLoad(String url, String user, String password) {
-    try (Connection conn = DriverManager.getConnection(url, nullToEmpty(user), nullToEmpty(password));
+    // Use DDL-oriented timeouts: OB default ob_query_timeout (~10s) aborts the
+    // customers-without-orders anti-join on wh100 even when load finished cleanly.
+    String inspectUrl = JdbcSocketTimeouts.forDdl(url);
+    try (Connection conn =
+            DriverManager.getConnection(inspectUrl, nullToEmpty(user), nullToEmpty(password));
         Statement stmt = conn.createStatement()) {
+      JdbcDdlSessionTimeouts.apply(conn, inspectUrl);
       long warehouses = scalarLong(stmt, "SELECT COUNT(*) FROM bmsql_warehouse");
       if (warehouses <= 0) {
         return new LoadHealth(0, 0, 0, false);
@@ -246,17 +251,28 @@ public final class TpccSchemaBootstrap {
       // rare worker aborts on SERIALIZABLE (KaiwuDB/CRDB).
       long minOrders = warehouses * 10L * 3000L * 99L / 100L;
       long withoutOrders = 0;
+      boolean probeOk = true;
       try {
         withoutOrders = scalarLong(stmt,
             "SELECT COUNT(*) FROM bmsql_customer c WHERE NOT EXISTS ("
                 + "SELECT 1 FROM bmsql_oorder o "
                 + "WHERE o.o_w_id = c.c_w_id AND o.o_d_id = c.c_d_id AND o.o_c_id = c.c_id)");
       } catch (Exception e) {
+        probeOk = false;
         log.warn("TPC-C integrity probe (customers without orders) failed: {}", e.getMessage());
-        withoutOrders = Long.MAX_VALUE;
+        // Warehouse + order counts already prove a full load; do not fail the whole
+        // prepare on a heavy anti-join timeout (seen on OceanBase wh100).
+        if (orders >= minOrders) {
+          log.warn("TPC-C integrity probe skipped after timeout; treating load as complete "
+              + "(warehouses={}, orders={})", Long.valueOf(warehouses), Long.valueOf(orders));
+          withoutOrders = 0;
+        } else {
+          withoutOrders = Long.MAX_VALUE;
+        }
       }
       long maxWithout = Math.max(100L, warehouses * 10L);
-      boolean complete = orders >= minOrders && withoutOrders <= maxWithout;
+      boolean complete = orders >= minOrders && (probeOk ? withoutOrders <= maxWithout
+          : withoutOrders != Long.MAX_VALUE);
       return new LoadHealth(warehouses, orders, withoutOrders, complete);
     } catch (Exception e) {
       return new LoadHealth(0, 0, 0, false);

@@ -207,7 +207,7 @@ public final class ChaosOrchestrator {
       cmdPreview.append("[").append(endpoint.label()).append("] ").append(line);
       uids.add(uid);
       destroyRefs.add(new ChaosBladeDestroyRef(uid, endpoint, job.getRecoverCommand(),
-          job.getSqlPort()));
+          job.getSqlPort(), job.getProcessCmd()));
     }
 
     String uidJoined = String.join(",", uids);

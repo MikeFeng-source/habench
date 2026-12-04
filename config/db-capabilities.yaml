@@ -41,6 +41,18 @@ scene_rules:
   heavy_industry:
     requires_models: [timeseries]
     formal_matrix: true
+    note: "落地场景为 shig（山东重工 kwjdbc-svt plan.jmx）"
+  # kwjdbc-svt industry JMeter scenes (driver.type == scene id)
+  shig:
+    requires_models: [timeseries]
+  baoguang:
+    requires_models: [timeseries]
+  digital_ent:
+    requires_models: [timeseries]
+  pipec:
+    requires_models: [timeseries]
+  sgcc:
+    requires_models: [timeseries]
 
 # 测试目标规则
 goal_rules:
@@ -85,7 +97,7 @@ databases:
     display_name: KaiwuDB
     topology: distributed
     models: [relational, timeseries]
-    scenes: [sysbench, tpcc, tsbs]
+    scenes: [sysbench, tpcc, tsbs, shig, baoguang, digital_ent, pipec, sgcc]
     transactions:
       enabled: true
       isolation_levels: [read_committed, repeatable_read, serializable]

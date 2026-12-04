@@ -16,9 +16,8 @@
 
 package com.github.habench.bench.tsbs.load;
 
-import com.github.habench.bench.tsbs.TsbsAccounting;
 import com.github.habench.bench.tsbs.TsbsFormat;
-import com.github.habench.bench.tsbs.TsbsRuntime;
+import com.github.habench.bench.tsbs.TsbsLoopTimeShift;
 import com.github.habench.bench.tsbs.model.TsbsLine;
 import com.github.habench.bench.tsbs.model.TsbsLineParser;
 import com.github.habench.bench.util.JdbcEndpointManager;
@@ -41,6 +40,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Java port of {@code pkg/targets/tdengine/process.go} (cpu-only insert path via JDBC).
@@ -65,87 +65,124 @@ public final class TdengineLoader implements TsbsLoader {
       useDatabase(cfg, jdbc);
     }
     long started = System.currentTimeMillis();
-    long rowsLoaded = 0;
-    long metricsLoaded = 0;
+    AtomicLong rowsLoaded = new AtomicLong();
+    AtomicLong metricsLoaded = new AtomicLong();
     long lastReport = started;
     long lastReportRows = 0;
-
-    List<TsbsLine> createBatch = new ArrayList<TsbsLine>();
-    Map<String, List<String>> insertByTable = new LinkedHashMap<String, List<String>>();
     int batchSize = Math.max(1, cfg.getBatchSize());
+    String useDb = "USE " + cfg.getDbName();
 
-    try (BufferedReader reader = new BufferedReader(new InputStreamReader(
-        new FileInputStream(dataFile), StandardCharsets.UTF_8))) {
-      String line;
-      while (stop.running() && (line = reader.readLine()) != null) {
-        if (line.isEmpty()) {
-          continue;
+    try (TsbsJdbcWritePool writers = new TsbsJdbcWritePool(cfg, jdbc, stop, useDb)) {
+      boolean schemaPassDone = false;
+      int loopPass = 0;
+      do {
+        long timeShiftMs = TsbsLoopTimeShift.shiftForLoopPass(cfg, loopPass);
+        if (loopPass > 0) {
+          log.info("TSBS TDengine loopData pass={} timeShiftMs={}", loopPass, timeShiftMs);
         }
-        TsbsLine parsed = TsbsLineParser.parse(line);
-        if (parsed.getSqlType() == TsbsFormat.CREATE_TABLE) {
-          createBatch.add(parsed);
-          if (createBatch.size() >= batchSize) {
-            flushCreateBatch(cfg, jdbc, createBatch);
-            createBatch.clear();
+        List<TsbsLine> createBatch = new ArrayList<TsbsLine>();
+        Map<String, List<String>> insertByTable = new LinkedHashMap<String, List<String>>();
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+            new FileInputStream(dataFile), StandardCharsets.UTF_8))) {
+          String line;
+          while (stop.running() && (line = reader.readLine()) != null) {
+            writers.rethrowWriterError();
+            if (line.isEmpty()) {
+              continue;
+            }
+            TsbsLine parsed = TsbsLineParser.parse(line);
+            if (parsed.getSqlType() == TsbsFormat.CREATE_TABLE) {
+              if (schemaPassDone) {
+                continue;
+              }
+              createBatch.add(parsed);
+              if (createBatch.size() >= batchSize) {
+                flushCreateBatch(cfg, jdbc, createBatch);
+                createBatch.clear();
+              }
+              continue;
+            }
+            if (parsed.getSqlType() == TsbsFormat.INSERT) {
+              if (!createBatch.isEmpty()) {
+                flushCreateBatch(cfg, jdbc, createBatch);
+                createBatch.clear();
+              }
+              List<String> bucket = insertByTable.get(parsed.getDevice());
+              if (bucket == null) {
+                bucket = new ArrayList<String>();
+                insertByTable.put(parsed.getDevice(), bucket);
+              }
+              bucket.add(TsbsLoopTimeShift.shiftLeadingEpochMs(
+                  parsed.getSqlPayload(), timeShiftMs));
+              metricsLoaded.addAndGet(Math.max(0, parsed.getFieldCount() - 1));
+              long rows = rowsLoaded.incrementAndGet();
+              if (rows % batchSize == 0) {
+                submitInserts(writers, insertByTable);
+                insertByTable.clear();
+              }
+              long now = System.currentTimeMillis();
+              if (now - lastReport >= cfg.getReportingPeriodSec() * 1000L) {
+                reportRates(rows, metricsLoaded.get(), now - started, now - lastReport,
+                    rows - lastReportRows);
+                lastReport = now;
+                lastReportRows = rows;
+              }
+            }
           }
-          continue;
         }
-        if (parsed.getSqlType() == TsbsFormat.INSERT) {
-          // Child tables must exist before INSERT; create lines are often still buffered.
-          if (!createBatch.isEmpty()) {
-            flushCreateBatch(cfg, jdbc, createBatch);
-            createBatch.clear();
-          }
-          List<String> bucket = insertByTable.get(parsed.getDevice());
-          if (bucket == null) {
-            bucket = new ArrayList<String>();
-            insertByTable.put(parsed.getDevice(), bucket);
-          }
-          bucket.add(parsed.getSqlPayload());
-          metricsLoaded += Math.max(0, parsed.getFieldCount() - 1);
-          rowsLoaded++;
-          if (rowsLoaded % batchSize == 0) {
-            long batchStart = System.nanoTime();
-            int flushed = countPendingRows(insertByTable);
-            flushInserts(cfg, jdbc, insertByTable);
-            TsbsAccounting.recordInserts(cfg, flushed);
-            insertByTable.clear();
-            TsbsRuntime.paceAfterBatch(flushed, batchStart);
-          }
+        if (!createBatch.isEmpty()) {
+          flushCreateBatch(cfg, jdbc, createBatch);
         }
-        long now = System.currentTimeMillis();
-        if (now - lastReport >= cfg.getReportingPeriodSec() * 1000L) {
-          reportRates(rowsLoaded, metricsLoaded, now - started, now - lastReport,
-              rowsLoaded - lastReportRows);
-          lastReport = now;
-          lastReportRows = rowsLoaded;
+        if (!insertByTable.isEmpty() && stop.running()) {
+          submitInserts(writers, insertByTable);
         }
+        schemaPassDone = true;
+        loopPass++;
+      } while (cfg.isLoopData() && stop.running());
+      writers.rethrowWriterError();
+    }
+
+    long totalRows = rowsLoaded.get();
+    long totalMetrics = metricsLoaded.get();
+    long elapsedSec = Math.max(1, (System.currentTimeMillis() - started) / 1000);
+    double rowRate = totalRows / (double) elapsedSec;
+    double metricRate = totalMetrics / (double) elapsedSec;
+    TsbsMetrics.recordRows(totalRows, rowRate);
+    TsbsMetrics.recordMetrics(totalMetrics, metricRate);
+    log.info("TSBS TDengine load done: {} rows in {}s (mean {} rows/s, writers={}, loopData={})",
+        totalRows, elapsedSec, String.format("%.1f", rowRate), cfg.getWorkers(), cfg.isLoopData());
+  }
+
+  private static void submitInserts(TsbsJdbcWritePool writers,
+      Map<String, List<String>> insertByTable) throws Exception {
+    for (Map.Entry<String, List<String>> entry : insertByTable.entrySet()) {
+      String table = entry.getKey();
+      List<String> values = entry.getValue();
+      if (values.isEmpty()) {
+        continue;
+      }
+      String prefix = "INSERT INTO " + table + " VALUES ";
+      StringBuilder sql = new StringBuilder(prefix);
+      int pendingRows = 0;
+      for (String tuple : values) {
+        if (pendingRows > 0 && sql.length() + tuple.length() > MAX_SQL_BYTES) {
+          writers.submit(sql.toString(), pendingRows);
+          sql.setLength(0);
+          sql.append(prefix);
+          pendingRows = 0;
+        }
+        sql.append(tuple);
+        pendingRows++;
+      }
+      if (pendingRows > 0) {
+        writers.submit(sql.toString(), pendingRows);
       }
     }
-    if (!createBatch.isEmpty()) {
-      flushCreateBatch(cfg, jdbc, createBatch);
-    }
-    if (!insertByTable.isEmpty()) {
-      long batchStart = System.nanoTime();
-      int flushed = countPendingRows(insertByTable);
-      flushInserts(cfg, jdbc, insertByTable);
-      TsbsAccounting.recordInserts(cfg, flushed);
-      TsbsRuntime.paceAfterBatch(flushed, batchStart);
-    }
-    long elapsedSec = Math.max(1, (System.currentTimeMillis() - started) / 1000);
-    double rowRate = rowsLoaded / (double) elapsedSec;
-    double metricRate = metricsLoaded / (double) elapsedSec;
-    TsbsMetrics.recordRows(rowsLoaded, rowRate);
-    TsbsMetrics.recordMetrics(metricsLoaded, metricRate);
-    log.info("TSBS TDengine load done: {} rows in {}s (mean {} rows/s)",
-        rowsLoaded, elapsedSec, String.format("%.1f", rowRate));
   }
 
   private static void createSchema(TsbsConfig cfg, JdbcEndpointManager jdbc) throws Exception {
     String db = cfg.getDbName();
     try (Connection conn = jdbc.openConnection(); Statement stmt = conn.createStatement()) {
-      // KEEP must cover historical TSBS windows (e.g. 2016); default KEEP rejects old ts.
-      // IF NOT EXISTS does not raise KEEP on an existing DB — alter after create.
       execIgnoreExists(stmt,
           "CREATE DATABASE IF NOT EXISTS " + db + " KEEP 36500 PRECISION 'ms'");
       execIgnoreError(stmt, "ALTER DATABASE " + db + " KEEP 36500");
@@ -189,7 +226,6 @@ public final class TdengineLoader implements TsbsLoader {
     if (batch.isEmpty()) {
       return;
     }
-    // One statement per child table so IF NOT EXISTS / already-exists is per-device.
     for (TsbsLine row : batch) {
       String sql = "CREATE TABLE IF NOT EXISTS " + row.getDevice()
           + " USING " + SUPER_TABLE
@@ -206,42 +242,6 @@ public final class TdengineLoader implements TsbsLoader {
     }
   }
 
-  private static void flushInserts(TsbsConfig cfg, JdbcEndpointManager jdbc,
-      Map<String, List<String>> insertByTable) throws Exception {
-    for (Map.Entry<String, List<String>> entry : insertByTable.entrySet()) {
-      String table = entry.getKey();
-      List<String> values = entry.getValue();
-      if (values.isEmpty()) {
-        continue;
-      }
-      String prefix = "INSERT INTO " + table + " VALUES ";
-      StringBuilder sql = new StringBuilder(prefix);
-      for (String tuple : values) {
-        if (sql.length() > prefix.length() && sql.length() + tuple.length() > MAX_SQL_BYTES) {
-          exec(cfg, jdbc, sql.toString());
-          sql.setLength(0);
-          sql.append(prefix);
-        }
-        sql.append(tuple);
-      }
-      if (sql.length() > prefix.length()) {
-        exec(cfg, jdbc, sql.toString());
-      }
-    }
-  }
-
-  private static int countPendingRows(Map<String, List<String>> insertByTable) {
-    int total = 0;
-    for (List<String> values : insertByTable.values()) {
-      total += values.size();
-    }
-    return total;
-  }
-
-  /**
-   * Each pooled/failover connection is session-scoped: always {@code USE db} before DML/DDL.
-   * (TDengine returns 0x80002616 "Database not specified" otherwise.)
-   */
   private static void exec(TsbsConfig cfg, JdbcEndpointManager jdbc, String sql) throws Exception {
     long start = System.nanoTime();
     try (Connection conn = jdbc.openConnection(); Statement stmt = conn.createStatement()) {
@@ -298,12 +298,7 @@ public final class TdengineLoader implements TsbsLoader {
       long periodRows) {
     double periodSec = Math.max(1.0, periodMs / 1000.0);
     double totalSec = Math.max(1.0, elapsedMs / 1000.0);
-    double periodRowRate = periodRows / periodSec;
-    double overallRowRate = rows / totalSec;
-    double overallMetricRate = metrics / totalSec;
-    TsbsMetrics.recordRows(rows, periodRowRate);
-    TsbsMetrics.recordMetrics(metrics, overallMetricRate);
-    log.debug("TSBS TDengine progress rows={} periodRows/s={} overallRows/s={}",
-        rows, periodRowRate, overallRowRate);
+    TsbsMetrics.recordRows(rows, periodRows / periodSec);
+    TsbsMetrics.recordMetrics(metrics, metrics / totalSec);
   }
 }

@@ -16,9 +16,8 @@
 
 package com.github.habench.bench.tsbs.load;
 
-import com.github.habench.bench.tsbs.TsbsAccounting;
 import com.github.habench.bench.tsbs.TsbsFormat;
-import com.github.habench.bench.tsbs.TsbsRuntime;
+import com.github.habench.bench.tsbs.TsbsLoopTimeShift;
 import com.github.habench.bench.tsbs.model.TsbsLine;
 import com.github.habench.bench.tsbs.model.TsbsLineParser;
 import com.github.habench.bench.util.JdbcEndpointManager;
@@ -39,9 +38,9 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
 
 /** TSBS cpu-only load for Apache IoTDB table-model SQL ({@code INSERT INTO cpu ...}). */
 public final class IotdbLoader implements TsbsLoader {
@@ -55,67 +54,97 @@ public final class IotdbLoader implements TsbsLoader {
       createSchema(cfg, jdbc);
     }
     long started = System.currentTimeMillis();
-    long rowsLoaded = 0;
-    long metricsLoaded = 0;
+    AtomicLong rowsLoaded = new AtomicLong();
+    AtomicLong metricsLoaded = new AtomicLong();
     long lastReport = started;
     long lastReportRows = 0;
-
-    Map<String, String> tagsByDevice = new HashMap<String, String>();
-    List<String> pendingValues = new ArrayList<String>();
     int batchSize = Math.max(1, cfg.getBatchSize());
+    String useDb = "USE " + cfg.getDbName();
+    String metricCols = metricColumnList(cfg.getColumns());
+    String tagCols = "hostname,region,datacenter,rack,os,arch,team,service,"
+        + "service_version,service_environment";
+    String insertPrefix = "INSERT INTO " + TABLE + "(time," + metricCols + ',' + tagCols
+        + ") VALUES ";
 
-    try (BufferedReader reader = new BufferedReader(new InputStreamReader(
-        new FileInputStream(dataFile), StandardCharsets.UTF_8))) {
-      String line;
-      while (stop.running() && (line = reader.readLine()) != null) {
-        if (line.isEmpty()) {
-          continue;
+    try (TsbsJdbcWritePool writers = new TsbsJdbcWritePool(cfg, jdbc, stop, useDb)) {
+      Map<String, String> tagsByDevice = new HashMap<String, String>();
+      int loopPass = 0;
+      do {
+        long timeShiftMs = TsbsLoopTimeShift.shiftForLoopPass(cfg, loopPass);
+        if (loopPass > 0) {
+          log.info("TSBS IoTDB loopData pass={} timeShiftMs={}", loopPass, timeShiftMs);
         }
-        TsbsLine parsed = TsbsLineParser.parse(line);
-        if (parsed.getSqlType() == TsbsFormat.CREATE_TABLE) {
-          tagsByDevice.put(parsed.getDevice(), parsed.getSqlPayload());
-          continue;
-        }
-        if (parsed.getSqlType() == TsbsFormat.INSERT) {
-          String tags = tagsByDevice.get(parsed.getDevice());
-          if (tags == null) {
-            tags = "('host_0','','','','','','','','','')";
+        List<String> pendingValues = new ArrayList<String>(batchSize);
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+            new FileInputStream(dataFile), StandardCharsets.UTF_8))) {
+          String line;
+          while (stop.running() && (line = reader.readLine()) != null) {
+            writers.rethrowWriterError();
+            if (line.isEmpty()) {
+              continue;
+            }
+            TsbsLine parsed = TsbsLineParser.parse(line);
+            if (parsed.getSqlType() == TsbsFormat.CREATE_TABLE) {
+              tagsByDevice.put(parsed.getDevice(), parsed.getSqlPayload());
+              continue;
+            }
+            if (parsed.getSqlType() == TsbsFormat.INSERT) {
+              String tags = tagsByDevice.get(parsed.getDevice());
+              if (tags == null) {
+                tags = "('host_0','','','','','','','','','')";
+              }
+              String payload = TsbsLoopTimeShift.shiftLeadingEpochMs(
+                  parsed.getSqlPayload(), timeShiftMs);
+              pendingValues.add(buildValueTuple(payload, tags));
+              metricsLoaded.addAndGet(Math.max(0, parsed.getFieldCount() - 1));
+              long rows = rowsLoaded.incrementAndGet();
+              if (pendingValues.size() >= batchSize) {
+                submitValues(writers, insertPrefix, pendingValues);
+                pendingValues = new ArrayList<String>(batchSize);
+              }
+              long now = System.currentTimeMillis();
+              if (now - lastReport >= cfg.getReportingPeriodSec() * 1000L) {
+                reportRates(rows, metricsLoaded.get(), now - started, now - lastReport,
+                    rows - lastReportRows);
+                lastReport = now;
+                lastReportRows = rows;
+              }
+            }
           }
-          pendingValues.add(buildValueTuple(parsed.getSqlPayload(), tags));
-          metricsLoaded += Math.max(0, parsed.getFieldCount() - 1);
-          rowsLoaded++;
-          if (rowsLoaded % batchSize == 0) {
-            long batchStart = System.nanoTime();
-            int flushed = pendingValues.size();
-            flushInserts(cfg, jdbc, pendingValues);
-            TsbsAccounting.recordInserts(cfg, flushed);
-            pendingValues.clear();
-            TsbsRuntime.paceAfterBatch(flushed, batchStart);
-          }
         }
-        long now = System.currentTimeMillis();
-        if (now - lastReport >= cfg.getReportingPeriodSec() * 1000L) {
-          reportRates(rowsLoaded, metricsLoaded, now - started, now - lastReport,
-              rowsLoaded - lastReportRows);
-          lastReport = now;
-          lastReportRows = rowsLoaded;
+        if (!pendingValues.isEmpty() && stop.running()) {
+          submitValues(writers, insertPrefix, pendingValues);
         }
-      }
+        loopPass++;
+      } while (cfg.isLoopData() && stop.running());
+      writers.rethrowWriterError();
     }
-    if (!pendingValues.isEmpty()) {
-      long batchStart = System.nanoTime();
-      int flushed = pendingValues.size();
-      flushInserts(cfg, jdbc, pendingValues);
-      TsbsAccounting.recordInserts(cfg, flushed);
-      TsbsRuntime.paceAfterBatch(flushed, batchStart);
-    }
+
+    long totalRows = rowsLoaded.get();
+    long totalMetrics = metricsLoaded.get();
     long elapsedSec = Math.max(1, (System.currentTimeMillis() - started) / 1000);
-    double rowRate = rowsLoaded / (double) elapsedSec;
-    double metricRate = metricsLoaded / (double) elapsedSec;
-    TsbsMetrics.recordRows(rowsLoaded, rowRate);
-    TsbsMetrics.recordMetrics(metricsLoaded, metricRate);
-    log.info("TSBS IoTDB load done: {} rows in {}s (mean {} rows/s)",
-        rowsLoaded, elapsedSec, String.format("%.1f", rowRate));
+    double rowRate = totalRows / (double) elapsedSec;
+    double metricRate = totalMetrics / (double) elapsedSec;
+    TsbsMetrics.recordRows(totalRows, rowRate);
+    TsbsMetrics.recordMetrics(totalMetrics, metricRate);
+    log.info("TSBS IoTDB load done: {} rows in {}s (mean {} rows/s, writers={}, loopData={})",
+        totalRows, elapsedSec, String.format("%.1f", rowRate), cfg.getWorkers(), cfg.isLoopData());
+  }
+
+  private static void submitValues(TsbsJdbcWritePool writers, String insertPrefix,
+      List<String> values) throws Exception {
+    if (values.isEmpty()) {
+      return;
+    }
+    StringBuilder sql = new StringBuilder(insertPrefix.length() + values.size() * 64);
+    sql.append(insertPrefix);
+    for (int i = 0; i < values.size(); i++) {
+      if (i > 0) {
+        sql.append(',');
+      }
+      sql.append(values.get(i));
+    }
+    writers.submit(sql.toString(), values.size());
   }
 
   /** KaiwuDB insert payload ends with hostname; IoTDB needs tag tuple before metrics. */
@@ -159,26 +188,6 @@ public final class IotdbLoader implements TsbsLoader {
     }
   }
 
-  private static void flushInserts(TsbsConfig cfg, JdbcEndpointManager jdbc, List<String> values)
-      throws Exception {
-    if (values.isEmpty()) {
-      return;
-    }
-    String metricCols = metricColumnList(cfg.getColumns());
-    String tagCols = "hostname,region,datacenter,rack,os,arch,team,service,"
-        + "service_version,service_environment";
-    StringBuilder sql = new StringBuilder();
-    sql.append("INSERT INTO ").append(TABLE).append("(time,").append(metricCols)
-        .append(',').append(tagCols).append(") VALUES ");
-    for (int i = 0; i < values.size(); i++) {
-      if (i > 0) {
-        sql.append(',');
-      }
-      sql.append(values.get(i));
-    }
-    exec(cfg, jdbc, sql.toString());
-  }
-
   private static String metricColumnList(int columns) {
     StringBuilder cols = new StringBuilder();
     for (int i = 1; i <= columns / 10; i++) {
@@ -191,22 +200,6 @@ public final class IotdbLoader implements TsbsLoader {
           i, i, i, i, i, i, i, i, i, i));
     }
     return cols.toString();
-  }
-
-  private static void exec(TsbsConfig cfg, JdbcEndpointManager jdbc, String sql) throws Exception {
-    long start = System.nanoTime();
-    try (Connection conn = jdbc.openConnection(); Statement stmt = conn.createStatement()) {
-      exec(stmt, "USE " + cfg.getDbName());
-      stmt.execute(sql);
-      long latencyMs = Math.max(0L, (System.nanoTime() - start) / 1_000_000L);
-      int rows = stmt.getUpdateCount();
-      JdbcStatementMetrics.record(sql, latencyMs, false, Math.max(0, rows),
-          JdbcStatementMetrics.estimateSqlBytesIn(sql), 0L);
-    } catch (SQLException e) {
-      long latencyMs = Math.max(0L, (System.nanoTime() - start) / 1_000_000L);
-      JdbcStatementMetrics.record(sql, latencyMs, true, 0);
-      throw e;
-    }
   }
 
   private static void exec(Statement stmt, String sql) throws SQLException {

@@ -4,6 +4,12 @@
   "driver_total_errors": 0,
   "driver_success_transactions": 5355512,
   "driver_error_rate_pct": 0.0,
-  "driver_window_tps_avg": 1552.3,
-  "driver_window_tps_max": 1753.65
+  "post_success_count": 5355512,
+  "post_success_tps_avg": 1552.3,
+  "driver_window_tps_avg": 1529.4063809523807,
+  "driver_window_tps_max": 1753.65,
+  "driver_window_tpmc_avg": 39745.37354761905,
+  "driver_window_tpmc_max": 45639.3,
+  "success_tps_avg": 1552.3,
+  "success_tps_source": "post_success_count"
 }

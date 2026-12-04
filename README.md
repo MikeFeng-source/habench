@@ -12,6 +12,7 @@ JDBC，默认可对接 PostgreSQL，也可换驱动指向其他产品。
 | 产物 | `habench.jar`（`target/run/` 下脚本可直接跑） |
 | 许可 | 平台代码 [Apache-2.0](LICENSE)；内嵌 TPC-C 驱动含 **GPLv2** 历史代码 — **与专有产品合包前须单独法务评估**，见 [LICENSING](docs/LICENSING.md) |
 | 发布 | 打 `v*` 标签触发 Release 构建，见 [RELEASING](docs/RELEASING.md) |
+| 公开对照 | 实验室矩阵报告与多库对照归档见 **[dbench.cn](https://dbench.cn)**（本仓库是发压/HA 引擎；站点是可核验实验档案） |
 
 ## 能做什么
 

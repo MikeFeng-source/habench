@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "exported_at": "2026-09-20T19:37:22.022372+08:00",
+  "tool": "habench",
+  "run_id": "sysbench-mysql-stress-64-1h-20260920102256",
+  "source_ref": "generated/compare/sysbench-stress/sysbench-mysql-stress-64-1h.yaml",
+  "experiment_name": "sysbench-mysql-stress-64-1h",
+  "benchmark_scenario": "Sysbench OLTP（mixed OLTP） · 压力",
+  "test_kind": "stress",
+  "driver_type": "sysbench",
+  "phase": "COMPLETED",
+  "hardware": {
+    "database_name": "MySQL",
+    "database_version": "8.0.41",
+    "nodes": [
+      {
+        "host": "10.110.105.75",
+        "cpu": "96C Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz",
+        "memory": "",
+        "disk": "sda 447.1G rota=0 SAMSUNG; sdb 447.1G rota=0 SAMSUNG; sdc 894.3G rota=0 Micron_5300_MTFD; sdd 7.3T rota=1 HGST; sde 3.6T rota=1 TOSHIBA; sdf 7.3T rota=1 HGST; sdg 7.3T rota=1 HGST; sdh 7.3T rota=1 HGST;",
+        "kernel": ""
+      }
+    ],
+    "node_count": 1
+  },
+  "performance": {
+    "steady_tps": 57328.5,
+    "tps_avg": 61911.621268478775,
+    "tps_max": 77321.2,
+    "tps_min": 56058.5,
+    "tps_success_avg": null,
+    "tps_success_max": null,
+    "tpmc_avg": null,
+    "tpmc_max": null,
+    "tpmc_success_avg": null,
+    "tpmc_overall": null,
+    "failed_transactions_driver": null,
+    "failed_transactions_measurement": null,
+    "statement_latency": {
+      "statement_count": 9,
+      "top_statements": [
+        {
+          "statement_type": "INSERT",
+          "count": 70660923,
+          "failed": 0,
+          "service_lat_ms": 2.3,
+          "rows_mean": 1.0,
+          "query": "INSERT INTO sbtest? (id, k, c, pad) VALUES (?, ?, ?, ?)"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 11784525,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.1,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ? ORDER BY c"
+        },
+        {
+          "statement_type": "DELETE",
+          "count": 35347218,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "DELETE FROM sbtest? WHERE id = ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 11784606,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 1.0,
+          "query": "SELECT SUM(k) FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "UPDATE",
+          "count": 35346092,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET c = ? WHERE id = ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 23567844,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "SELECT c FROM sbtest? WHERE id = ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 35339199,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.1,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "UPDATE",
+          "count": 35333242,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET k = k + 1 WHERE id = ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 11780873,
+          "failed": 0,
+          "service_lat_ms": 0.0,
+          "rows_mean": 0.0,
+          "query": "SELECT DISTINCT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        }
+      ],
+      "sql_ops_avg": null,
+      "sql_ops_max": null,
+      "sql_lat_max_avg_ms": null,
+      "sql_lat_max_peak_ms": null
+    }
+  },
+  "ha": {
+    "enabled": false,
+    "fault_type": "",
+    "chaos_mode": "noop",
+    "chaos_scenario": "kill-db-process",
+    "rto_ms": null,
+    "rto_worst_ms": null,
+    "node_restart_ms": null,
+    "cycle_rto_ms": [],
+    "cycle_node_restart_ms": [],
+    "rpo_requests": 0.0,
+    "rpo_data_rows": 0.0,
+    "rpo_window": "",
+    "accounted_inserts": 0.0,
+    "verify_passed": true,
+    "verify_message": "verify disabled",
+    "insert_ha_verify": false
+  }
+}

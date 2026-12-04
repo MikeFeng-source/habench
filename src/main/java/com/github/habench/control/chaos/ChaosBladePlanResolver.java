@@ -177,7 +177,9 @@ public final class ChaosBladePlanResolver {
     String inject = target != null && target.getInjectCommand() != null
         ? target.getInjectCommand() : "";
     int sqlPort = target != null ? target.getSqlPort() : 0;
-    return new ChaosBladeInjectionJob(endpoint, pid, recover, inject, sqlPort);
+    String processCmd = target != null && target.getProcessCmd() != null
+        ? target.getProcessCmd() : "";
+    return new ChaosBladeInjectionJob(endpoint, pid, recover, inject, sqlPort, processCmd);
   }
 
   private static String normalizeScenario(ChaosConfig config) {

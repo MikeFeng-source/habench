@@ -1,0 +1,13 @@
+{
+  "host": "server75",
+  "experiment_id": "sysbench-mysql-stress-32-1h-20260920014805",
+  "data_paths": [],
+  "disk_device": "sdc",
+  "interval_sec": 10,
+  "started_at_ms": 1789868887746,
+  "stopped_at_ms": 1789872406032,
+  "bytes_before": {"_total":0},
+  "bytes_after": {"_total":0},
+  "disk_read_bytes_total": 722862196,
+  "disk_write_bytes_total": 530719305680
+}

@@ -10,8 +10,10 @@
 #   a4  — TPC-C wh100 1h · 7 DBs
 #   a5  — sysbench stress threads=64 1h · 7 DBs
 #   a6  — sysbench stress threads=64 8h stability · 7 DBs
-#   a7  — TSBS scenarios 1–2 write+read · IoTDB / KaiwuDB / InfluxDB / TDengine
-#   all — a1 → … → a6 (serial; a7 run explicitly via --suite a7)
+#   a7    — TSBS scenarios 1–2 write+read · IoTDB / KaiwuDB / InfluxDB / TDengine
+#   a7s34 — TSBS scenarios 3–4 write+read · same 4 DBs (N10 / A7 follow-on)
+#   a8    — HA consistency 1h · distributed TSBS + sysbench insert-HA (no PG/MySQL/Influx)
+#   all   — a1 → … → a6 (serial; a7/a7s34/a8 run explicitly via --suite)
 #
 # Usage:
 #   ./scripts/lab/run-a-suite.sh --suite a1 --dry-run
@@ -19,18 +21,28 @@
 #   ./scripts/lab/run-a-suite.sh --suite a7 --compare-only
 #   ./scripts/lab/run-a-suite.sh --suite a6 --fail-fast
 #   ./scripts/lab/run-a-suite.sh --suite a4 --resume generated/batch/a-a4-20260924-002931
+#   ./scripts/lab/run-a-suite.sh --suite a2 --preflight --require-report-gate --require-complete
 #
 # Resource tips (DB hosts / lab-start):
 #   A1: HAB_CGROUP_PROFILE=small-4c16g
 #   A2/A3/A5/A6/A7: HAB_CGROUP_PROFILE=medium-8c32g
 #   A4: HAB_CGROUP_PROFILE=large-16c64g
 #
+# Flow gates (align docs/database-bench.excalidraw + single-run-automation-flow):
+#   --preflight              run check-bench-preflight.sh --base before jobs
+#   --require-report-gate    L2-lite: tps_series required; soft host/datadir → fail
+#   --require-complete       all declared jobs OK or skip compare + exit fail (PARTIAL)
+#
 # One-click A1–A6 with cgroup apply: ./scripts/lab/run-a-matrix-all.sh
+# End-to-end wrapper: ./scripts/lab/run-bench-flow.sh --suite a2
 # Mock/connectivity only (no load): ./scripts/lab/run-a-suite-mock.sh
 # Plans: scripts/lab/A6-PLAN.md · scripts/lab/A7-A9-PLAN.md
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+# shellcheck source=lib/bench-flow-common.sh
+. "${ROOT}/scripts/lab/lib/bench-flow-common.sh"
+export HAB_FLOW_ROOT="${ROOT}"
 # Lab SSH listens on 2233; host metrics + collect-hw read HAB_SSH_PORT / chaos.sshPort.
 export HAB_SSH_PORT="${HAB_SSH_PORT:-2233}"
 RUN_DIR="${RUN_DIR:-${ROOT}/target/run}"
@@ -44,9 +56,13 @@ DRY_RUN=0
 NO_COMPARE=0
 COMPARE_ONLY=0
 RESUME_BATCH=""
+DO_PREFLIGHT="${HAB_BENCH_PREFLIGHT:-0}"
+REQUIRE_REPORT_GATE="${HAB_REQUIRE_REPORT_GATE:-0}"
+REQUIRE_COMPLETE="${HAB_REQUIRE_COMPLETE:-0}"
+PREFLIGHT_PROFILE="${HAB_CGROUP_PROFILE:-}"
 
 usage() {
-  sed -n '2,35p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,42p' "$0" | sed 's/^# \{0,1\}//'
   exit 0
 }
 
@@ -63,6 +79,9 @@ while [[ $# -gt 0 ]]; do
     --no-compare) NO_COMPARE=1; shift ;;
     --compare-only) COMPARE_ONLY=1; shift ;;
     --fail-fast) CONTINUE_ON_ERROR=0; shift ;;
+    --preflight) DO_PREFLIGHT=1; shift ;;
+    --require-report-gate) REQUIRE_REPORT_GATE=1; shift ;;
+    --require-complete) REQUIRE_COMPLETE=1; shift ;;
     --resume)
       RESUME_BATCH="${2:-}"
       [[ -n "${RESUME_BATCH}" ]] || { echo "ERROR: --resume needs batch dir" >&2; exit 2; }
@@ -166,8 +185,44 @@ load_jobs() {
         "InfluxDB-s2-r|tsbs-scenarios|tsbs-influxdb-scenario-2-read"
       )
       ;;
+    a7s34)
+      # N10 / A7 follow-on: scenarios 3–4 × write+read × 4 TS DBs (16 jobs).
+      # Full scale (s3=100k/3h, s4=1M/3min); wall-clock can be very long.
+      JOBS=(
+        "KaiwuDB-s3-w|tsbs-scenarios|tsbs-kaiwudb-scenario-3-write"
+        "KaiwuDB-s3-r|tsbs-scenarios|tsbs-kaiwudb-scenario-3-read"
+        "KaiwuDB-s4-w|tsbs-scenarios|tsbs-kaiwudb-scenario-4-write"
+        "KaiwuDB-s4-r|tsbs-scenarios|tsbs-kaiwudb-scenario-4-read"
+        "TDengine-s3-w|tsbs-scenarios|tsbs-tdengine-scenario-3-write"
+        "TDengine-s3-r|tsbs-scenarios|tsbs-tdengine-scenario-3-read"
+        "TDengine-s4-w|tsbs-scenarios|tsbs-tdengine-scenario-4-write"
+        "TDengine-s4-r|tsbs-scenarios|tsbs-tdengine-scenario-4-read"
+        "IoTDB-s3-w|tsbs-scenarios|tsbs-iotdb-scenario-3-write"
+        "IoTDB-s3-r|tsbs-scenarios|tsbs-iotdb-scenario-3-read"
+        "IoTDB-s4-w|tsbs-scenarios|tsbs-iotdb-scenario-4-write"
+        "IoTDB-s4-r|tsbs-scenarios|tsbs-iotdb-scenario-4-read"
+        "InfluxDB-s3-w|tsbs-scenarios|tsbs-influxdb-scenario-3-write"
+        "InfluxDB-s3-r|tsbs-scenarios|tsbs-influxdb-scenario-3-read"
+        "InfluxDB-s4-w|tsbs-scenarios|tsbs-influxdb-scenario-4-write"
+        "InfluxDB-s4-r|tsbs-scenarios|tsbs-influxdb-scenario-4-read"
+      )
+      ;;
+    a8)
+      # HA consistency 1h: fault + business RTO + insert/TSBS accounting RPO.
+      # Order: TSBS (IoTDB/TD/KW) then relational insert-HA (KW + OB/TiDB/CRDB/YB).
+      JOBS=(
+        "IoTDB-tsbs|a8-ha-1h|tsbs-iotdb-ha-1h"
+        "TDengine-tsbs|a8-ha-1h|tsbs-tdengine-ha-1h"
+        "KaiwuDB-tsbs|a8-ha-1h|tsbs-kaiwudb-ha-1h"
+        "KaiwuDB-sb|a8-ha-1h|sysbench-kaiwudb-ha-1h-q500"
+        "OceanBase-sb|a8-ha-1h|sysbench-oceanbase-ha-1h-q500"
+        "TiDB-sb|a8-ha-1h|sysbench-tidb-ha-1h-q500"
+        "CockroachDB-sb|a8-ha-1h|sysbench-cockroachdb-ha-1h-q500"
+        "Yugabyte-sb|a8-ha-1h|sysbench-yugabyte-ha-1h-q500"
+      )
+      ;;
     *)
-      echo "ERROR: unknown suite '$1' (a1|a2|a3|a4|a5|a6|a7)" >&2
+      echo "ERROR: unknown suite '$1' (a1|a2|a3|a4|a5|a6|a7|a7s34|a8)" >&2
       return 2
       ;;
   esac
@@ -260,6 +315,12 @@ check_report_artifacts() {
     return 1
   fi
   log "REPORT OK ${name}: md/html/tps present"
+  # Flow L2-lite (optional / formal)
+  if [[ "${REQUIRE_REPORT_GATE}" == "1" ]]; then
+    hab_report_l2_lite "${report}" "${name}" 1 || return 1
+  else
+    hab_report_l2_lite "${report}" "${name}" 0 || true
+  fi
   return 0
 }
 
@@ -305,6 +366,14 @@ run_one() {
       fi
       return 0
     fi
+    # Optional: skip prior FAIL so the suite can continue remaining DBs without re-running
+    # a known failure (HAB_RESUME_SKIP_FAILED=1).
+    if [[ "${HAB_RESUME_SKIP_FAILED:-0}" == "1" ]] \
+        && grep -qE "^${label}\|${name}\|FAIL\|" "${RESUME_BATCH}/results.tsv" 2>/dev/null; then
+      log "==== SKIP ${label} (resume prior FAIL; HAB_RESUME_SKIP_FAILED=1) ===="
+      echo "${label}|${name}|FAIL|rc=1|resume-skipped:${RESUME_BATCH}" >>"${BATCH_DIR}/results.tsv"
+      return 0
+    fi
   fi
 
   log "==== BEGIN ${label} (${name}) ===="
@@ -318,10 +387,12 @@ run_one() {
     return 0
   fi
 
+  # Keep set +e for the whole job: enabling set -e before "return 1" makes the
+  # suite shell exit on FAIL (bash set -e + failing function return), aborting
+  # CONTINUE_ON_ERROR after the first failed experiment.
   set +e
   ( cd "${RUN_DIR}" && ./runExperiment.sh "${yaml}" )
   rc=$?
-  set -e
 
   if [[ "${rc}" -ne 0 ]]; then
     log "ERROR: ${label} experiment exit=${rc}"
@@ -331,9 +402,15 @@ run_one() {
 
   if report="$(find_report_dir "${name}" "${marker}")"; then
     log "report: ${report}"
+    if ! check_report_artifacts "${report}" "${name}"; then
+      if [[ "${REQUIRE_REPORT_GATE}" == "1" ]]; then
+        log "ERROR: ${label} report gate failed (not counted as OK)"
+        echo "${label}|${name}|FAIL|rc=2|${report}" >>"${BATCH_DIR}/results.tsv"
+        return 2
+      fi
+    fi
     echo "${report}" >>"${REPORT_LIST}"
     echo "${label}|${name}|OK|rc=0|${report}" >>"${BATCH_DIR}/results.tsv"
-    check_report_artifacts "${report}" "${name}" || true
   else
     # Offline regen fallback when auto report failed (e.g. JVM spawn helper).
     local rj gen outdir
@@ -346,22 +423,26 @@ run_one() {
     if [[ -n "${rj}" && -f "${rj}" && -n "${gen}" && -f "${gen}" ]]; then
       outdir="${REPORTS_DIR}/${name}-$(date +%Y%m%d%H%M%S)-regen"
       mkdir -p "${outdir}"
-      set +e
       python3 "${gen}" --from-json "${rj}" --experiment-yaml "${yaml}" \
         --collect-hw --kwbase-home /data/fyx/kaiwudb -o "${outdir}/report.md"
       local grc=$?
-      set -e
       if [[ "${grc}" -eq 0 && -f "${outdir}/report.md" ]]; then
         log "report (offline regen): ${outdir}"
+        if ! check_report_artifacts "${outdir}" "${name}"; then
+          if [[ "${REQUIRE_REPORT_GATE}" == "1" ]]; then
+            echo "${label}|${name}|FAIL|rc=2|${outdir}" >>"${BATCH_DIR}/results.tsv"
+            return 2
+          fi
+        fi
         echo "${outdir}" >>"${REPORT_LIST}"
         echo "${label}|${name}|OK|rc=0|${outdir}" >>"${BATCH_DIR}/results.tsv"
-        check_report_artifacts "${outdir}" "${name}" || true
         log "==== END ${label} ===="
         return 0
       fi
     fi
     log "WARN: ${label} finished but report.md not found under ${REPORTS_DIR}/${name}-*"
-    echo "${label}|${name}|OK_NO_REPORT|rc=0|" >>"${BATCH_DIR}/results.tsv"
+    # Flow: OK_NO_REPORT must never count as success
+    echo "${label}|${name}|OK_NO_REPORT|rc=1|" >>"${BATCH_DIR}/results.tsv"
     return 1
   fi
   log "==== END ${label} ===="
@@ -390,6 +471,7 @@ collect_existing_reports() {
 
 build_compare() {
   local suite_name="$1"
+  local expected_jobs="${2:-0}"
   if [[ "${NO_COMPARE}" -eq 1 || "${DRY_RUN}" -eq 1 ]]; then
     log "skip compare"
     return 0
@@ -401,15 +483,32 @@ build_compare() {
 
   local labels=() inputs=()
   local label name status _rc report
+  local ok_count=0
   while IFS='|' read -r label name status _rc report; do
-    [[ "${status}" == "OK" && -n "${report}" ]] || continue
-    labels+=("${label}")
-    inputs+=("${report}")
+    if [[ "${status}" == "OK" && -n "${report}" ]]; then
+      labels+=("${label}")
+      inputs+=("${report}")
+      ok_count=$((ok_count + 1))
+    fi
   done <"${BATCH_DIR}/results.tsv"
+
+  if [[ "${REQUIRE_COMPLETE}" == "1" && "${expected_jobs}" -gt 0 && "${ok_count}" -ne "${expected_jobs}" ]]; then
+    log "PARTIAL suite ${suite_name}: ok=${ok_count} expected=${expected_jobs} — skip compare (require-complete)"
+    echo "PARTIAL" >"${BATCH_DIR}/suite-status.txt"
+    echo "partial=1 ok=${ok_count} expected=${expected_jobs}" >>"${BATCH_DIR}/SUMMARY.txt" || true
+    return 2
+  fi
 
   if [[ "${#inputs[@]}" -lt 2 ]]; then
     log "WARN: fewer than 2 OK reports; skip compare (single report still kept)"
     return 0
+  fi
+
+  if [[ "${expected_jobs}" -gt 0 && "${ok_count}" -lt "${expected_jobs}" ]]; then
+    log "WARN: compare will be incomplete (${ok_count}/${expected_jobs} OK) — read results.tsv before publish"
+    echo "PARTIAL" >"${BATCH_DIR}/suite-status.txt"
+  else
+    echo "COMPLETE" >"${BATCH_DIR}/suite-status.txt"
   fi
 
   local out="${REPORTS_DIR}/compare-a-${suite_name}-$(date +%Y%m%d-%H%M%S)"
@@ -442,8 +541,43 @@ run_suite_once() {
   : >"${BATCH_DIR}/results.tsv"
 
   log "---- suite ${suite_name}: ${#JOBS[@]} jobs → ${BATCH_DIR} ----"
-  log "continue_on_error=${CONTINUE_ON_ERROR} resume_batch=${RESUME_BATCH:--}"
+  log "continue_on_error=${CONTINUE_ON_ERROR} resume_batch=${RESUME_BATCH:--} preflight=${DO_PREFLIGHT} report_gate=${REQUIRE_REPORT_GATE} require_complete=${REQUIRE_COMPLETE}"
   preflight_jobs
+
+  if [[ "${DO_PREFLIGHT}" == "1" && "${COMPARE_ONLY}" -ne 1 && "${DRY_RUN}" -ne 1 ]]; then
+    local pf_args=(--base)
+    [[ -n "${PREFLIGHT_PROFILE}" ]] && pf_args+=(--profile "${PREFLIGHT_PROFILE}")
+    # Map suite jobs → --db list (best-effort)
+    local dbs=() entry _l _rel jname
+    for entry in "${JOBS[@]}"; do
+      IFS='|' read -r _l _rel jname <<<"${entry}"
+      case "${jname}" in
+        *postgresql*) dbs+=("postgresql") ;;
+        *mysql*) dbs+=("mysql") ;;
+        *tidb*) dbs+=("tidb") ;;
+        *kaiwudb*) dbs+=("kaiwudb") ;;
+        *oceanbase*) dbs+=("oceanbase") ;;
+        *cockroach*) dbs+=("cockroachdb") ;;
+        *yugabyte*) dbs+=("yugabyte") ;;
+      esac
+    done
+    if [[ "${#dbs[@]}" -gt 0 ]]; then
+      local uniq
+      uniq="$(printf '%s\n' "${dbs[@]}" | awk '!a[$0]++' | paste -sd, -)"
+      pf_args+=(--db "${uniq}")
+    fi
+    set +e
+    hab_bench_preflight "${pf_args[@]}"
+    local pfrc=$?
+    set -e
+    if [[ "${pfrc}" -ne 0 ]]; then
+      log "ERROR: bench preflight failed — refuse suite ${suite_name} (flow step 2)"
+      echo "suite=${suite_name}" >"${BATCH_DIR}/SUMMARY.txt"
+      echo "preflight=FAIL" >>"${BATCH_DIR}/SUMMARY.txt"
+      echo "PARTIAL" >"${BATCH_DIR}/suite-status.txt"
+      return 1
+    fi
+  fi
 
   local fails=0
   if [[ "${COMPARE_ONLY}" -eq 1 ]]; then
@@ -454,35 +588,45 @@ run_suite_once() {
   else
     ensure_ui
     local entry label rel name rc
+    # Keep -e off for the whole job loop: ignored-SIGPIPE + broken tee pipe can
+    # make bare log/echo fail and abort the suite before "continue after".
+    set +e
     for entry in "${JOBS[@]}"; do
       IFS='|' read -r label rel name <<<"${entry}"
-      set +e
       run_one "${label}" "${rel}" "${name}"
       rc=$?
-      set -e
       if [[ "${rc}" -ne 0 ]]; then
-        # Avoid set -e / ((0)) traps leaving the suite after the first failure.
-        fails=$((fails + 1)) || true
-        # Fail-fast ONLY when explicitly 0 (empty/other ⇒ continue).
+        fails=$((fails + 1))
         if [[ "${CONTINUE_ON_ERROR}" == "0" ]]; then
-          log "fail-fast: stopping after ${label}" || true
+          log "fail-fast: stopping after ${label}"
           break
         fi
-        log "continue after ${label} failure (fails=${fails})" || true
+        log "continue after ${label} failure (fails=${fails})"
       fi
     done
+    set -e
   fi
 
-  build_compare "${suite_name}" || true
+  local cmp_rc=0
+  set +e
+  build_compare "${suite_name}" "${#JOBS[@]}"
+  cmp_rc=$?
+  set -e
   {
     echo "suite=${suite_name}"
     echo "batch_dir=${BATCH_DIR}"
     echo "failures=${fails}"
+    echo "jobs=${#JOBS[@]}"
+    echo "require_complete=${REQUIRE_COMPLETE}"
+    echo "report_gate=${REQUIRE_REPORT_GATE}"
+    [[ -f "${BATCH_DIR}/suite-status.txt" ]] && echo "status=$(cat "${BATCH_DIR}/suite-status.txt")"
     [[ -f "${BATCH_DIR}/compare-out.txt" ]] && echo "compare=$(cat "${BATCH_DIR}/compare-out.txt")"
   } >"${BATCH_DIR}/SUMMARY.txt" || true
-  log "suite ${suite_name} done fails=${fails} summary=${BATCH_DIR}/SUMMARY.txt" || true
-  # Always return 0 from the function body under set -e; main aggregates fails via rc.
-  if [[ "${fails}" -gt 0 ]]; then
+  log "suite ${suite_name} done fails=${fails} cmp_rc=${cmp_rc} summary=${BATCH_DIR}/SUMMARY.txt" || true
+  if [[ "${fails}" -gt 0 || "${cmp_rc}" -ne 0 ]]; then
+    return 1
+  fi
+  if [[ "${REQUIRE_COMPLETE}" == "1" ]] && ! hab_suite_is_complete "${BATCH_DIR}/results.tsv" "${#JOBS[@]}"; then
     return 1
   fi
   return 0
@@ -492,9 +636,9 @@ main() {
   local suites=() total_fails=0 rc
   case "${SUITE}" in
     all) suites=(a1 a2 a3 a4 a5 a6) ;;
-    a1|a2|a3|a4|a5|a6|a7) suites=("${SUITE}") ;;
+    a1|a2|a3|a4|a5|a6|a7|a7s34|a8) suites=("${SUITE}") ;;
     *)
-      echo "ERROR: unknown suite '${SUITE}' (a1|a2|a3|a4|a5|a6|a7|all)" >&2
+      echo "ERROR: unknown suite '${SUITE}' (a1|a2|a3|a4|a5|a6|a7|a7s34|a8|all)" >&2
       exit 2
       ;;
   esac

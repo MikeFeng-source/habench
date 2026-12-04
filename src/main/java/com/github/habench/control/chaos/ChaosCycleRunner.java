@@ -399,6 +399,7 @@ public final class ChaosCycleRunner {
   private static void waitUntilNodeLive(ChaosBladeDestroyRef ref, int timeoutSec) throws Exception {
     ChaosBladeEndpoint endpoint = ref.getEndpoint();
     String processName = endpoint.getProcessName();
+    String processCmd = ref.getProcessCmd();
     int sqlPort = ref.getSqlPort();
     int waitSec = Math.max(30, timeoutSec);
     long deadline = System.currentTimeMillis() + waitSec * 1000L;
@@ -412,12 +413,28 @@ public final class ChaosCycleRunner {
               endpoint.label());
           return;
         }
+        // JVM engines (IoTDB): processCmd is reliable; sqlPort ss filters can miss IPv6-mapped binds.
+        if (processCmd != null && !processCmd.trim().isEmpty()) {
+          try {
+            ChaosProcessPidResolver.resolveByProcessCmd(endpoint, processCmd.trim());
+            log.info("recover verified: processCmd={} running on {}", processCmd.trim(),
+                endpoint.label());
+            return;
+          } catch (Exception cmdMiss) {
+            last = cmdMiss;
+            // fall through to sqlPort
+          }
+        }
         if (sqlPort > 0) {
           ChaosProcessPidResolver.resolveBySqlPort(endpoint, sqlPort);
           log.info("recover verified: sqlPort={} listening on {}", sqlPort, endpoint.label());
           return;
         }
-        log.warn("recover: no processName/sqlPort to verify on {}; assuming command ok",
+        if (processCmd != null && !processCmd.trim().isEmpty()) {
+          throw last != null ? last
+              : new IllegalStateException("processCmd not running on " + endpoint.label());
+        }
+        log.warn("recover: no processName/processCmd/sqlPort to verify on {}; assuming command ok",
             endpoint.label());
         return;
       } catch (Exception e) {

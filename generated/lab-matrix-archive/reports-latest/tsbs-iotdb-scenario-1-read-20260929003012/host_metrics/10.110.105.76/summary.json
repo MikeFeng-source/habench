@@ -1,0 +1,13 @@
+{
+  "host": "server76",
+  "experiment_id": "tsbs-iotdb-scenario-1-read-20260929003012",
+  "data_paths": [],
+  "disk_device": "dm-0",
+  "interval_sec": 10,
+  "started_at_ms": 1790641836412,
+  "stopped_at_ms": 1790642246844,
+  "bytes_before": {"_total":0},
+  "bytes_after": {"_total":0},
+  "disk_read_bytes_total": 1597440,
+  "disk_write_bytes_total": 368201741
+}

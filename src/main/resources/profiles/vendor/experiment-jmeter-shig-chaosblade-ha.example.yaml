@@ -1,0 +1,51 @@
+# OPTIONAL vendor / lab — shig (山东重工) JMeter + ChaosBlade HA.
+#
+# Continuous load during fault (quiesceBeforeFault: false). TPS from JTL → RTO.
+# Replace processId / JDBC URL for your KaiwuDB node.
+#
+#   ./runExperiment.sh profiles/vendor/experiment-jmeter-shig-chaosblade-ha.example.yaml
+#
+experiment:
+  name: jmeter-shig-chaosblade-ha
+  databaseId: kaiwudb
+  driver:
+    type: shig
+    jmeter:
+      runSetup: true
+      installExtJars: true
+  governor:
+    enabled: false
+  phases:
+    warmingUpSec: 30
+    warmupEarlyExit: false
+    steadySec: 60
+    postSteadySec: 60
+    quiesceBeforeFault: false
+    recoveryStableSec: 15
+    recoveryTimeoutSec: 300
+    degradeDetectTimeoutSec: 60
+  chaos:
+    enabled: true
+    mode: chaosblade
+    bladeTarget: local
+    scenario: kill-process-by-pid
+    bladePath: auto
+    targetSelection: random
+    processId: "12345"
+    processName: kwbase
+    signal: "9"
+    autoDestroy: false
+  snapshot:
+    enabled: false
+  verify:
+    enabled: false
+  report:
+    enabled: true
+  connections:
+    - name: kw-n1
+      url: jdbc:kaiwudb://127.0.0.1:26257/defaultdb
+      driver: com.kaiwudb.Driver
+      user: root
+      password: ""
+      role: primary
+      failover: on-error

@@ -1,0 +1,13 @@
+{
+  "host": "server75",
+  "experiment_id": "sysbench-yugabyte-stress-64-8h-20260926180038",
+  "data_paths": [],
+  "disk_device": "sdc",
+  "interval_sec": 30,
+  "started_at_ms": 1790445676926,
+  "stopped_at_ms": 1790474577844,
+  "bytes_before": {"_total":0},
+  "bytes_after": {"_total":0},
+  "disk_read_bytes_total": 3104975383,
+  "disk_write_bytes_total": 76061421480
+}

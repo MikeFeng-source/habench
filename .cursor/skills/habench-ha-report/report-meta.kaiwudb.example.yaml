@@ -1,0 +1,20 @@
+# Optional sidecar for HA reports: database identity + static hardware
+# (or use --collect-hw to SSH-probe nodes from experiment YAML).
+database:
+  name: KaiwuDB
+  version: ""   # leave empty to probe with --collect-hw
+
+nodes:
+  - host: 10.110.105.75
+    cpu: ""
+    memory: ""
+    disk: ""
+    note: "fill or use --collect-hw"
+  - host: 10.110.105.76
+    cpu: ""
+    memory: ""
+    disk: ""
+  - host: 10.110.105.77
+    cpu: ""
+    memory: ""
+    disk: ""

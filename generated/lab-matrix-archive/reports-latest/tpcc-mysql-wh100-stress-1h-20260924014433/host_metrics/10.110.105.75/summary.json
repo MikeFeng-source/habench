@@ -1,0 +1,13 @@
+{
+  "host": "server75",
+  "experiment_id": "tpcc-mysql-wh100-stress-1h-20260924014433",
+  "data_paths": [],
+  "disk_device": "sdc",
+  "interval_sec": 10,
+  "started_at_ms": 1790214292363,
+  "stopped_at_ms": 1790217852641,
+  "bytes_before": {"_total":0},
+  "bytes_after": {"_total":0},
+  "disk_read_bytes_total": 549314715,
+  "disk_write_bytes_total": 680184430482
+}

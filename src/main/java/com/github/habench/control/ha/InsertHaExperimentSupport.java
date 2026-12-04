@@ -62,11 +62,17 @@ public final class InsertHaExperimentSupport {
   }
 
   /**
-   * Finite write burst (TSBS load): baseline + accounting must start before load,
-   * not mid-steady after the file may already be fully ingested.
+   * Finite write burst (one-shot TSBS file ingest): baseline + accounting must start
+   * before load, not mid-steady after the file may already be fully ingested.
+   * Sustained {@code tsbs.loopData=true} is continuous load (like sysbench), not a burst.
    */
   public static boolean isWriteBurstDriver(ExperimentConfig config) {
-    return DriverMetricsBridge.isTsbs(config);
+    if (!DriverMetricsBridge.isTsbs(config)) {
+      return false;
+    }
+    com.github.habench.control.experiment.TsbsConfig tsbs =
+        config.getDriver() != null ? config.getDriver().getTsbs() : null;
+    return tsbs == null || !tsbs.isLoopData();
   }
 
   /** Whether RPO uses a short per-inject window (default) instead of full-run accounting. */

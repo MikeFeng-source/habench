@@ -145,8 +145,8 @@ public class TsbsLoadDriver implements LoadDriver, HaQuiesceable, JdbcFailoverAw
     workerThread.setDaemon(true);
     workerThread.start();
     String rateMode = TsbsRuntime.isRatePacingEnabled() ? "limited" : "unlimited";
-    log.info("TsbsLoadDriver started rateMode={} targetRowsPerSec={} workers={} target={}",
-        rateMode, targetRowsPerSec, cfg.getWorkers(), cfg.getTarget());
+    log.info("TsbsLoadDriver started rateMode={} targetRowsPerSec={} workers={} target={} loopData={}",
+        rateMode, targetRowsPerSec, cfg.getWorkers(), cfg.getTarget(), cfg.isLoopData());
   }
 
   @Override

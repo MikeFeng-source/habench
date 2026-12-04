@@ -1,37 +1,19 @@
 # Habench 压力性能测试报告：sysbench-mysql-stress-64-1h
 
-- **测试时间**：2026-09-24 08:57:03 +0800 ~ 2026-09-24 09:54:33 +0800
-- **生成时间**：2026-09-29 15:10:54 +0800
+- **生成时间**：2026-09-24 18:04:07 +0800
 - **UI**：[http://127.0.0.1:8080/#/experiment](http://127.0.0.1:8080/#/experiment)
 - **实验 ID**：`sysbench-mysql-stress-64-1h-20260924085503`
 - **压测场景**：Sysbench OLTP（mixed OLTP） · 压力
 - **run_id**：`sysbench-mysql-stress-64-1h-20260924085503`
-- **source_ref**：`/home/blackhole/project/go/src/github.com/habench/generated/compare/sysbench-stress/sysbench-mysql-stress-64-1h.yaml`
+- **source_ref**：`/data/fyx/habench/generated/compare/sysbench-stress/sysbench-mysql-stress-64-1h.yaml`
 - **报告模板**：压力测试（stress）
 - **阶段**：已完成 (`COMPLETED`)
 - **结论**：**通过（峰值 TPS 77620.9，平均 TPS 51495.2）**
 - **说明**：不限速满速发压；结论须写明 TPS。本实验未启用一致性校验。
 
-## 测试场景说明
-
-本报告为 **Sysbench OLTP 压力测试**（场景：Sysbench OLTP（mixed OLTP） · 压力）。线程=64，表=4×10000 行；不限速测极限吞吐，主要观察 **仅成功 TPS** 与发压端 SQL ops/延迟。
-
-| 项 | 值 |
-| --- | --- |
-| 测试是什么 | 压力测试（不限速，测极限吞吐） |
-| 场景标签 | Sysbench OLTP（mixed OLTP） · 压力 |
-| 主要看什么 | 仅成功 TPS（及 TPC-C 时的仅成功 tpmC）；附失败数/失败率 |
-| 测试时间 | 2026-09-24 08:57:03 +0800 ~ 2026-09-24 09:54:33 +0800 |
-| 限速 | 关闭（满速） |
-| 规模 / 时长 | sysbench threads=64 · 表 4×10000 行 · warmup=120s · run=3450s |
-| 故障注入 | 无 |
-| 报告模板 | 压力测试（stress） |
-
-> 详细发压参数见下文「2.2 测试场景与发压配置」。**测试时间**为实验实际起止，不是报告生成时间。
-
 ## 1. 发压时序图
 
-未生成时序图（无 TPS 数据或 matplotlib 不可用）。
+![TPS 时序](./report_tps.png)
 
 ## 2. 测试数据库
 
@@ -40,10 +22,7 @@
 | 数据库名称 | MySQL |
 | 数据库版本 | 8.0.41 |
 | 连接策略 | failover |
-| JDBC / 连接 URL | `jdbc:mysql://10.110.105.75:3306/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&cachePrepStmts=true&prepStmtCacheSize=256&prepStmtCacheSqlLimit=2048&rewriteBatchedStatements=true&connectTimeout=2000&socketTimeout=120000` |
-| JDBC 驱动（Maven） | `mysql:mysql-connector-java:8.0.23` |
-| JDBC 驱动类 | `com.mysql.cj.jdbc.Driver` |
-| 协议 | jdbc:mysql |
+| JDBC URL | `jdbc:mysql://10.110.105.75:3306/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&cachePrepStmts=true&prepStmtCacheSize=256&prepStmtCacheSqlLimit=2048&rewriteBatchedStatements=true&connectTimeout=2000&socketTimeout=120000` |
 
 ### 2.1 测试连接
 
@@ -51,7 +30,7 @@
 | --- | --- |
 | JDBC 节点数 | 1 |
 | 连接地址（主机:端口） | 10.110.105.75:3306 |
-| 发压并发 | sysbench threads=64 |
+| 发压并发 | 64 |
 
 | # | 名称 | 用户 | 主机:端口 | 连接数 |
 | --- | --- | --- | --- | --- |
@@ -76,21 +55,52 @@
 
 | 项 | 值 |
 | --- | --- |
-| PREPARING 阶段耗时 | — |
+| PREPARING 阶段耗时 | 6.3 s（含建表/灌数） |
 | 初始化数据量 | 4 表 × 10000 行/表 ≈ **40,000** 行（schema 灌数） |
 | 是否建表/灌数 | recreateSchema=true |
 
 ## 3. 数据库节点硬件配置
 
-未采集节点硬件信息。
+| 主机 | CPU | 内存 | 磁盘 | 内核 |
+| --- | --- | --- | --- | --- |
+| 10.110.105.75 | 96C Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz | 755Gi total / 146Gi used | sda 447.1G rota=0 SAMSUNG; sdb 447.1G rota=0 SAMSUNG; sdc 894.3G rota=0 Micron_5300_MTFD; sdd 7.3T rota=1 HGST; sde 3.6T rota=1 TOSHIBA; sdf 7.3T rota=1 HGST; sdg 7.3T rota=1 HGST; sdh 7.3T rota=1 HGST; | Linux 6.8.0-86-generic x86_64 |
+
+<details><summary>采集原文</summary>
+
+**10.110.105.75**
+
+```
+CPU_COUNT=96
+MODEL=Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz
+MEM=755Gi total / 146Gi used
+DISK=sda 447.1G rota=0 SAMSUNG; sdb 447.1G rota=0 SAMSUNG; sdc 894.3G rota=0 Micron_5300_MTFD; sdd 7.3T rota=1 HGST; sde 3.6T rota=1 TOSHIBA; sdf 7.3T rota=1 HGST; sdg 7.3T rota=1 HGST; sdh 7.3T rota=1 HGST;
+UNAME=Linux 6.8.0-86-generic x86_64
+```
+
+</details>
 
 ## 4. 主机资源使用（压测过程）
 
-无主机资源时序（未开启 `collectHostMetrics` 或取回失败）。
+![CPU](./host_cpu.png)
+
+![Memory](./host_mem.png)
+
+![Disk IO](./host_disk_io.png)
+
+| 主机 | CPU avg/max % | 内存 avg/max % | 磁盘读 | 磁盘写 |
+| --- | --- | --- | --- | --- |
+| server75 | 25.9 / 30.2 | 19.4 / 19.6 | 3.99 KB/s · peak 4.39 KB/s | 140.22 MB/s · peak 156.30 MB/s |
 
 ## 5. 数据目录占用
 
-无目录占用数据（未开启 `collectHostMetrics` 或取回失败）。
+- **初始目录大小**（prepare/drop 之后）：0 B
+- **结束目录大小**：0 B
+- **目录增长**（结束 − 初始）：0 B
+- **压缩比**：不适用（当前负载为 `mixed OLTP`；非纯 insert 场景不计算压缩比，仅给出目录使用情况）
+
+| 主机 | 初始目录 | 结束目录 | 目录增长 | 数据盘 |
+| --- | --- | --- | --- | --- |
+| server75 | 0 B | 0 B | 0 B | sdc |
 
 ## 6. 性能结果
 
@@ -98,38 +108,66 @@
 | --- | --- |
 | 平均 TPS（窗口 · 驱动计数，含失败） | 51495.2 |
 | 峰值 TPS（窗口 max · 含失败） | 77620.9 |
-| 最低 TPS（窗口 min · 含失败） | 20000.0 |
-| 采样点数 | 1 |
+| 最低 TPS（窗口 min · 含失败） | 44628.0 |
+| 采样点数 | 699 |
 | 驱动 Total Ops | 181402799 |
 | 驱动 Total errors | 0 |
+| 驱动末次 TPS（快照） | 44628.0 |
 
 ## 7. 发压端 SQL 指标
 
 来源：Console **监控**页发压端统计（`driver.sql.*`），含客户端与网络时延；与库内 Console 监控互补，不替代服务端指标。
 
-> **无发压端 SQL 时序**：依赖 Console `/api/ts/query`（`driver.sql.*`）或同目录 `driver_sql.json` sidecar。常见原因：① 实验时未启动 UI（`runUIServer.sh`）；② `HABENCH_UI_INGEST=0` 关闭了推送；③ 离线 `--from-json` 重生成且无 sidecar。TPS 可从 `benchmark.log` 回填，但 SQL ops / 流量 / 延迟没有日志回退源。
-
 ### 7.1 SQL ops / s
 
 JDBC 成功执行的 SELECT / INSERT / UPDATE / DELETE 速率（次/秒），与 TPS 同单位；mixed OLTP 时常大于 TPS（一事务多语句）。
 
-（见上方说明）
+| 指标 | 平均 | 峰值 | 最低 |
+| --- | --- | --- | --- |
+| SQL ops / s（合计） | 50613.9 | 90901.9 | 34085.8 |
+| SELECT ops / s | 17605.6 | 31674.3 | 11818.3 |
+| INSERT ops / s | 13205.3 | 23692.3 | 8920.7 |
+| UPDATE ops / s | 13201.3 | 23656.2 | 8880.3 |
+| DELETE ops / s | 6601.6 | 11879.0 | 4466.5 |
+
+![SQL ops / s](./sql_ops.png)
 
 ### 7.2 SQL Byte Traffic
 
 客户端估算流量速率（Bytes In ≈ SQL 文本，Bytes Out ≈ 结果集读取），单位按峰值自动换算。
 
-（见上方说明）
+| 指标 | 平均 | 峰值 | 最低 |
+| --- | --- | --- | --- |
+| Bytes In | 2.26 MB/s | 4.05 MB/s | 1.52 MB/s |
+| Bytes Out | 281.2 KB/s | 597.3 KB/s | 189.4 KB/s |
+
+![SQL Byte Traffic](./sql_bytes.png)
 
 ### 7.3 客户端延迟：SQL Max
 
 采样窗口内发压端观测的 SQL 最大时延（ms），含 JDBC 与网络，非数据库服务端 P99。
 
-（见上方说明）
+| 指标 | 平均 | 峰值 | 最低 |
+| --- | --- | --- | --- |
+| 客户端延迟 SQL Max (ms) | 57.8 | 163.7 | 15.7 |
+
+![客户端延迟 SQL Max](./sql_latency.png)
 
 ### 7.4 语句统计（Top by 平均延迟）
 
-无语句快照。可能原因：实验结束时 `/api/driver/statements` 为空，或未写出同目录 `statements.json`。请确认 Console JAR 已包含完成后保留 ingest 语句行的修复，并在结束后立即生成报告。
+| 类型 | 成功次数 | 失败 | 平均延迟 ms | 平均行数 | SQL |
+| --- | --- | --- | --- | --- | --- |
+| INSERT | 58866725 | 0 | 2.9 | 1.0 | `INSERT INTO sbtest? (id, k, c, pad) VALUES (?, ?, ?, ?)` |
+| SELECT | 9818846 | 0 | 0.0 | 0.1 | `SELECT c FROM sbtest? WHERE id BETWEEN ? AND ? ORDER BY c` |
+| DELETE | 29449436 | 0 | 0.0 | 0.0 | `DELETE FROM sbtest? WHERE id = ?` |
+| SELECT | 9816918 | 0 | 0.0 | 1.0 | `SELECT SUM(k) FROM sbtest? WHERE id BETWEEN ? AND ?` |
+| UPDATE | 29446939 | 0 | 0.0 | 0.0 | `UPDATE sbtest? SET c = ? WHERE id = ?` |
+| SELECT | 19635360 | 0 | 0.0 | 0.0 | `SELECT c FROM sbtest? WHERE id = ?` |
+| SELECT | 29442494 | 0 | 0.0 | 0.1 | `SELECT c FROM sbtest? WHERE id BETWEEN ? AND ?` |
+| UPDATE | 29436568 | 0 | 0.0 | 0.0 | `UPDATE sbtest? SET k = k + 1 WHERE id = ?` |
+| SELECT | 9816916 | 0 | 0.0 | 0.0 | `SELECT DISTINCT c FROM sbtest? WHERE id BETWEEN ? AND ?` |
+
+共 9 条归一化语句；上表展示延迟最高的 9 条。
 
 ## 8. 实验时间线
 
@@ -137,15 +175,21 @@ JDBC 成功执行的 SELECT / INSERT / UPDATE / DELETE 速率（次/秒），与
 
 | 时间 (UTC+8) | 阶段 | 消息 |
 | --- | --- | --- |
-| 2026-09-24 08:55:03 +0800 | 已创建 | offline rewrite |
-| 2026-09-24 08:57:03 +0800 | 发压运行 | steady |
-| 2026-09-24 09:54:33 +0800 | 已完成 | completed |
+| 2026-09-24 16:55:03 +0800 | 已创建 | experiment created |
+| 2026-09-24 16:55:03 +0800 | 准备中 | driver.prepare() |
+| 2026-09-24 16:55:10 +0800 | 准备中 | host metrics collector started on 1 node(s) |
+| 2026-09-24 16:55:10 +0800 | 预热 | starting load + governor |
+| 2026-09-24 16:55:32 +0800 | 发压运行 | baseline window |
+| 2026-09-24 17:53:20 +0800 | 发压运行 | chaos disabled, skipping fault phases |
+| 2026-09-24 17:53:50 +0800 | 已完成 | experiment completed |
 
 ## 9. 附录
 
-- 输入 URL：`http://127.0.0.1:8080`
+- 输入 URL：`http://127.0.0.1:8080/#/experiment`
 - API 基址：`http://127.0.0.1:8080`
 - 报告模板：`stress`
+- UI build：`0.1.0-SNAPSHOT built 2026-09-18T06:00:41Z`
+- standalone_ui：`True`
 
 ---
 

@@ -22,9 +22,13 @@
 | 7 | P1-4 TDengine HA → P1-2/3 Influx/IoTDB → P1-1 JMeter | 待做 | 按「时序 HA → 时序竞品 → 自定义业务」 |
 | 8 | P2 重工 / disk·power-off 故障 / P3 Jepsen | 靠后 | 主路径对外可讲清后再开 |
 
-**刻意先不做：** Jepsen、重工场景、把 PostgreSQL 拉进 TSBS 正式对比、给单机库做正式 HA 报告。
+**刻意不作为当前工具主线（但仍须规划）：** Jepsen（产品战略 L2，见下）、重工场景加深、把 PostgreSQL 拉进 TSBS 正式对比、给单机库做正式 HA 报告。
 
 **硬约束提醒（不变）：** HA=仅分布式；TSBS=仅时序库；RPO 会计≠Jepsen；磁盘压缩对比≠HA 磁盘延迟故障。
+
+**产品战略对齐（2026-11-26）：** 站点总纲  
+[`dbench.cn/docs/product-strategy.md`](../../dbench.cn/docs/product-strategy.md)  
+要求规划时整体优先：证据同批导出、HA·RTO·RPO（L1）产品化、**Jepsen（L2）单独立项**（本文件 P3，禁止与 RPO 混称、禁止塞进 JDBC 发压主路径）。A8/A9 与故障类型补齐服务战略 E3。
 
 ---
 

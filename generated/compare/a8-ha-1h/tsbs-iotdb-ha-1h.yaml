@@ -1,0 +1,119 @@
+# A8 HA consistency 1h — tsbs-iotdb-ha-1h
+# fault_type: node-process · accountingHa · rpoWindow=per-fault
+# matrix: A8 sustained TSBS HA (loopData + governor ~10000 rows/s)
+experiment:
+  name: tsbs-iotdb-ha-1h
+  driver:
+    type: tsbs
+    propertiesFile: props.iotdb.local
+    tsbs:
+      target: iotdb
+      useCase: cpu-only
+      scale: 100
+      seed: 123
+      timestampStart: "2016-01-01T00:00:00Z"
+      timestampEnd: "2016-01-02T00:00:00Z"
+      generateData: true
+      loopData: true
+      workers: 8
+      batchSize: 1000
+      reportingPeriodSec: 10
+      dbName: benchmark
+      doCreateDb: true
+      user: root
+      password: root
+      runQueries: false
+  governor:
+    enabled: true
+    targetTps: 10000
+    adjustIntervalSec: 30
+    minThinkMultiplier: 0.85
+    maxThinkMultiplier: 1.15
+  phases:
+    loadDurationSec: 3600
+    warmingUpSec: 120
+    warmupEarlyExit: false
+    steadySec: 0
+    postSteadySec: 45
+    recoveryStableSec: 30
+    recoveryTimeoutSec: 600
+    degradeDetectTimeoutSec: 120
+    degradeTpmRatio: 0.5
+    recoveryTpmRatio: 0.70
+    quiesceBeforeFault: false
+    quiesceDrainSec: 10
+    rpoSettleSec: 15
+  chaos:
+    enabled: true
+    mode: chaosblade
+    scenario: kill-db-process
+    bladePath: blade
+    sshUser: root
+    sshPort: 2233
+    signal: "9"
+    autoDestroy: false
+    targetSelection: random
+    cycleIntervalSec: 900
+    cycleCount: 0
+    # IoTDB ~370GB heap cold start: recover script OK but ss-pid verify can lag; allow 10m.
+    recoverVerifyTimeoutSec: 600
+    bladeTargets:
+      - bladeTarget: remote
+        targetHost: 10.110.105.75
+        sqlPort: 6667
+        processCmd: org.apache.iotdb.db.service.DataNode
+        injectCommand: "bash /data/fyx/habenchmark/iotdb-inject.sh"
+        recoverCommand: "bash /data/fyx/habenchmark/iotdb-recover.sh"
+      - bladeTarget: remote
+        targetHost: 10.110.105.76
+        sqlPort: 6667
+        processCmd: org.apache.iotdb.db.service.DataNode
+        injectCommand: "bash /data/fyx/habenchmark/iotdb-inject.sh"
+        recoverCommand: "bash /data/fyx/habenchmark/iotdb-recover.sh"
+      - bladeTarget: remote
+        targetHost: 10.110.105.77
+        sqlPort: 6667
+        processCmd: org.apache.iotdb.db.service.DataNode
+        injectCommand: "bash /data/fyx/habenchmark/iotdb-inject.sh"
+        recoverCommand: "bash /data/fyx/habenchmark/iotdb-recover.sh"
+  snapshot:
+    enabled: true
+    tables:
+      - benchmark.cpu
+  verify:
+    enabled: true
+    maxRowDelta: 2
+    maxRpoRequests: -1
+    accountingHa: true
+    rpoWindow: per-fault
+  report:
+    enabled: true
+    collectHw: true
+    collectHostMetrics: true
+    hostSampleIntervalSec: 15
+    onFailed: false
+  connectionStrategy: failover
+  connectionRetries: 8
+  connectionRetryDelayMs: 2000
+  connections:
+    - name: db-n1
+      url: jdbc:iotdb://10.110.105.75:6667?sql_dialect=table
+      driver: org.apache.iotdb.jdbc.IoTDBDriver
+      user: root
+      password: root
+      role: primary
+      failover: on-error
+    - name: db-n2
+      url: jdbc:iotdb://10.110.105.76:6667?sql_dialect=table
+      driver: org.apache.iotdb.jdbc.IoTDBDriver
+      user: root
+      password: root
+      role: standby
+      failover: on-error
+    - name: db-n3
+      url: jdbc:iotdb://10.110.105.77:6667?sql_dialect=table
+      driver: org.apache.iotdb.jdbc.IoTDBDriver
+      user: root
+      password: root
+      role: standby
+      failover: on-error

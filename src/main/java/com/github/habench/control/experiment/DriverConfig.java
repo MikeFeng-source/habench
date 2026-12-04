@@ -31,6 +31,7 @@ public class DriverConfig {
   private boolean recreateSchema = false;
   private SysbenchConfig sysbench = new SysbenchConfig();
   private TsbsConfig tsbs = new TsbsConfig();
+  private JmeterConfig jmeter = new JmeterConfig();
 
   public String getType() {
     return type;
@@ -78,5 +79,13 @@ public class DriverConfig {
 
   public void setTsbs(TsbsConfig tsbs) {
     this.tsbs = tsbs;
+  }
+
+  public JmeterConfig getJmeter() {
+    return jmeter;
+  }
+
+  public void setJmeter(JmeterConfig jmeter) {
+    this.jmeter = jmeter;
   }
 }

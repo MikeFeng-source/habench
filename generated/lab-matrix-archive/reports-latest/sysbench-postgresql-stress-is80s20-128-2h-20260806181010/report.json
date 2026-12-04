@@ -1,0 +1,73 @@
+{
+  "experiment_id": "sysbench-postgresql-stress-is80s20-128-2h-20260806181010",
+  "name": "sysbench-postgresql-stress-is80s20-128-2h",
+  "phase": "COMPLETED",
+  "steady_tps": 1379.0,
+  "fault_inject_ts": -1,
+  "fault_degraded_ts": -1,
+  "fault_recover_ts": -1,
+  "baseline_success_count": 22057,
+  "post_success_count": 11617153,
+  "report": {
+    "rto_ms": -1,
+    "node_restart_ms": -1,
+    "rpo_requests": 0,
+    "rpo_data_rows": 0,
+    "accounted_inserts": 0,
+    "verify_passed": true,
+    "verify_message": "verify disabled"
+  },
+  "timeline": [
+    {
+      "phase": "CREATED",
+      "ts": 1786011010674,
+      "message": "experiment created"
+    },
+    {
+      "phase": "PREPARING",
+      "ts": 1786011010676,
+      "message": "driver.prepare()"
+    },
+    {
+      "phase": "PREPARING",
+      "ts": 1786011046449,
+      "message": "host metrics collector started on 1 node(s)"
+    },
+    {
+      "phase": "WARMING_UP",
+      "ts": 1786011046449,
+      "message": "starting load + governor"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1786011066469,
+      "message": "baseline window"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1786018134472,
+      "message": "steady TPS baseline\u003d1379.0"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1786018134473,
+      "message": "chaos disabled, skipping fault phases"
+    },
+    {
+      "phase": "STEADY_POST",
+      "ts": 1786018134473,
+      "message": "post-steady without fault"
+    },
+    {
+      "phase": "VERIFYING",
+      "ts": 1786018164475,
+      "message": "consistency + RPO/RTO"
+    },
+    {
+      "phase": "COMPLETED",
+      "ts": 1786018164476,
+      "message": "experiment completed"
+    }
+  ],
+  "snapshot_diffs": []
+}

@@ -2,11 +2,20 @@
   "experiment_id": "tsbs-tdengine-scenario-2-write-20260928104844",
   "name": "tsbs-tdengine-scenario-2-write",
   "driver_type": "tsbs",
+  "prepare_schema": false,
+  "recreate_schema": false,
   "phase": "COMPLETED",
-  "test_kind": "stress",
   "steady_tps": 23017.9,
+  "baseline_success_count": 1130000,
+  "post_success_count": 9189000,
   "chaos_enabled": false,
   "insert_ha_verify": false,
+  "chaos": {
+    "mode": "noop",
+    "scenario": "kill-db-process",
+    "target_host": "",
+    "destroyed": false
+  },
   "environment": {
     "connection_strategy": "failover",
     "connections": [
@@ -15,32 +24,30 @@
         "url": "jdbc:TAOS-RS://10.110.105.75:6042/",
         "driver": "com.taosdata.jdbc.rs.RestfulDriver",
         "user": "root",
-        "password": "taosdata",
-        "role": "primary",
-        "failover": "on-error"
+        "role": "primary"
       },
       {
         "name": "db-n2",
         "url": "jdbc:TAOS-RS://10.110.105.76:6042/",
         "driver": "com.taosdata.jdbc.rs.RestfulDriver",
         "user": "root",
-        "password": "taosdata",
-        "role": "replica",
-        "failover": "on-error"
+        "role": "replica"
       },
       {
         "name": "db-n3",
         "url": "jdbc:TAOS-RS://10.110.105.77:6042/",
         "driver": "com.taosdata.jdbc.rs.RestfulDriver",
         "user": "root",
-        "password": "taosdata",
-        "role": "replica",
-        "failover": "on-error"
+        "role": "replica"
       }
     ],
     "chaos": {
-      "enabled": false,
-      "mode": "noop"
+      "ssh_user": "root",
+      "ssh_port": 22,
+      "ssh_identity_file": "",
+      "cycle_interval_sec": 0,
+      "recover_command": "",
+      "blade_targets": []
     }
   },
   "governor": {
@@ -49,40 +56,129 @@
   },
   "workload": {
     "driver_type": "tsbs",
-    "workers": 10,
+    "properties_file": "props.tdengine.local",
+    "prepare_schema": false,
     "tsbs_target": "TDengine",
     "use_case": "cpu-only",
+    "scale": 4000,
+    "workers": 10,
+    "batch_size": 1000,
     "run_queries": false,
+    "timestamp_start": "2016-01-01T00:00:00Z",
+    "timestamp_end": "2016-01-05T00:00:00Z",
+    "generate_data": true,
     "phases": {
       "load_duration_sec": 0,
       "warming_up_sec": 60,
       "steady_sec": 300
-    }
+    },
+    "jdbc_endpoint_count": 3
   },
+  "test_kind": "stress",
   "timeline": [
     {
       "phase": "CREATED",
-      "ts": 1790563724000,
-      "message": "offline rewrite"
+      "ts": 1790592524679,
+      "message": "experiment created"
+    },
+    {
+      "phase": "PREPARING",
+      "ts": 1790592524684,
+      "message": "driver.prepare()"
+    },
+    {
+      "phase": "PREPARING",
+      "ts": 1790592636479,
+      "message": "host metrics collector started on 3 node(s)"
+    },
+    {
+      "phase": "WARMING_UP",
+      "ts": 1790592636479,
+      "message": "starting load + governor"
     },
     {
       "phase": "STEADY",
-      "ts": 1790563784000,
-      "message": "steady"
+      "ts": 1790592696494,
+      "message": "baseline window"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1790593014507,
+      "message": "steady TPS baseline\u003d23017.9"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1790593014511,
+      "message": "chaos disabled, skipping fault phases"
+    },
+    {
+      "phase": "STEADY_POST",
+      "ts": 1790593014511,
+      "message": "post-steady without fault"
+    },
+    {
+      "phase": "VERIFYING",
+      "ts": 1790593044515,
+      "message": "consistency + RPO/RTO"
     },
     {
       "phase": "COMPLETED",
-      "ts": 1790564084000,
-      "message": "completed"
+      "ts": 1790593044524,
+      "message": "experiment completed"
+    }
+  ],
+  "markers": [
+    {
+      "ts": 1790592524679,
+      "label": "已创建",
+      "kind": "phase"
+    },
+    {
+      "ts": 1790592524684,
+      "label": "准备",
+      "kind": "phase"
+    },
+    {
+      "ts": 1790592636479,
+      "label": "预热",
+      "kind": "phase"
+    },
+    {
+      "ts": 1790592696494,
+      "label": "稳态基线",
+      "kind": "phase"
+    },
+    {
+      "ts": 1790593014511,
+      "label": "恢复后稳态",
+      "kind": "phase"
+    },
+    {
+      "ts": 1790593044515,
+      "label": "一致性验证",
+      "kind": "phase"
+    },
+    {
+      "ts": 1790593044524,
+      "label": "完成",
+      "kind": "phase"
     }
   ],
   "report": {
-    "steady_tps": 23017.9,
+    "rto_ms": -1,
+    "node_restart_ms": -1,
+    "rpo_requests": 0,
+    "rpo_data_rows": 0,
+    "accounted_inserts": 0,
     "verify_passed": true,
-    "rto_ms": null,
-    "rpo_data_rows": 0.0
+    "verify_message": "verify disabled",
+    "steady_tps": 23017.9
   },
-  "source_yaml_path": "/home/blackhole/project/go/src/github.com/habench/generated/compare/tsbs-scenarios/tsbs-tdengine-scenario-2-write.yaml",
-  "_rewrite_product": "TDengine",
-  "_rewrite_db_version": "TDengine 3.3.6.13"
+  "verify": {
+    "passed": true,
+    "message": "verify disabled",
+    "rpo_requests": 0,
+    "diffs": []
+  },
+  "source_yaml_path": "/data/fyx/habench/generated/compare/tsbs-scenarios/tsbs-tdengine-scenario-2-write.yaml"
 }

@@ -1,0 +1,13 @@
+{
+  "host": "server76",
+  "experiment_id": "sysbench-cockroachdb-stress-64-8h-20260926094303",
+  "data_paths": [],
+  "disk_device": "dm-0",
+  "interval_sec": 30,
+  "started_at_ms": 1790415822539,
+  "stopped_at_ms": 1790444723090,
+  "bytes_before": {"_total":0},
+  "bytes_after": {"_total":0},
+  "disk_read_bytes_total": 989473383,
+  "disk_write_bytes_total": 608594972656
+}

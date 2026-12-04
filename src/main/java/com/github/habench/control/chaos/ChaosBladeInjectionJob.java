@@ -23,23 +23,30 @@ public final class ChaosBladeInjectionJob {
   private final String recoverCommand;
   private final String injectCommand;
   private final int sqlPort;
+  private final String processCmd;
 
   public ChaosBladeInjectionJob(ChaosBladeEndpoint endpoint, String pid) {
-    this(endpoint, pid, "", "", 0);
+    this(endpoint, pid, "", "", 0, "");
   }
 
   public ChaosBladeInjectionJob(ChaosBladeEndpoint endpoint, String pid, String recoverCommand,
       int sqlPort) {
-    this(endpoint, pid, recoverCommand, "", sqlPort);
+    this(endpoint, pid, recoverCommand, "", sqlPort, "");
   }
 
   public ChaosBladeInjectionJob(ChaosBladeEndpoint endpoint, String pid, String recoverCommand,
       String injectCommand, int sqlPort) {
+    this(endpoint, pid, recoverCommand, injectCommand, sqlPort, "");
+  }
+
+  public ChaosBladeInjectionJob(ChaosBladeEndpoint endpoint, String pid, String recoverCommand,
+      String injectCommand, int sqlPort, String processCmd) {
     this.endpoint = endpoint;
     this.pid = pid;
     this.recoverCommand = recoverCommand != null ? recoverCommand : "";
     this.injectCommand = injectCommand != null ? injectCommand : "";
     this.sqlPort = sqlPort;
+    this.processCmd = processCmd != null ? processCmd : "";
   }
 
   public ChaosBladeEndpoint getEndpoint() {
@@ -64,5 +71,9 @@ public final class ChaosBladeInjectionJob {
 
   public int getSqlPort() {
     return sqlPort;
+  }
+
+  public String getProcessCmd() {
+    return processCmd;
   }
 }

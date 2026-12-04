@@ -1,0 +1,44 @@
+# OPTIONAL vendor / lab — baoguang JMeter + ChaosBlade HA.
+# Same template as shig HA; change driver.type for other scenes.
+experiment:
+  name: jmeter-baoguang-chaosblade-ha
+  databaseId: kaiwudb
+  driver:
+    type: baoguang
+    jmeter:
+      runSetup: true
+      installExtJars: true
+  governor:
+    enabled: false
+  phases:
+    warmingUpSec: 30
+    steadySec: 60
+    postSteadySec: 60
+    quiesceBeforeFault: false
+    recoveryStableSec: 15
+    recoveryTimeoutSec: 300
+    degradeDetectTimeoutSec: 60
+  chaos:
+    enabled: true
+    mode: chaosblade
+    bladeTarget: local
+    scenario: kill-process-by-pid
+    bladePath: auto
+    processId: "12345"
+    processName: kwbase
+    signal: "9"
+    autoDestroy: false
+  snapshot:
+    enabled: false
+  verify:
+    enabled: false
+  report:
+    enabled: true
+  connections:
+    - name: kw-n1
+      url: jdbc:kaiwudb://127.0.0.1:26257/defaultdb
+      driver: com.kaiwudb.Driver
+      user: root
+      password: ""
+      role: primary
+      failover: on-error

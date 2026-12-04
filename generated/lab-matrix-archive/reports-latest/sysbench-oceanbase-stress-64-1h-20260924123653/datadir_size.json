@@ -1,0 +1,52 @@
+{
+  "experiment_id": "sysbench-oceanbase-stress-64-1h-20260924123653",
+  "data_paths": [],
+  "algorithms": [],
+  "nodes": [
+    {
+      "host": "server75",
+      "bytes_before": 0,
+      "bytes_after": 0,
+      "growth_bytes": 0,
+      "disk_read_bytes_total": 3811258341,
+      "disk_write_bytes_total": 71133982741,
+      "compression_ratio": null,
+      "disk_device": "sdc",
+      "data_paths": null,
+      "metrics_csv": true
+    },
+    {
+      "host": "server76",
+      "bytes_before": 0,
+      "bytes_after": 0,
+      "growth_bytes": 0,
+      "disk_read_bytes_total": 4264779803,
+      "disk_write_bytes_total": 74768355369,
+      "compression_ratio": null,
+      "disk_device": "dm-0",
+      "data_paths": null,
+      "metrics_csv": true
+    },
+    {
+      "host": "worker77",
+      "bytes_before": 0,
+      "bytes_after": 0,
+      "growth_bytes": 0,
+      "disk_read_bytes_total": 3759140940,
+      "disk_write_bytes_total": 70240329654,
+      "compression_ratio": null,
+      "disk_device": "dm-1",
+      "data_paths": null,
+      "metrics_csv": true
+    }
+  ],
+  "cluster_bytes_before": 0,
+  "cluster_bytes_after": 0,
+  "growth_bytes": 0,
+  "disk_read_bytes_total": 11835179084,
+  "disk_write_bytes_total": 216142667764,
+  "original_bytes": null,
+  "note": "non-insert / mixed workload: report directory usage only; compression_ratio is not computed",
+  "pure_insert": false,
+  "compression_ratio": null
+}

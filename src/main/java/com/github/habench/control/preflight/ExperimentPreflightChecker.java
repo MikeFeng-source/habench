@@ -16,6 +16,7 @@
 
 package com.github.habench.control.preflight;
 
+import java.io.File;
 import java.sql.Connection;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -37,11 +38,14 @@ import com.github.habench.control.chaos.ChaosBladeRunner;
 import com.github.habench.control.experiment.ChaosBladeTarget;
 import com.github.habench.control.chaos.ChaosScenarioCatalog;
 import com.github.habench.control.chaos.ChaosSshExecutor;
+import com.github.habench.bench.jmeter.JMeterPaths;
+import com.github.habench.bench.jmeter.JMeterScenes;
 import com.github.habench.bench.tsbs.TsbsTarget;
 import com.github.habench.bench.tpcc.TpccAccounting;
 import com.github.habench.control.capability.DbCapabilityRegistry;
 import com.github.habench.control.experiment.ChaosConfig;
 import com.github.habench.control.ha.InsertHaExperimentSupport;
+import com.github.habench.control.experiment.JmeterConfig;
 import com.github.habench.control.experiment.TsbsConfig;
 import com.github.habench.control.experiment.ConnectionEndpoint;
 import com.github.habench.control.experiment.ExperimentConfig;
@@ -75,6 +79,10 @@ public final class ExperimentPreflightChecker {
 
     if (config.getDriver() != null && "tsbs".equalsIgnoreCase(config.getDriver().getType())) {
       collectTsbsChecks(config, failures);
+    }
+
+    if (config.getDriver() != null && JMeterScenes.isJmeterScene(config.getDriver().getType())) {
+      collectJmeterChecks(config, failures);
     }
 
     if (InsertHaExperimentSupport.isActive(config)) {
@@ -128,6 +136,57 @@ public final class ExperimentPreflightChecker {
               + " or disable accountingHa");
         }
       }
+    }
+  }
+
+  private static void collectJmeterChecks(ExperimentConfig config, List<String> failures) {
+    String scene = config.getDriver().getType();
+    JmeterConfig jm = config.getDriver().getJmeter();
+    if (jm == null) {
+      jm = new JmeterConfig();
+    }
+    try {
+      File home = JMeterPaths.resolveJmeterHome(jm);
+      File bin = JMeterPaths.jmeterBin(home);
+      if (!bin.isFile()) {
+        failures.add("[JMETER] bin/jmeter not found under " + home.getAbsolutePath());
+      }
+    } catch (Exception e) {
+      failures.add("[JMETER] " + e.getMessage());
+    }
+    File jmx = JMeterPaths.resolveJmx(jm, scene);
+    if (!jmx.isFile()) {
+      failures.add("[JMETER] plan.jmx missing: " + jmx.getAbsolutePath());
+    }
+    File seed = JMeterPaths.resolveSeedConfPath(jm);
+    if (!seed.isDirectory()) {
+      failures.add("[JMETER] seedConfPath missing: " + seed.getAbsolutePath());
+    }
+    File lib = JMeterPaths.resolveLibDir(jm);
+    File sampler = new File(lib, "kaiwudb-svt-sampler-1.2.0-SNAPSHOT.jar");
+    File jdbc = new File(lib, "kaiwudb-jdbc-2.1.0.jar");
+    if (!sampler.isFile()) {
+      failures.add("[JMETER] missing sampler jar: " + sampler.getAbsolutePath()
+          + " (run third_party/kwjdbc-svt/scripts/sync-jars.sh)");
+    }
+    if (!jdbc.isFile()) {
+      failures.add("[JMETER] missing JDBC jar: " + jdbc.getAbsolutePath()
+          + " (run third_party/kwjdbc-svt/scripts/sync-jars.sh)");
+    }
+    if (!JMeterScenes.SGCC.equalsIgnoreCase(scene)) {
+      File setup = JMeterPaths.resolveSetupScript(jm, scene);
+      if (!setup.isFile()) {
+        failures.add("[JMETER] setup.sh missing: " + setup.getAbsolutePath());
+      }
+    } else {
+      String sample = jm.getSampleDataFile();
+      if (sample == null || sample.trim().isEmpty() || !new File(sample.trim()).isFile()) {
+        failures.add("[JMETER] sgcc requires driver.jmeter.sampleDataFile → data.csv "
+            + "(user.write.sample_data); optional webapp on user.read.webapp_host:port");
+      }
+    }
+    if (config.getConnections() == null || config.getConnections().isEmpty()) {
+      failures.add("[JMETER] connections[0] required for user.db.url");
     }
   }
 

@@ -1,0 +1,18 @@
+{
+  "rows": [
+    {
+      "id": "write_lp",
+      "query": "write_lp",
+      "app": "habench",
+      "user": "driver",
+      "database": "",
+      "implicitTxn": true,
+      "count": 6900.0,
+      "failedCount": 0.0,
+      "retries": 0.0,
+      "rowsMean": 0.0,
+      "statementType": "OTHER",
+      "serviceLatMs": 998.8
+    }
+  ]
+}

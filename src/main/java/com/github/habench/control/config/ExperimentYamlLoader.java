@@ -71,6 +71,9 @@ public final class ExperimentYamlLoader {
       if (config.getDriver().getTsbs() == null) {
         config.getDriver().setTsbs(new com.github.habench.control.experiment.TsbsConfig());
       }
+      if (config.getDriver().getJmeter() == null) {
+        config.getDriver().setJmeter(new com.github.habench.control.experiment.JmeterConfig());
+      }
       config.setSourceYamlPath(new java.io.File(path).getAbsolutePath());
       return config;
     }

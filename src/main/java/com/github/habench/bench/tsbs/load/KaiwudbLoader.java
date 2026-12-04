@@ -16,8 +16,8 @@
 
 package com.github.habench.bench.tsbs.load;
 
-import com.github.habench.bench.tsbs.TsbsAccounting;
 import com.github.habench.bench.tsbs.TsbsFormat;
+import com.github.habench.bench.tsbs.TsbsLoopTimeShift;
 import com.github.habench.bench.tsbs.TsbsRuntime;
 import com.github.habench.bench.tsbs.model.TsbsLine;
 import com.github.habench.bench.tsbs.model.TsbsLineParser;
@@ -42,6 +42,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Java port of {@code pkg/targets/kaiwudb2.0/process_insert.go} (insert path via JDBC).
@@ -58,77 +59,114 @@ public final class KaiwudbLoader implements TsbsLoader {
       createSchema(cfg, jdbc);
     }
     long started = System.currentTimeMillis();
-    long rowsLoaded = 0;
-    long metricsLoaded = 0;
+    AtomicLong rowsLoaded = new AtomicLong();
+    AtomicLong metricsLoaded = new AtomicLong();
     long lastReport = started;
     long lastReportRows = 0;
-
-    List<TsbsLine> createBatch = new ArrayList<TsbsLine>();
-    Map<String, List<String>> insertByHost = new LinkedHashMap<String, List<String>>();
     int batchSize = Math.max(1, cfg.getBatchSize());
+    String metricCols = metricColumnList(cfg.getColumns());
+    String insertPrefix = "INSERT INTO " + cfg.getDbName()
+        + ".cpu (k_timestamp," + metricCols + ",hostname) VALUES ";
 
-    try (LoadConnection session = new LoadConnection(jdbc);
-        BufferedReader reader = new BufferedReader(new InputStreamReader(
+    try (TsbsJdbcWritePool writers = new TsbsJdbcWritePool(cfg, jdbc, stop, "");
+        LoadConnection session = new LoadConnection(jdbc)) {
+      boolean schemaPassDone = false;
+      int loopPass = 0;
+      do {
+        long timeShiftMs = TsbsLoopTimeShift.shiftForLoopPass(cfg, loopPass);
+        if (loopPass > 0) {
+          log.info("TSBS kaiwudb loopData pass={} timeShiftMs={}", loopPass, timeShiftMs);
+        }
+        List<TsbsLine> createBatch = new ArrayList<TsbsLine>();
+        Map<String, List<String>> insertByHost = new LinkedHashMap<String, List<String>>();
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(
             new FileInputStream(dataFile), StandardCharsets.UTF_8))) {
-      String line;
-      while (stop.running() && (line = reader.readLine()) != null) {
-        session.evictIfRequested();
-        if (line.isEmpty()) {
-          continue;
-        }
-        TsbsLine parsed = TsbsLineParser.parse(line);
-        if (parsed.getSqlType() == TsbsFormat.CREATE_TABLE) {
-          createBatch.add(parsed);
-          if (createBatch.size() >= batchSize) {
-            flushCreateBatch(cfg, session, createBatch, stop);
-            createBatch.clear();
+          String line;
+          while (stop.running() && (line = reader.readLine()) != null) {
+            writers.rethrowWriterError();
+            session.evictIfRequested();
+            if (line.isEmpty()) {
+              continue;
+            }
+            TsbsLine parsed = TsbsLineParser.parse(line);
+            if (parsed.getSqlType() == TsbsFormat.CREATE_TABLE) {
+              if (schemaPassDone) {
+                continue;
+              }
+              createBatch.add(parsed);
+              if (createBatch.size() >= batchSize) {
+                flushCreateBatch(cfg, session, createBatch, stop);
+                createBatch.clear();
+              }
+              continue;
+            }
+            if (parsed.getSqlType() == TsbsFormat.INSERT) {
+              if (!createBatch.isEmpty()) {
+                flushCreateBatch(cfg, session, createBatch, stop);
+                createBatch.clear();
+              }
+              List<String> bucket = insertByHost.get(parsed.getDevice());
+              if (bucket == null) {
+                bucket = new ArrayList<String>();
+                insertByHost.put(parsed.getDevice(), bucket);
+              }
+              bucket.add(TsbsLoopTimeShift.shiftLeadingEpochMs(
+                  parsed.getSqlPayload(), timeShiftMs));
+              metricsLoaded.addAndGet(Math.max(0, parsed.getFieldCount() - 1));
+              long rows = rowsLoaded.incrementAndGet();
+              if (rows % batchSize == 0) {
+                submitInserts(writers, insertPrefix, insertByHost);
+                insertByHost.clear();
+              }
+              long now = System.currentTimeMillis();
+              if (now - lastReport >= cfg.getReportingPeriodSec() * 1000L) {
+                reportRates(rows, metricsLoaded.get(), now - started, now - lastReport,
+                    rows - lastReportRows);
+                lastReport = now;
+                lastReportRows = rows;
+              }
+            }
           }
-          continue;
         }
-        if (parsed.getSqlType() == TsbsFormat.INSERT) {
-          List<String> bucket = insertByHost.get(parsed.getDevice());
-          if (bucket == null) {
-            bucket = new ArrayList<String>();
-            insertByHost.put(parsed.getDevice(), bucket);
-          }
-          bucket.add(parsed.getSqlPayload());
-          metricsLoaded += Math.max(0, parsed.getFieldCount() - 1);
-          rowsLoaded++;
-          if (rowsLoaded % batchSize == 0) {
-            long batchStart = System.nanoTime();
-            int flushed = countPendingRows(insertByHost);
-            flushInserts(cfg, session, insertByHost, stop);
-            TsbsAccounting.recordInserts(cfg, flushed);
-            insertByHost.clear();
-            TsbsRuntime.paceAfterBatch(flushed, batchStart);
-          }
+        if (!createBatch.isEmpty()) {
+          flushCreateBatch(cfg, session, createBatch, stop);
         }
-        long now = System.currentTimeMillis();
-        if (now - lastReport >= cfg.getReportingPeriodSec() * 1000L) {
-          reportRates(rowsLoaded, metricsLoaded, now - started, now - lastReport,
-              rowsLoaded - lastReportRows);
-          lastReport = now;
-          lastReportRows = rowsLoaded;
+        if (!insertByHost.isEmpty() && stop.running()) {
+          submitInserts(writers, insertPrefix, insertByHost);
         }
-      }
-      if (!createBatch.isEmpty()) {
-        flushCreateBatch(cfg, session, createBatch, stop);
-      }
-      if (!insertByHost.isEmpty()) {
-        long batchStart = System.nanoTime();
-        int flushed = countPendingRows(insertByHost);
-        flushInserts(cfg, session, insertByHost, stop);
-        TsbsAccounting.recordInserts(cfg, flushed);
-        TsbsRuntime.paceAfterBatch(flushed, batchStart);
-      }
+        schemaPassDone = true;
+        loopPass++;
+      } while (cfg.isLoopData() && stop.running());
+      writers.rethrowWriterError();
     }
+
+    long totalRows = rowsLoaded.get();
+    long totalMetrics = metricsLoaded.get();
     long elapsedSec = Math.max(1, (System.currentTimeMillis() - started) / 1000);
-    double rowRate = rowsLoaded / (double) elapsedSec;
-    double metricRate = metricsLoaded / (double) elapsedSec;
-    TsbsMetrics.recordRows(rowsLoaded, rowRate);
-    TsbsMetrics.recordMetrics(metricsLoaded, metricRate);
-    log.info("TSBS kaiwudb load done: {} rows in {}s (mean {} rows/s)",
-        rowsLoaded, elapsedSec, String.format("%.1f", rowRate));
+    double rowRate = totalRows / (double) elapsedSec;
+    double metricRate = totalMetrics / (double) elapsedSec;
+    TsbsMetrics.recordRows(totalRows, rowRate);
+    TsbsMetrics.recordMetrics(totalMetrics, metricRate);
+    log.info("TSBS kaiwudb load done: {} rows in {}s (mean {} rows/s, writers={}, loopData={})",
+        totalRows, elapsedSec, String.format("%.1f", rowRate), cfg.getWorkers(), cfg.isLoopData());
+  }
+
+  private static void submitInserts(TsbsJdbcWritePool writers, String insertPrefix,
+      Map<String, List<String>> insertByHost) throws Exception {
+    for (List<String> values : insertByHost.values()) {
+      if (values.isEmpty()) {
+        continue;
+      }
+      StringBuilder sql = new StringBuilder(insertPrefix.length() + values.size() * 64);
+      sql.append(insertPrefix);
+      for (int i = 0; i < values.size(); i++) {
+        if (i > 0) {
+          sql.append(',');
+        }
+        sql.append(values.get(i));
+      }
+      writers.submit(sql.toString(), values.size());
+    }
   }
 
   private static void createSchema(TsbsConfig cfg, JdbcEndpointManager jdbc) throws Exception {
@@ -187,37 +225,6 @@ public final class KaiwudbLoader implements TsbsLoader {
     execWithReconnect(session, sql.toString(), stop);
   }
 
-  private static void flushInserts(TsbsConfig cfg, LoadConnection session,
-      Map<String, List<String>> insertByHost, TsbsStopSignal stop) throws Exception {
-    if (insertByHost.isEmpty()) {
-      return;
-    }
-    String metricCols = metricColumnList(cfg.getColumns());
-    for (List<String> values : insertByHost.values()) {
-      if (values.isEmpty()) {
-        continue;
-      }
-      StringBuilder sql = new StringBuilder();
-      sql.append("INSERT INTO ").append(cfg.getDbName())
-          .append(".cpu (k_timestamp,").append(metricCols).append(",hostname) VALUES ");
-      for (int i = 0; i < values.size(); i++) {
-        if (i > 0) {
-          sql.append(',');
-        }
-        sql.append(values.get(i));
-      }
-      execWithReconnect(session, sql.toString(), stop);
-    }
-  }
-
-  private static int countPendingRows(Map<String, List<String>> insertByHost) {
-    int total = 0;
-    for (List<String> values : insertByHost.values()) {
-      total += values.size();
-    }
-    return total;
-  }
-
   private static String metricColumnList(int columns) {
     StringBuilder cols = new StringBuilder();
     for (int i = 1; i <= columns / 10; i++) {
@@ -263,7 +270,6 @@ public final class KaiwudbLoader implements TsbsLoader {
         Thread.sleep(RECONNECT_BACKOFF_MS);
       }
     }
-    // Experiment stop/shutdown — not a reconnect failure.
     log.debug("KaiwudbLoader load stopped while reconnecting (stop signal)");
   }
 
@@ -305,13 +311,8 @@ public final class KaiwudbLoader implements TsbsLoader {
       long periodRows) {
     double periodSec = Math.max(1.0, periodMs / 1000.0);
     double totalSec = Math.max(1.0, elapsedMs / 1000.0);
-    double periodRowRate = periodRows / periodSec;
-    double overallRowRate = rows / totalSec;
-    double overallMetricRate = metrics / totalSec;
-    TsbsMetrics.recordRows(rows, periodRowRate);
-    TsbsMetrics.recordMetrics(metrics, overallMetricRate);
-    log.debug("TSBS progress rows={} periodRows/s={} overallRows/s={}",
-        rows, periodRowRate, overallRowRate);
+    TsbsMetrics.recordRows(rows, periodRows / periodSec);
+    TsbsMetrics.recordMetrics(metrics, metrics / totalSec);
   }
 
   /** One reusable JDBC session with HA reconnect (mirrors SysbenchWorker). */
@@ -338,8 +339,6 @@ public final class KaiwudbLoader implements TsbsLoader {
         log.info("KaiwudbLoader soft-reconnect: dropping JDBC session on endpoint={}",
             endpointIndex);
         closeConnection();
-        // Mirror TPC-C: do not reconnectTracked — that would blacklist the current
-        // (often healthy) affinity endpoint for minutes.
         reopenFresh();
       }
     }
@@ -349,7 +348,6 @@ public final class KaiwudbLoader implements TsbsLoader {
       conn = null;
     }
 
-    /** Soft evacuate / first open: pick a live endpoint without blacklisting affinity. */
     void reopenFresh() throws Exception {
       closeConnection();
       JdbcEndpointManager.Opened opened = jdbc.openConnectionTracked(0);
@@ -358,7 +356,6 @@ public final class KaiwudbLoader implements TsbsLoader {
       conn.setAutoCommit(true);
     }
 
-    /** Error-driven reconnect: short-blacklist the failed endpoint and rotate. */
     void reopenAfterConnectionLoss() throws Exception {
       closeConnection();
       JdbcEndpointManager.Opened opened = endpointIndex >= 0

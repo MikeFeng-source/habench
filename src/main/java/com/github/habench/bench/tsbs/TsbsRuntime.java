@@ -16,14 +16,21 @@
 
 package com.github.habench.bench.tsbs;
 
+import java.util.concurrent.atomic.AtomicLong;
+
 /** Shared pacing / quiesce state for in-process TSBS loaders. */
 public final class TsbsRuntime {
   public static volatile double thinkTimeMultiplier = 1.0;
   public static volatile double targetRowsPerSec = 0;
   public static volatile int workerCount = 1;
   public static volatile boolean paused = false;
-  /** Set by {@link com.github.habench.bench.tsbs.TsbsLoadDriver#softReconnectWorkers()}. */
+  /** Legacy single-consumer flag (schema/create threads). */
   private static volatile boolean reconnectRequested = false;
+  /**
+   * Bumped by {@link com.github.habench.bench.tsbs.TsbsLoadDriver#softReconnectWorkers()} so
+   * every JDBC writer observes the request.
+   */
+  private static final AtomicLong reconnectGeneration = new AtomicLong();
 
   private TsbsRuntime() {}
 
@@ -33,13 +40,20 @@ public final class TsbsRuntime {
     workerCount = Math.max(1, workers);
     paused = false;
     reconnectRequested = false;
+    reconnectGeneration.set(0L);
   }
 
-  /** Optional: drop sticky JDBC connection on next batch (not used on chaos inject). */
+  /** Ask load writers to drop sticky JDBC sessions and rotate endpoints. */
   public static void requestReconnect() {
     reconnectRequested = true;
+    reconnectGeneration.incrementAndGet();
   }
 
+  public static long reconnectGeneration() {
+    return reconnectGeneration.get();
+  }
+
+  /** Single-thread consumers (schema flush); writers should use {@link #reconnectGeneration()}. */
   public static boolean consumeReconnectRequest() {
     if (!reconnectRequested) {
       return false;

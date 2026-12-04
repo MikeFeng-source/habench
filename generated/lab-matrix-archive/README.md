@@ -13,3 +13,8 @@
 | `props/` | 实验室 props 副本（password 已脱敏） |
 
 权威仍在实验室：`/data/fyx/habench/generated/{batch,reports}/`。
+
+## A5 full raw (2026-12-01)
+
+A5 Sysbench stress-64-1h 七库报告已从 lab75 **整包回填**到 `reports-latest/`（含 `tps_series.json`、`host_metrics/*/metrics.csv`、驱动 SQL 与主机图）。  
+工作副本另见 gitignored 的 `generated/reports/`。拉取说明：`batches/a5/PULL-FULL-20261201.md`。

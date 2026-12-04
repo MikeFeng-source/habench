@@ -438,6 +438,17 @@ public final class ExperimentStatePublisher {
       w.put("prepare_schema", Boolean.valueOf(driver.isPrepareSchema()));
       w.put("recreate_schema", Boolean.valueOf(driver.isRecreateSchema()));
       w.put("properties_file", driver.getPropertiesFile());
+    } else if (com.github.habench.bench.jmeter.JMeterScenes.isJmeterScene(type)
+        && driver.getJmeter() != null) {
+      com.github.habench.control.experiment.JmeterConfig jm = driver.getJmeter();
+      w.put("jmeter_scene", type);
+      w.put("jmeter_home", jm.getHome());
+      w.put("scenario_root", jm.getScenarioRoot());
+      w.put("seed_conf_path", jm.getSeedConfPath());
+      w.put("run_setup", Boolean.valueOf(jm.isRunSetup()));
+      if (jm.getSampleDataFile() != null && !jm.getSampleDataFile().isEmpty()) {
+        w.put("sample_data_file", jm.getSampleDataFile());
+      }
     }
     if (config.getPhases() != null) {
       Map<String, Object> ph = new LinkedHashMap<String, Object>();

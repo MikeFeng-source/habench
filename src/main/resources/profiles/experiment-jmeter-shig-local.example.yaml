@@ -1,0 +1,41 @@
+# Shandong Heavy Industry (shig) JMeter SVT scene — performance smoke.
+#
+# Prerequisites: JMETER_HOME (5.6.3), third_party/kwjdbc-svt lib jars, reachable KaiwuDB.
+#   ./runExperiment.sh profiles/experiment-jmeter-shig-local.example.yaml
+#
+experiment:
+  name: jmeter-shig-local
+  databaseId: kaiwudb
+  driver:
+    type: shig
+    jmeter:
+      runSetup: true
+      installExtJars: true
+      # home: /home/blackhole/tools/apache-jmeter-5.6.3
+      # props:
+      #   user.write.throughput: "60"
+  governor:
+    enabled: false
+  phases:
+    warmingUpSec: 15
+    steadySec: 60
+    postSteadySec: 15
+    quiesceBeforeFault: false
+    recoveryStableSec: 15
+    recoveryTimeoutSec: 300
+  chaos:
+    enabled: false
+  snapshot:
+    enabled: false
+  verify:
+    enabled: false
+  report:
+    enabled: true
+  connections:
+    - name: kw-1
+      url: jdbc:kaiwudb://127.0.0.1:26257/defaultdb
+      driver: com.kaiwudb.Driver
+      user: root
+      password: ""
+      role: primary
+      failover: on-error

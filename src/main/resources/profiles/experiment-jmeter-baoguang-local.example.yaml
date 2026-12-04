@@ -1,0 +1,32 @@
+# Baoguang (baoguang) JMeter SVT scene — performance smoke.
+experiment:
+  name: jmeter-baoguang-local
+  databaseId: kaiwudb
+  driver:
+    type: baoguang
+    jmeter:
+      runSetup: true
+      installExtJars: true
+  governor:
+    enabled: false
+  phases:
+    warmingUpSec: 15
+    steadySec: 60
+    postSteadySec: 15
+    quiesceBeforeFault: false
+  chaos:
+    enabled: false
+  snapshot:
+    enabled: false
+  verify:
+    enabled: false
+  report:
+    enabled: true
+  connections:
+    - name: kw-1
+      url: jdbc:kaiwudb://127.0.0.1:26257/defaultdb
+      driver: com.kaiwudb.Driver
+      user: root
+      password: ""
+      role: primary
+      failover: on-error

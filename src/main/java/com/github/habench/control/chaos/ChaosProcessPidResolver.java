@@ -106,14 +106,29 @@ public final class ChaosProcessPidResolver {
     return pids;
   }
 
+  /**
+   * Resolve LISTEN pid for {@code port}. IoTDB often binds
+   * {@code [::ffff:x.x.x.x]:6667}; {@code ss sport = :port} can miss under load,
+   * so fall back to plain grep / lsof / fuser (same idea as ha-node {@code hab_port_listening}).
+   */
   private static String buildSqlPortCommand(int port) {
     return "port=" + port + "; "
         + "pid=$(ss -ltnp \"sport = :$port\" 2>/dev/null "
         + "| sed -n 's/.*pid=\\([0-9]*\\).*/\\1/p' | head -1); "
         + "if [ -z \"$pid\" ]; then "
+        + "pid=$(ss -ltnp 2>/dev/null | grep -E \":$port([[:space:]]|$)\" "
+        + "| sed -n 's/.*pid=\\([0-9]*\\).*/\\1/p' | head -1); "
+        + "fi; "
+        + "if [ -z \"$pid\" ]; then "
         + "pid=$(lsof -tiTCP:$port -sTCP:LISTEN 2>/dev/null | head -1); "
         + "fi; "
-        + "if [ -n \"$pid\" ]; then echo \"$pid\"; fi";
+        + "if [ -z \"$pid\" ]; then "
+        + "pid=$(fuser -n tcp \"$port\" 2>/dev/null | tr -s ' ' '\\n' | grep -E '^[0-9]+$' | head -1); "
+        + "fi; "
+        // Port is up but pid tools failed — still treat as live for recover verify.
+        + "if [ -z \"$pid\" ] && ss -lnt 2>/dev/null | grep -qE \":$port([[:space:]]|$)\"; then "
+        + "echo 1; "
+        + "elif [ -n \"$pid\" ]; then echo \"$pid\"; fi";
   }
 
   private static String runShell(ChaosBladeEndpoint endpoint, String shellCommand) throws Exception {

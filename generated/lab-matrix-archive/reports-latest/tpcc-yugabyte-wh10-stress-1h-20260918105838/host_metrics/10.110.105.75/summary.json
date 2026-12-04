@@ -1,0 +1,13 @@
+{
+  "host": "server75",
+  "experiment_id": "tpcc-yugabyte-wh10-stress-1h-20260918105838",
+  "data_paths": [],
+  "disk_device": "sdc",
+  "interval_sec": 10,
+  "started_at_ms": 1789729125188,
+  "stopped_at_ms": 1789732688266,
+  "bytes_before": {"_total":0},
+  "bytes_after": {"_total":0},
+  "disk_read_bytes_total": 22671444,
+  "disk_write_bytes_total": 30512431168
+}

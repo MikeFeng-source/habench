@@ -2,47 +2,52 @@
   "experiment_id": "sysbench-oceanbase-stress-64-1h-20260924123653",
   "name": "sysbench-oceanbase-stress-64-1h",
   "driver_type": "sysbench",
+  "prepare_schema": false,
+  "recreate_schema": true,
   "phase": "COMPLETED",
-  "test_kind": "stress",
   "steady_tps": 10857.9,
+  "baseline_success_count": 175793,
+  "post_success_count": 37572474,
   "chaos_enabled": false,
   "insert_ha_verify": false,
+  "chaos": {
+    "mode": "noop",
+    "scenario": "kill-db-process",
+    "target_host": "",
+    "destroyed": false
+  },
   "environment": {
     "connection_strategy": "round-robin",
     "connections": [
       {
         "name": "db-n1",
-        "url": "jdbc:mysql://10.110.105.75:2881/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&cachePrepStmts=true&prepStmtCacheSize=256&prepStmtCacheSqlLimit=2048&rewriteBatchedStatements=true&useUnicode=true&characterEncoding=utf-8&connectTimeout=2000&socketTimeout=120000",
+        "url": "jdbc:mysql://10.110.105.75:2881/test?useSSL\u003dfalse\u0026allowPublicKeyRetrieval\u003dtrue\u0026useServerPrepStmts\u003dtrue\u0026cachePrepStmts\u003dtrue\u0026prepStmtCacheSize\u003d256\u0026prepStmtCacheSqlLimit\u003d2048\u0026rewriteBatchedStatements\u003dtrue\u0026useUnicode\u003dtrue\u0026characterEncoding\u003dutf-8\u0026connectTimeout\u003d2000\u0026socketTimeout\u003d120000",
         "driver": "com.mysql.cj.jdbc.Driver",
         "user": "root@sys",
-        "password": "WUcSTSzwKapJv2GaGxZZ",
-        "role": "primary",
-        "failover": "on-error"
+        "role": "primary"
       },
       {
         "name": "db-n2",
-        "url": "jdbc:mysql://10.110.105.76:2881/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&cachePrepStmts=true&prepStmtCacheSize=256&prepStmtCacheSqlLimit=2048&rewriteBatchedStatements=true&useUnicode=true&characterEncoding=utf-8&connectTimeout=2000&socketTimeout=120000",
+        "url": "jdbc:mysql://10.110.105.76:2881/test?useSSL\u003dfalse\u0026allowPublicKeyRetrieval\u003dtrue\u0026useServerPrepStmts\u003dtrue\u0026cachePrepStmts\u003dtrue\u0026prepStmtCacheSize\u003d256\u0026prepStmtCacheSqlLimit\u003d2048\u0026rewriteBatchedStatements\u003dtrue\u0026useUnicode\u003dtrue\u0026characterEncoding\u003dutf-8\u0026connectTimeout\u003d2000\u0026socketTimeout\u003d120000",
         "driver": "com.mysql.cj.jdbc.Driver",
         "user": "root@sys",
-        "password": "WUcSTSzwKapJv2GaGxZZ",
-        "role": "replica",
-        "failover": "on-error"
+        "role": "replica"
       },
       {
         "name": "db-n3",
-        "url": "jdbc:mysql://10.110.105.77:2881/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&cachePrepStmts=true&prepStmtCacheSize=256&prepStmtCacheSqlLimit=2048&rewriteBatchedStatements=true&useUnicode=true&characterEncoding=utf-8&connectTimeout=2000&socketTimeout=120000",
+        "url": "jdbc:mysql://10.110.105.77:2881/test?useSSL\u003dfalse\u0026allowPublicKeyRetrieval\u003dtrue\u0026useServerPrepStmts\u003dtrue\u0026cachePrepStmts\u003dtrue\u0026prepStmtCacheSize\u003d256\u0026prepStmtCacheSqlLimit\u003d2048\u0026rewriteBatchedStatements\u003dtrue\u0026useUnicode\u003dtrue\u0026characterEncoding\u003dutf-8\u0026connectTimeout\u003d2000\u0026socketTimeout\u003d120000",
         "driver": "com.mysql.cj.jdbc.Driver",
         "user": "root@sys",
-        "password": "WUcSTSzwKapJv2GaGxZZ",
-        "role": "replica",
-        "failover": "on-error"
+        "role": "replica"
       }
     ],
     "chaos": {
-      "enabled": false,
-      "mode": "noop",
-      "sshUser": "root",
-      "sshPort": 2233
+      "ssh_user": "root",
+      "ssh_port": 2233,
+      "ssh_identity_file": "",
+      "cycle_interval_sec": 0,
+      "recover_command": "",
+      "blade_targets": []
     }
   },
   "governor": {
@@ -51,19 +56,22 @@
   },
   "workload": {
     "driver_type": "sysbench",
-    "threads": 64,
+    "properties_file": "props.oceanbase.local",
+    "prepare_schema": false,
     "tables": 4,
     "table_size": 10000,
-    "table_prefix": "sbtest",
+    "threads": 64,
     "recreate_schema": true,
+    "table_prefix": "sbtest",
+    "init_seed_rows": 40000,
     "mix": {
-      "pointSelect": 10,
-      "simpleRange": 15,
-      "sumRange": 5,
-      "orderRange": 5,
-      "distinctRange": 5,
-      "indexUpdate": 15,
-      "nonIndexUpdate": 15,
+      "point_select": 10,
+      "simple_range": 15,
+      "sum_range": 5,
+      "order_range": 5,
+      "distinct_range": 5,
+      "index_update": 15,
+      "non_index_update": 15,
       "delete": 15,
       "insert": 15
     },
@@ -72,32 +80,114 @@
       "load_duration_sec": 0,
       "warming_up_sec": 120,
       "steady_sec": 3450
-    }
+    },
+    "jdbc_endpoint_count": 3
   },
+  "test_kind": "stress",
   "timeline": [
     {
       "phase": "CREATED",
-      "ts": 1790224613000,
-      "message": "offline rewrite"
+      "ts": 1790253413096,
+      "message": "experiment created"
+    },
+    {
+      "phase": "PREPARING",
+      "ts": 1790253413099,
+      "message": "driver.prepare()"
+    },
+    {
+      "phase": "PREPARING",
+      "ts": 1790253421809,
+      "message": "host metrics collector started on 3 node(s)"
+    },
+    {
+      "phase": "WARMING_UP",
+      "ts": 1790253421809,
+      "message": "starting load + governor"
     },
     {
       "phase": "STEADY",
-      "ts": 1790224733000,
-      "message": "steady"
+      "ts": 1790253441837,
+      "message": "baseline window"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1790256909853,
+      "message": "steady TPS baseline\u003d10857.9"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1790256909855,
+      "message": "chaos disabled, skipping fault phases"
+    },
+    {
+      "phase": "STEADY_POST",
+      "ts": 1790256909856,
+      "message": "post-steady without fault"
+    },
+    {
+      "phase": "VERIFYING",
+      "ts": 1790256939859,
+      "message": "consistency + RPO/RTO"
     },
     {
       "phase": "COMPLETED",
-      "ts": 1790228183000,
-      "message": "completed"
+      "ts": 1790256939867,
+      "message": "experiment completed"
+    }
+  ],
+  "markers": [
+    {
+      "ts": 1790253413096,
+      "label": "已创建",
+      "kind": "phase"
+    },
+    {
+      "ts": 1790253413099,
+      "label": "准备",
+      "kind": "phase"
+    },
+    {
+      "ts": 1790253421809,
+      "label": "预热",
+      "kind": "phase"
+    },
+    {
+      "ts": 1790253441837,
+      "label": "稳态基线",
+      "kind": "phase"
+    },
+    {
+      "ts": 1790256909856,
+      "label": "恢复后稳态",
+      "kind": "phase"
+    },
+    {
+      "ts": 1790256939859,
+      "label": "一致性验证",
+      "kind": "phase"
+    },
+    {
+      "ts": 1790256939867,
+      "label": "完成",
+      "kind": "phase"
     }
   ],
   "report": {
-    "steady_tps": 10857.9,
+    "rto_ms": -1,
+    "node_restart_ms": -1,
+    "rpo_requests": 0,
+    "rpo_data_rows": 0,
+    "accounted_inserts": 0,
     "verify_passed": true,
-    "rto_ms": null,
-    "rpo_data_rows": 0.0
+    "verify_message": "verify disabled",
+    "steady_tps": 10857.9
   },
-  "source_yaml_path": "/home/blackhole/project/go/src/github.com/habench/generated/compare/sysbench-stress/sysbench-oceanbase-stress-64-1h.yaml",
-  "_rewrite_product": "OceanBase",
-  "_rewrite_db_version": "OceanBase 4.5.0.0"
+  "verify": {
+    "passed": true,
+    "message": "verify disabled",
+    "rpo_requests": 0,
+    "diffs": []
+  },
+  "source_yaml_path": "/data/fyx/habench/generated/compare/sysbench-stress/sysbench-oceanbase-stress-64-1h.yaml"
 }

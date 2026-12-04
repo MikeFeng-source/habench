@@ -18,8 +18,10 @@ package com.github.habench.bench.util;
 
 import java.util.Map;
 
+import com.github.habench.bench.jmeter.JMeterScenes;
 import com.github.habench.control.experiment.ExperimentConfig;
 import com.github.habench.metric.BenchmarkMetrics;
+import com.github.habench.metric.JmeterMetrics;
 import com.github.habench.metric.TpccMetrics;
 import com.github.habench.metric.TsbsMetrics;
 
@@ -33,12 +35,18 @@ public final class DriverMetricsBridge {
     if (isTsbs(config)) {
       return TsbsMetrics.snapshot();
     }
+    if (isJmeter(config)) {
+      return JmeterMetrics.snapshot();
+    }
     return TpccMetrics.snapshot();
   }
 
   public static Map<String, Object> snapshot() {
     if ("sysbench".equalsIgnoreCase(JdbcDriverMetrics.getDriverId())) {
       return JdbcDriverMetrics.snapshot();
+    }
+    if (BenchmarkMetrics.getMode() == BenchmarkMetrics.Mode.JMETER) {
+      return JmeterMetrics.snapshot();
     }
     String phase = TsbsMetrics.getPhase();
     if (phase != null && !"INIT".equals(phase) && BenchmarkMetrics.getMode() == BenchmarkMetrics.Mode.TSBS) {
@@ -55,5 +63,10 @@ public final class DriverMetricsBridge {
   public static boolean isTsbs(ExperimentConfig config) {
     return config != null && config.getDriver() != null
         && "tsbs".equalsIgnoreCase(config.getDriver().getType());
+  }
+
+  public static boolean isJmeter(ExperimentConfig config) {
+    return config != null && config.getDriver() != null
+        && JMeterScenes.isJmeterScene(config.getDriver().getType());
   }
 }

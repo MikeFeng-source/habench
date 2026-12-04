@@ -62,7 +62,14 @@ public final class JdbcConnectionErrors {
               || m.contains("write too old")
               || m.contains("serialization failure")
               || m.contains("deadline expired")
-              || m.contains("gettableschema")) {
+              || m.contains("gettableschema")
+              // CRDB/PG: after RETRY_ASYNC_WRITE_FAILURE rollback, old PreparedStatement is dead;
+              // LoadDataWorker recreates stmts and retries the job.
+              || m.contains("statement has been closed")
+              || m.contains("statement is closed")
+              || m.contains("this statement has been closed")
+              || m.contains("statement 已经被关闭")
+              || m.contains("已经被关闭")) {
             return true;
           }
         }
@@ -85,6 +92,11 @@ public final class JdbcConnectionErrors {
     int vendor = sql.getErrorCode();
     // MySQL / MariaDB / TiDB common disconnect codes
     if (vendor == 2006 || vendor == 2013 || vendor == 2014 || vendor == 2055) {
+      return true;
+    }
+    // TDengine RS/WebSocket often surfaces only the low 16 bits (e.g. 0x529 / 0xb).
+    if (vendor == 0x529 || vendor == 0x530 || vendor == 0x903 || vendor == 0x901
+        || vendor == 0x106 || vendor == 0xb) {
       return true;
     }
     return isMessageConnectionError(sql.getMessage());
@@ -123,7 +135,39 @@ public final class JdbcConnectionErrors {
         || lower.contains("this connection has been closed")
         || lower.contains("an i/o error occurred")
         || lower.contains("unexpected eof")
-        || lower.contains("network is unreachable")) {
+        || lower.contains("network is unreachable")
+        // IoTDB JDBC after DataNode kill — must rotate endpoint, not kill writers.
+        || lower.contains("fail to reconnect")
+        || lower.contains("failed to reconnect")
+        || lower.contains("cannot reconnect")
+        || lower.contains("no available node")
+        || lower.contains("no dens available")
+        || lower.contains("session is closed")
+        || lower.contains("ttransport")
+        || lower.contains("broken transport")
+        || lower.contains("no connection")
+        || lower.contains("reconnect in progress")
+        // TDengine after dnode/taosd kill — vnode/leader transient; rotate + retry.
+        || lower.contains("vnode stopped")
+        || lower.contains("vnode is stopped")
+        || lower.contains("vnode is closed")
+        || lower.contains("vnode write is disabled")
+        || lower.contains("sync leader is unreachable")
+        || lower.contains("sync timeout")
+        || lower.contains("sync write stall")
+        || lower.contains("some vnode(s) out of service")
+        || lower.contains("vnode(s) out of service")
+        || lower.contains("0x529")
+        || lower.contains("0x80000529")
+        || lower.contains("0x903")
+        || lower.contains("0x80000903")
+        || lower.contains("0x106")
+        || lower.contains("0x80000106")
+        || lower.contains("0xb)")
+        || lower.contains("(0xb)")
+        || lower.contains("unable to establish connection")
+        || lower.contains("read timed out")
+        || lower.contains("socket timeout")) {
       return true;
     }
     return lower.contains("connection") && lower.contains("closed");

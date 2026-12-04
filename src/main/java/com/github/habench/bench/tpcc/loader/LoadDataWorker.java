@@ -102,6 +102,29 @@ public class LoadDataWorker implements Runnable {
     this.sb = new StringBuffer();
     this.fmt = new Formatter(sb);
 
+    // Prefer READ COMMITTED for bulk load (CRDB SERIALIZABLE large txns hit
+    // RETRY_ASYNC_WRITE_FAILURE under parallel warehouse workers).
+    try {
+      dbConn.setTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);
+    } catch (SQLException e) {
+      log.debug("LoadDataWorker: READ COMMITTED not applied: {}", e.getMessage());
+    }
+
+    prepareStatements();
+  }
+
+  private void prepareStatements() throws SQLException {
+    closeQuietly(stmtConfig);
+    closeQuietly(stmtItem);
+    closeQuietly(stmtWarehouse);
+    closeQuietly(stmtDistrict);
+    closeQuietly(stmtStock);
+    closeQuietly(stmtCustomer);
+    closeQuietly(stmtHistory);
+    closeQuietly(stmtOrder);
+    closeQuietly(stmtOrderLine);
+    closeQuietly(stmtNewOrder);
+
     stmtConfig = dbConn.prepareStatement(
         "INSERT INTO bmsql_config (" + "  cfg_name, cfg_value) " + "VALUES (?, ?)");
     stmtItem = dbConn.prepareStatement("INSERT INTO bmsql_item ("
@@ -137,6 +160,17 @@ public class LoadDataWorker implements Runnable {
             + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
     stmtNewOrder = dbConn.prepareStatement(
         "INSERT INTO bmsql_new_order (" + "  no_o_id, no_d_id, no_w_id) " + "VALUES (?, ?, ?)");
+  }
+
+  private static void closeQuietly(PreparedStatement ps) {
+    if (ps == null) {
+      return;
+    }
+    try {
+      ps.close();
+    } catch (SQLException ignored) {
+      /* ignore */
+    }
   }
 
   /*
@@ -209,11 +243,20 @@ public class LoadDataWorker implements Runnable {
           throw se;
         }
         safeRollback();
+        // CRDB invalidates PreparedStatements after txn restart; rebuild before retry.
+        if (!writeCSV && dbConn != null) {
+          try {
+            prepareStatements();
+          } catch (SQLException prepEx) {
+            se.setNextException(prepEx);
+            throw se;
+          }
+        }
         log.warn("Worker {} retryable SQL ({}/{}) job type={}: {}",
             Integer.valueOf(worker), Integer.valueOf(attempt),
             Integer.valueOf(LOAD_SQL_RETRY_MAX), Integer.valueOf(job.type), se.getMessage());
         try {
-          Thread.sleep(25L * attempt);
+          Thread.sleep(50L * attempt);
         } catch (InterruptedException ie) {
           Thread.currentThread().interrupt();
           throw se;

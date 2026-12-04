@@ -2,47 +2,52 @@
   "experiment_id": "tpcc-tidb-wh50-stress-1h-20260922060936",
   "name": "tpcc-tidb-wh50-stress-1h",
   "driver_type": "tpcc",
+  "prepare_schema": true,
+  "recreate_schema": false,
   "phase": "COMPLETED",
-  "test_kind": "stress",
   "steady_tps": 1444.6,
+  "baseline_success_count": 2941,
+  "post_success_count": 5270091,
   "chaos_enabled": false,
   "insert_ha_verify": false,
+  "chaos": {
+    "mode": "noop",
+    "scenario": "kill-db-process",
+    "target_host": "",
+    "destroyed": false
+  },
   "environment": {
     "connection_strategy": "round-robin",
     "connections": [
       {
         "name": "db-n1",
-        "url": "jdbc:mysql://10.110.105.75:4000/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&cachePrepStmts=true&prepStmtCacheSize=256&prepStmtCacheSqlLimit=2048&rewriteBatchedStatements=true&tcpKeepAlive=true&connectTimeout=2000&socketTimeout=120000",
+        "url": "jdbc:mysql://10.110.105.75:4000/test?useSSL\u003dfalse\u0026allowPublicKeyRetrieval\u003dtrue\u0026useServerPrepStmts\u003dtrue\u0026cachePrepStmts\u003dtrue\u0026prepStmtCacheSize\u003d256\u0026prepStmtCacheSqlLimit\u003d2048\u0026rewriteBatchedStatements\u003dtrue\u0026tcpKeepAlive\u003dtrue\u0026connectTimeout\u003d2000\u0026socketTimeout\u003d120000",
         "driver": "com.mysql.cj.jdbc.Driver",
         "user": "root",
-        "password": "",
-        "role": "primary",
-        "failover": "on-error"
+        "role": "primary"
       },
       {
         "name": "db-n2",
-        "url": "jdbc:mysql://10.110.105.76:4000/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&cachePrepStmts=true&prepStmtCacheSize=256&prepStmtCacheSqlLimit=2048&rewriteBatchedStatements=true&tcpKeepAlive=true&connectTimeout=2000&socketTimeout=120000",
+        "url": "jdbc:mysql://10.110.105.76:4000/test?useSSL\u003dfalse\u0026allowPublicKeyRetrieval\u003dtrue\u0026useServerPrepStmts\u003dtrue\u0026cachePrepStmts\u003dtrue\u0026prepStmtCacheSize\u003d256\u0026prepStmtCacheSqlLimit\u003d2048\u0026rewriteBatchedStatements\u003dtrue\u0026tcpKeepAlive\u003dtrue\u0026connectTimeout\u003d2000\u0026socketTimeout\u003d120000",
         "driver": "com.mysql.cj.jdbc.Driver",
         "user": "root",
-        "password": "",
-        "role": "replica",
-        "failover": "on-error"
+        "role": "replica"
       },
       {
         "name": "db-n3",
-        "url": "jdbc:mysql://10.110.105.77:4000/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&cachePrepStmts=true&prepStmtCacheSize=256&prepStmtCacheSqlLimit=2048&rewriteBatchedStatements=true&tcpKeepAlive=true&connectTimeout=2000&socketTimeout=120000",
+        "url": "jdbc:mysql://10.110.105.77:4000/test?useSSL\u003dfalse\u0026allowPublicKeyRetrieval\u003dtrue\u0026useServerPrepStmts\u003dtrue\u0026cachePrepStmts\u003dtrue\u0026prepStmtCacheSize\u003d256\u0026prepStmtCacheSqlLimit\u003d2048\u0026rewriteBatchedStatements\u003dtrue\u0026tcpKeepAlive\u003dtrue\u0026connectTimeout\u003d2000\u0026socketTimeout\u003d120000",
         "driver": "com.mysql.cj.jdbc.Driver",
         "user": "root",
-        "password": "",
-        "role": "replica",
-        "failover": "on-error"
+        "role": "replica"
       }
     ],
     "chaos": {
-      "enabled": false,
-      "mode": "noop",
-      "sshUser": "root",
-      "sshPort": 2233
+      "ssh_user": "root",
+      "ssh_port": 2233,
+      "ssh_identity_file": "",
+      "cycle_interval_sec": 0,
+      "recover_command": "",
+      "blade_targets": []
     }
   },
   "governor": {
@@ -53,37 +58,119 @@
     "driver_type": "tpcc",
     "properties_file": "../../generated/compare/tpcc/props.tidb.wh50.stress",
     "prepare_schema": true,
-    "warehouses": 50,
+    "recreate_schema": false,
     "phases": {
       "load_duration_sec": 0,
       "warming_up_sec": 120,
       "steady_sec": 3450
-    }
+    },
+    "jdbc_endpoint_count": 3
   },
+  "test_kind": "stress",
   "timeline": [
     {
       "phase": "CREATED",
-      "ts": 1790028576000,
-      "message": "offline rewrite"
+      "ts": 1790057376908,
+      "message": "experiment created"
+    },
+    {
+      "phase": "PREPARING",
+      "ts": 1790057376911,
+      "message": "driver.prepare()"
+    },
+    {
+      "phase": "PREPARING",
+      "ts": 1790057383668,
+      "message": "host metrics collector started on 3 node(s)"
+    },
+    {
+      "phase": "WARMING_UP",
+      "ts": 1790057383668,
+      "message": "starting load + governor"
     },
     {
       "phase": "STEADY",
-      "ts": 1790028696000,
-      "message": "steady"
+      "ts": 1790057445690,
+      "message": "baseline window"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1790060913708,
+      "message": "steady TPS baseline\u003d1444.6"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1790060913710,
+      "message": "chaos disabled, skipping fault phases"
+    },
+    {
+      "phase": "STEADY_POST",
+      "ts": 1790060913710,
+      "message": "post-steady without fault"
+    },
+    {
+      "phase": "VERIFYING",
+      "ts": 1790060943713,
+      "message": "consistency + RPO/RTO"
     },
     {
       "phase": "COMPLETED",
-      "ts": 1790032146000,
-      "message": "completed"
+      "ts": 1790060943724,
+      "message": "experiment completed"
+    }
+  ],
+  "markers": [
+    {
+      "ts": 1790057376908,
+      "label": "已创建",
+      "kind": "phase"
+    },
+    {
+      "ts": 1790057376911,
+      "label": "准备",
+      "kind": "phase"
+    },
+    {
+      "ts": 1790057383668,
+      "label": "预热",
+      "kind": "phase"
+    },
+    {
+      "ts": 1790057445690,
+      "label": "稳态基线",
+      "kind": "phase"
+    },
+    {
+      "ts": 1790060913710,
+      "label": "恢复后稳态",
+      "kind": "phase"
+    },
+    {
+      "ts": 1790060943713,
+      "label": "一致性验证",
+      "kind": "phase"
+    },
+    {
+      "ts": 1790060943724,
+      "label": "完成",
+      "kind": "phase"
     }
   ],
   "report": {
-    "steady_tps": 1444.6,
+    "rto_ms": -1,
+    "node_restart_ms": -1,
+    "rpo_requests": 0,
+    "rpo_data_rows": 0,
+    "accounted_inserts": 0,
     "verify_passed": true,
-    "rto_ms": null,
-    "rpo_data_rows": 0.0
+    "verify_message": "verify disabled",
+    "steady_tps": 1444.6
   },
-  "source_yaml_path": "/home/blackhole/project/go/src/github.com/habench/generated/compare/tpcc/tpcc-tidb-wh50-stress-1h.yaml",
-  "_rewrite_product": "TiDB",
-  "_rewrite_db_version": "TiDB-v8.5.0"
+  "verify": {
+    "passed": true,
+    "message": "verify disabled",
+    "rpo_requests": 0,
+    "diffs": []
+  },
+  "source_yaml_path": "/data/fyx/habench/generated/compare/tpcc/tpcc-tidb-wh50-stress-1h.yaml"
 }

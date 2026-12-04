@@ -63,6 +63,8 @@ SCRIPT_NAMES = (
     "yugabyte-recover.sh",
     "tdengine-inject.sh",
     "tdengine-recover.sh",
+    "iotdb-inject.sh",
+    "iotdb-recover.sh",
 )
 
 LAB_START_NAMES = (

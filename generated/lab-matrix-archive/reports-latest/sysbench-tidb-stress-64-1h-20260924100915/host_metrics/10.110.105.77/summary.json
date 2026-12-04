@@ -1,0 +1,13 @@
+{
+  "host": "worker77",
+  "experiment_id": "sysbench-tidb-stress-64-1h-20260924100915",
+  "data_paths": [],
+  "disk_device": "dm-1",
+  "interval_sec": 10,
+  "started_at_ms": 1790244570205,
+  "stopped_at_ms": 1790248090674,
+  "bytes_before": {"_total":0},
+  "bytes_after": {"_total":0},
+  "disk_read_bytes_total": 14348059,
+  "disk_write_bytes_total": 105043472365
+}

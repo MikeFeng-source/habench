@@ -1,0 +1,13 @@
+{
+  "host": "worker77",
+  "experiment_id": "tpcc-kaiwudb-wh100-stress-1h-20260924041451",
+  "data_paths": [],
+  "disk_device": "dm-1",
+  "interval_sec": 10,
+  "started_at_ms": 1790228583159,
+  "stopped_at_ms": 1790232145588,
+  "bytes_before": {"_total":0},
+  "bytes_after": {"_total":0},
+  "disk_read_bytes_total": 15540422,
+  "disk_write_bytes_total": 79585152972
+}

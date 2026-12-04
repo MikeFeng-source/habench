@@ -19,8 +19,11 @@
 #   ./scripts/lab/run-a-matrix-all.sh --apply-cgroup --suite a1   # apply limits only (no benchmark)
 #   ./scripts/lab/run-a-matrix-all.sh --verify-cgroup --suite a1  # check limits match A1 profile
 #   ./scripts/lab/run-a-matrix-all.sh --no-cgroup             # skip cgroup (not formal)
+#   ./scripts/lab/run-a-matrix-all.sh --suite a2 --formal     # lock+preflight+gates+cgroup rollback
 #
 # Pass-through to run-a-suite.sh: --no-ui --fail-fast --compare-only
+#   --preflight --require-report-gate --require-complete
+#   --formal = --preflight --require-report-gate --require-complete + lab lock + cgroup rollback
 #
 # IMPORTANT: run in a system terminal / SSH session — Cursor agent sandbox cannot
 # reach 10.110.105.x or apply remote cgroup.
@@ -29,6 +32,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 RUN_SUITE="${ROOT}/scripts/lab/run-a-suite.sh"
 INSTALL_CG="${ROOT}/scripts/cgroup/install-to-lab.sh"
+# shellcheck source=lib/bench-flow-common.sh
+. "${ROOT}/scripts/lab/lib/bench-flow-common.sh"
+export HAB_FLOW_ROOT="${ROOT}"
 # shellcheck source=cgroup/lab-host-exec.sh
 . "${ROOT}/scripts/cgroup/lab-host-exec.sh"
 # shellcheck source=cgroup/_common.sh
@@ -48,12 +54,15 @@ INSTALL_ONLY=0
 VERIFY_CGROUP=0
 APPLY_CGROUP=0
 FAIL_FAST=0
+DO_LOCK=0
+DO_ROLLBACK=0
+FORMAL=0
 SUITE_EXTRA=()
 
 ALL_SUITES=(a1 a2 a3 a4 a5 a6)
 
 usage() {
-  sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'
   exit 0
 }
 
@@ -74,6 +83,18 @@ while [[ $# -gt 0 ]]; do
     --no-ui) SUITE_EXTRA+=(--no-ui); shift ;;
     --fail-fast) FAIL_FAST=1; SUITE_EXTRA+=(--fail-fast); shift ;;
     --compare-only) SUITE_EXTRA+=(--compare-only); shift ;;
+    --preflight) SUITE_EXTRA+=(--preflight); shift ;;
+    --require-report-gate) SUITE_EXTRA+=(--require-report-gate); shift ;;
+    --require-complete) SUITE_EXTRA+=(--require-complete); shift ;;
+    --formal)
+      FORMAL=1
+      DO_LOCK=1
+      DO_ROLLBACK=1
+      SUITE_EXTRA+=(--preflight --require-report-gate --require-complete)
+      shift
+      ;;
+    --lab-lock) DO_LOCK=1; shift ;;
+    --cgroup-rollback) DO_ROLLBACK=1; shift ;;
     --no-cgroup) NO_CGROUP=1; shift ;;
     --install-cgroup) INSTALL_CGROUP=1; shift ;;
     --install-only) INSTALL_CGROUP=1; INSTALL_ONLY=1; shift ;;
@@ -99,6 +120,24 @@ suite_profile() {
       return 2
       ;;
   esac
+}
+
+# Rollback OS caps to unlimited after a suite (flow step 9).
+rollback_cgroup_suite() {
+  local suite="$1" dbs=() db host
+  mapfile -t dbs < <(suite_dbs "${suite}")
+  log "cgroup rollback suite=${suite} profile=unlimited dbs=${dbs[*]}"
+  if [[ "${DRY_RUN}" -eq 1 ]]; then
+    log "DRY-RUN: would rollback cgroup to unlimited"
+    return 0
+  fi
+  for host in "${HOSTS[@]}"; do
+    local remote_cmd="CG='${REMOTE_CG}';"
+    for db in "${dbs[@]}"; do
+      remote_cmd+=" bash \"\${CG}/db-reattach.sh\" '${db}' --profile unlimited || echo WARN: rollback ${db} failed;"
+    done
+    lab_exec_sh "${host}" "${remote_cmd}" || log "WARN: cgroup rollback ssh issues on ${host}"
+  done
 }
 
 suite_dbs() {
@@ -357,11 +396,25 @@ run_suites() {
   fi
 
   for s in "${suites[@]}"; do
+    HAB_CGROUP_PROFILE="$(suite_profile "${s}")"
+    export HAB_CGROUP_PROFILE
     if [[ "${NO_CGROUP}" -ne 1 ]]; then
       apply_cgroup_suite "${s}"
       set +e
       verify_cgroup_suite "${s}"
+      local vrc=$?
       set -e
+      if [[ "${vrc}" -ne 0 && "${FORMAL}" -eq 1 ]]; then
+        log "ERROR: cgroup verify failed for ${s} under --formal; refuse suite"
+        total_fails=$((total_fails + 1))
+        if [[ "${DO_ROLLBACK}" -eq 1 ]]; then
+          rollback_cgroup_suite "${s}" || true
+        fi
+        if [[ "${FAIL_FAST}" -eq 1 || "${FORMAL}" -eq 1 ]]; then
+          break
+        fi
+        continue
+      fi
     else
       log "WARN: --no-cgroup: suite ${s} runs without OS resource caps (not formal matrix)"
     fi
@@ -371,6 +424,9 @@ run_suites() {
     bash "${RUN_SUITE}" --suite "${s}" "${SUITE_EXTRA[@]}"
     rc=$?
     set -e
+    if [[ "${DO_ROLLBACK}" -eq 1 && "${NO_CGROUP}" -ne 1 ]]; then
+      rollback_cgroup_suite "${s}" || true
+    fi
     if [[ "${DRY_RUN}" -eq 1 ]]; then
       log "DRY-RUN: suite ${s} preview rc=${rc} (ignored)"
       continue
@@ -378,8 +434,8 @@ run_suites() {
     if [[ "${rc}" -ne 0 ]]; then
       total_fails=$((total_fails + rc))
       log "ERROR: suite ${s} finished with failures (rc=${rc})"
-      if [[ "${FAIL_FAST}" -eq 1 ]]; then
-        log "fail-fast: stopping matrix"
+      if [[ "${FAIL_FAST}" -eq 1 || "${FORMAL}" -eq 1 ]]; then
+        log "fail-fast/formal: stopping matrix"
         break
       fi
     else
@@ -387,7 +443,7 @@ run_suites() {
     fi
   done
 
-  log "matrix complete total_fails=${total_fails}"
+  log "matrix complete total_fails=${total_fails} formal=${FORMAL}"
   if [[ "${DRY_RUN}" -eq 1 ]]; then
     log "DRY-RUN finished (no real load). Build first: mvn -DskipTests package"
     return 0
@@ -398,6 +454,11 @@ run_suites() {
 mkdir -p "${ROOT}/generated/batch"
 MASTER_LOG="${ROOT}/generated/batch/a-matrix-all-$(date +%Y%m%d-%H%M%S).log"
 exec > >(tee -a "${MASTER_LOG}") 2>&1
-log "master_log=${MASTER_LOG}"
+log "master_log=${MASTER_LOG} formal=${FORMAL} lock=${DO_LOCK} rollback=${DO_ROLLBACK}"
+
+if [[ "${DO_LOCK}" -eq 1 && "${DRY_RUN}" -ne 1 && "${VERIFY_CGROUP}" -ne 1 && "${APPLY_CGROUP}" -ne 1 ]]; then
+  hab_lab_lock_acquire "run-a-matrix-all:$$:${SUITE}" || exit 1
+  trap 'hab_lab_lock_release' EXIT
+fi
 
 run_suites

@@ -1,0 +1,30 @@
+---
+description: HA/性能报告必须写明测试具体时间，区分同场景不同批次
+globs: "**/ha-report/**/*.py,**/generate_*report.py,**/reports/**/report.md,**/compares/**/*.md"
+alwaysApply: false
+---
+
+# 报告必须带测试具体时间
+
+同场景会多次复跑。生成/回填报告时必须写入**测试具体时间**，不能只用日历日或报告「生成时间」。
+
+## 生成器要求
+
+- `generate_ha_report.py` 文首输出 `测试时间`；并写专节 **「测试场景说明」**（一段话 + 概览表：测什么 / 看什么 / 何时 / 规模 / 故障）
+- `evidence.json` 写 `test_started_at` / `test_ended_at` / `test_time_source` / `scenario`
+- `generate_compare_report.py` 含「测试场景说明」+ 对比表「测试时间」列
+- 格式：`YYYY-MM-DD HH:mm:ss +0800`（与现有 `生成时间` 一致）
+
+## 时间来源（优先级）
+
+1. `timeline` 墙钟（首事件→末事件，或 STEADY→COMPLETED）
+2. `experiment_id` / `run_id` 末尾 14 位 `YYYYMMDDHHmmss`
+3. 禁止把 `生成时间` 当作测试时间
+
+## 示例
+
+```markdown
+- **测试时间**：2026-09-24 08:55:03 +0800 ~ 2026-09-24 09:55:10 +0800
+- **生成时间**：2026-09-29 14:26:00 +0800
+- **实验 ID**：`sysbench-mysql-stress-64-1h-20260924085503`
+```

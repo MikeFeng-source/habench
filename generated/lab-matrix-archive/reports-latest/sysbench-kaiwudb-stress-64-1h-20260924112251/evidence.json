@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "exported_at": "2026-09-29T15:10:54.443645+08:00",
+  "exported_at": "2026-09-24T20:36:50.083384+08:00",
   "tool": "habench",
   "run_id": "sysbench-kaiwudb-stress-64-1h-20260924112251",
   "source_ref": "generated/compare/sysbench-stress/sysbench-kaiwudb-stress-64-1h.yaml",
@@ -9,45 +9,39 @@
   "test_kind": "stress",
   "driver_type": "sysbench",
   "phase": "COMPLETED",
-  "test_started_at": "2026-09-24 11:24:51 +0800",
-  "test_ended_at": "2026-09-24 12:22:21 +0800",
-  "test_time_display": "2026-09-24 11:24:51 +0800 ~ 2026-09-24 12:22:21 +0800",
-  "test_time_source": "timeline",
-  "scenario": {
-    "label": "Sysbench OLTP（mixed OLTP） · 压力",
-    "test_kind": "stress",
-    "driver_type": "sysbench",
-    "chaos_enabled": false,
-    "primary_metric": "tps",
-    "primary_metric_note": ""
-  },
   "hardware": {
     "database_name": "KaiwuDB",
-    "database_version": "KaiwuDB CCLV3.2.2_BETA1-325-ga9bf6d7a4f",
-    "database_version_source": "evidence",
-    "nodes": [],
-    "node_count": 0
-  },
-  "client": {
-    "database_name": "KaiwuDB",
-    "database_version": "KaiwuDB CCLV3.2.2_BETA1-325-ga9bf6d7a4f",
-    "database_version_source": "evidence",
-    "connection_strategy": "multi-host",
-    "jdbc_url": "jdbc:postgresql://10.110.105.75:26267,10.110.105.76:26268,10.110.105.77:26269/defaultdb?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=2&loginTimeout=2&socketTimeout=30",
-    "jdbc_driver_class": "org.postgresql.Driver",
-    "jdbc_maven_coordinate": "org.postgresql:postgresql:42.7.1",
-    "jdbc_group_id": "org.postgresql",
-    "jdbc_artifact_id": "postgresql",
-    "jdbc_driver_version": "42.7.1",
-    "jdbc_protocol": "jdbc:postgresql",
-    "jdbc_note": "",
-    "jdbc_version_source": "pom.xml"
+    "database_version": "",
+    "nodes": [
+      {
+        "host": "10.110.105.75",
+        "cpu": "96C Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz",
+        "memory": "",
+        "disk": "sda 447.1G rota=0 SAMSUNG; sdb 447.1G rota=0 SAMSUNG; sdc 894.3G rota=0 Micron_5300_MTFD; sdd 7.3T rota=1 HGST; sde 3.6T rota=1 TOSHIBA; sdf 7.3T rota=1 HGST; sdg 7.3T rota=1 HGST; sdh 7.3T rota=1 HGST;",
+        "kernel": ""
+      },
+      {
+        "host": "10.110.105.76",
+        "cpu": "96C Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz",
+        "memory": "",
+        "disk": "sda 894.3G rota=0 INTEL; sdb 894.3G rota=0 Micron_5300_MTFD; sdc 3.6T rota=1 ST4000NM000A-2HZ; sdd 447.1G rota=0 LOGICAL;",
+        "kernel": ""
+      },
+      {
+        "host": "10.110.105.77",
+        "cpu": "64C Intel(R) Xeon(R) Gold 5218 CPU @ 2.30GHz",
+        "memory": "",
+        "disk": "sda 1.7T rota=0 INTEL; sdb 3.6T rota=1 ST4000NM000A-2HZ; sdc 447.1G rota=0 LOGICAL;",
+        "kernel": ""
+      }
+    ],
+    "node_count": 3
   },
   "performance": {
     "steady_tps": 5615.3,
     "tps_avg": 5851.10467334287,
     "tps_max": 7820.9,
-    "tps_min": 4000.0,
+    "tps_min": 3612.1,
     "tps_success_avg": null,
     "tps_success_max": null,
     "tpmc_avg": null,
@@ -60,74 +54,74 @@
       "statement_count": 9,
       "top_statements": [
         {
-          "statement_type": "—",
+          "statement_type": "INSERT",
           "count": 6649100,
           "failed": 0,
-          "service_lat_ms": 0.0,
-          "rows_mean": 0.0,
+          "service_lat_ms": 16.3,
+          "rows_mean": 1.0,
           "query": "INSERT INTO sbtest? (id, k, c, pad) VALUES (?, ?, ?, ?)"
         },
         {
-          "statement_type": "—",
+          "statement_type": "SELECT",
           "count": 1113619,
           "failed": 0,
-          "service_lat_ms": 0.0,
-          "rows_mean": 0.0,
+          "service_lat_ms": 7.9,
+          "rows_mean": 1.0,
           "query": "SELECT SUM(k) FROM sbtest? WHERE id BETWEEN ? AND ?"
         },
         {
-          "statement_type": "—",
+          "statement_type": "SELECT",
           "count": 1115435,
           "failed": 0,
-          "service_lat_ms": 0.0,
-          "rows_mean": 0.0,
+          "service_lat_ms": 7.8,
+          "rows_mean": 1.2,
           "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ? ORDER BY c"
         },
         {
-          "statement_type": "—",
+          "statement_type": "UPDATE",
           "count": 3343382,
           "failed": 0,
-          "service_lat_ms": 0.0,
+          "service_lat_ms": 7.4,
           "rows_mean": 0.0,
           "query": "UPDATE sbtest? SET k = k + 1 WHERE id = ?"
         },
         {
-          "statement_type": "—",
+          "statement_type": "UPDATE",
           "count": 3344624,
           "failed": 0,
-          "service_lat_ms": 0.0,
+          "service_lat_ms": 7.3,
           "rows_mean": 0.0,
           "query": "UPDATE sbtest? SET c = ? WHERE id = ?"
         },
         {
-          "statement_type": "—",
+          "statement_type": "SELECT",
           "count": 1113126,
           "failed": 0,
-          "service_lat_ms": 0.0,
-          "rows_mean": 0.0,
+          "service_lat_ms": 6.1,
+          "rows_mean": 0.1,
           "query": "SELECT DISTINCT c FROM sbtest? WHERE id BETWEEN ? AND ?"
         },
         {
-          "statement_type": "—",
+          "statement_type": "SELECT",
           "count": 3342408,
           "failed": 0,
-          "service_lat_ms": 0.0,
-          "rows_mean": 0.0,
+          "service_lat_ms": 6.0,
+          "rows_mean": 1.2,
           "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ?"
         },
         {
-          "statement_type": "—",
+          "statement_type": "DELETE",
           "count": 3344119,
           "failed": 0,
-          "service_lat_ms": 0.0,
+          "service_lat_ms": 5.3,
           "rows_mean": 0.0,
           "query": "DELETE FROM sbtest? WHERE id = ?"
         },
         {
-          "statement_type": "—",
+          "statement_type": "SELECT",
           "count": 2231506,
           "failed": 0,
-          "service_lat_ms": 0.0,
+          "service_lat_ms": 5.0,
           "rows_mean": 0.0,
           "query": "SELECT c FROM sbtest? WHERE id = ?"
         }
@@ -142,18 +136,18 @@
     "enabled": false,
     "fault_type": "",
     "chaos_mode": "noop",
-    "chaos_scenario": "",
+    "chaos_scenario": "kill-db-process",
     "rto_ms": null,
     "rto_worst_ms": null,
     "node_restart_ms": null,
     "cycle_rto_ms": [],
     "cycle_node_restart_ms": [],
-    "rpo_requests": 0,
+    "rpo_requests": 0.0,
     "rpo_data_rows": 0.0,
     "rpo_window": "",
-    "accounted_inserts": 0,
+    "accounted_inserts": 0.0,
     "verify_passed": true,
-    "verify_message": "",
+    "verify_message": "verify disabled",
     "insert_ha_verify": false
   }
 }

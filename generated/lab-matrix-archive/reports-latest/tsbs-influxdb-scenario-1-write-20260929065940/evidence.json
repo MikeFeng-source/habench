@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "exported_at": "2026-09-29T15:20:57.799646+08:00",
+  "tool": "habench",
+  "run_id": "tsbs-influxdb-scenario-1-write-20260929065940",
+  "source_ref": "generated/compare/tsbs-scenarios/tsbs-influxdb-scenario-1-write.yaml",
+  "experiment_name": "tsbs-influxdb-scenario-1-write",
+  "benchmark_scenario": "TSBS 时序写入（cpu-only）· 压力",
+  "test_kind": "stress",
+  "driver_type": "tsbs",
+  "phase": "COMPLETED",
+  "hardware": {
+    "database_name": "—",
+    "database_version": "",
+    "nodes": [],
+    "node_count": 0
+  },
+  "performance": {
+    "steady_tps": 10000.8,
+    "tps_avg": 10000.94806763285,
+    "tps_max": 10186.9,
+    "tps_min": 9795.3,
+    "tps_success_avg": null,
+    "tps_success_max": null,
+    "tpmc_avg": null,
+    "tpmc_max": null,
+    "tpmc_success_avg": null,
+    "tpmc_overall": null,
+    "failed_transactions_driver": null,
+    "failed_transactions_measurement": null,
+    "statement_latency": {
+      "statement_count": 1,
+      "top_statements": [
+        {
+          "statement_type": "OTHER",
+          "count": 6860,
+          "failed": 0,
+          "service_lat_ms": 998.1,
+          "rows_mean": 0.0,
+          "query": "write_lp"
+        }
+      ],
+      "sql_ops_avg": null,
+      "sql_ops_max": null,
+      "sql_lat_max_avg_ms": null,
+      "sql_lat_max_peak_ms": null
+    }
+  },
+  "ha": {
+    "enabled": false,
+    "fault_type": "",
+    "chaos_mode": "noop",
+    "chaos_scenario": "kill-db-process",
+    "rto_ms": null,
+    "rto_worst_ms": null,
+    "node_restart_ms": null,
+    "cycle_rto_ms": [],
+    "cycle_node_restart_ms": [],
+    "rpo_requests": 0.0,
+    "rpo_data_rows": 0.0,
+    "rpo_window": "",
+    "accounted_inserts": 0.0,
+    "verify_passed": true,
+    "verify_message": "verify disabled",
+    "insert_ha_verify": false
+  }
+}
