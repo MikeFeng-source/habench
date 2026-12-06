@@ -1,4 +1,0 @@
-database:
-  name: PostgreSQL
-  version: '16.4'
-  version_source: evidence

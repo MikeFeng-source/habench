@@ -1,4 +1,0 @@
-database:
-  name: OceanBase
-  version: OceanBase 4.5.0.0
-  version_source: evidence

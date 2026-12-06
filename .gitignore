@@ -20,10 +20,13 @@ src/main/ui/node_modules/
 src/main/ui/dist/
 
 # Run artifacts (reports/HTML/logs) — do not commit; skews Linguist stats
+# Published experiment archives live on dbench.cn, not in this engine repo.
 /generated/batch/
 /generated/reports/
 /generated/logs/
 /generated/ha-node-bundle/
+/generated/lab-matrix-archive/reports-latest/
+/generated/lab-matrix-archive/compares/
 
 # Local lab secrets / tokens (never commit)
 /config/lab.env

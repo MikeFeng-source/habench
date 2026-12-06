@@ -1,4 +1,0 @@
-database:
-  name: TiDB
-  version: TiDB-v8.5.0
-  version_source: evidence

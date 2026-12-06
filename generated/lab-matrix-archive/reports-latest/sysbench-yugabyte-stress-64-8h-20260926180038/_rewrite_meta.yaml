@@ -1,4 +1,0 @@
-database:
-  name: YugabyteDB
-  version: YugabyteDB 2026.1.0.0
-  version_source: evidence

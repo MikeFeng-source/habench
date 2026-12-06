@@ -1,20 +1,17 @@
-# Lab matrix archive（从 10.110.105.75 同步）
+# Lab matrix archive（实验室矩阵配套）
 
-本目录是 habench 正式矩阵 **A1–A7** 的本地归档（2026-09-29 A7 跑通后整理）。
+本目录只保留 **复现实验所需的配置快照**（YAML / props / batch 元数据）。
+
+**单实验报告与套件对比报告不在本仓库。** 可核验实验档案、对比页与公开报告见 **[dbench.cn](https://dbench.cn)**（`public/reports/`）。
+
+本地跑实验时的报告落盘仍走 gitignored 的 `generated/reports/`；需要归档请发布到 dbench.cn，勿提交到 habench。
 
 | 文件 / 目录 | 内容 |
 |-------------|------|
 | [A1-A7-SUMMARY.md](./A1-A7-SUMMARY.md) | 各 suite 通过/失败与 batch 指针 |
 | [DB-VERSIONS-AND-CONFIG.md](./DB-VERSIONS-AND-CONFIG.md) | 10 类库版本 + JDBC/HTTP 配置 |
 | `batches/{a3–a7}/` | `results.tsv` / `SUMMARY.txt` / `report-dirs.txt` |
-| `compares/{a3,a5,a6,a7}/` | 套件对比 `compare.md` / `html` / overlay |
-| `reports-latest/<experiment>/` | 单实验 `report.md` / `html` / `evidence.json` / TPS 图（47 份） |
-| `yaml-snapshot/` | TSBS / sysbench / tpcc 关键 YAML（Influx token 已脱敏） |
+| `yaml-snapshot/` | TSBS / sysbench / tpcc 关键 YAML（敏感字段已脱敏） |
 | `props/` | 实验室 props 副本（password 已脱敏） |
 
-权威仍在实验室：`/data/fyx/habench/generated/{batch,reports}/`。
-
-## A5 full raw (2026-12-01)
-
-A5 Sysbench stress-64-1h 七库报告已从 lab75 **整包回填**到 `reports-latest/`（含 `tps_series.json`、`host_metrics/*/metrics.csv`、驱动 SQL 与主机图）。  
-工作副本另见 gitignored 的 `generated/reports/`。拉取说明：`batches/a5/PULL-FULL-20261201.md`。
+实验室权威产物：`/data/fyx/habench/generated/{batch,reports}/`；站点权威：`dbench.cn/public/reports/`。

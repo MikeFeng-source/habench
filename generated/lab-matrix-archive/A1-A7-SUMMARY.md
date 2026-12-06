@@ -10,13 +10,13 @@
 |-------|------|------|------------|------|---------|
 | **A1** | TPC-C wh10 · 1h | PG / MySQL | 无独立 `a-a1-*` batch；见下方 wh10 报告 | 有历史报告（2026-08） | — |
 | **A2** | TPC-C wh10 · 1h | 7 库 | 无独立 `a-a2-*` batch；wh10 报告散落 | 7 库均有历史报告 | — |
-| **A3** | TPC-C wh50+wh100 · 1h | PG / MySQL / TiDB | `a-a3-resume-20260923-065729` | **6/6 OK** | `compares/a3/` |
+| **A3** | TPC-C wh50+wh100 · 1h | PG / MySQL / TiDB | `a-a3-resume-20260923-065729` | **6/6 OK** | [dbench.cn](https://dbench.cn) |
 | **A4** | TPC-C wh100 · 1h | 7 库 | `a-a4-20260924-002931` | **4 OK / 1 FAIL**（OB）；CRDB/YB 未跑 | 无完整 compare |
-| **A5** | sysbench stress · 64 线程 · 1h | 7 库 | `a-a5-20260924-074136` | **7/7 OK** | `compares/a5/` |
-| **A6** | sysbench stress · 64 线程 · 8h | 7 库 | `a-a6-20260924-162002` | **7/7 OK** | `compares/a6/` |
-| **A7** | TSBS scenario 1–2 · 写+读 | 4 时序库 × 4 = 16 | `a-a7-20260929-021545` | **16/16 OK** | `compares/a7/` |
+| **A5** | sysbench stress · 64 线程 · 1h | 7 库 | `a-a5-20260924-074136` | **7/7 OK** | [dbench.cn](https://dbench.cn) |
+| **A6** | sysbench stress · 64 线程 · 8h | 7 库 | `a-a6-20260924-162002` | **7/7 OK** | [dbench.cn](https://dbench.cn) |
+| **A7** | TSBS scenario 1–2 · 写+读 | 4 时序库 × 4 = 16 | `a-a7-20260929-021545` | **16/16 OK** | [dbench.cn](https://dbench.cn) |
 
-本地已同步：`batches/{a3–a7}/`、`compares/{a3,a5,a6,a7}/`；单实验 `report.md` 等见 `reports-latest/`（若拉取完成）。
+本仓库仅保留 `batches/{a3–a7}/` 与 YAML/props 快照；单实验报告与套件对比见 **dbench.cn**（`public/reports/`），勿再写入 `reports-latest/` / `compares/`。
 
 ---
 
