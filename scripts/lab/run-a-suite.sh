@@ -23,10 +23,14 @@
 #   ./scripts/lab/run-a-suite.sh --suite a4 --resume generated/batch/a-a4-20260924-002931
 #   ./scripts/lab/run-a-suite.sh --suite a2 --preflight --require-report-gate --require-complete
 #
-# Resource tips (DB hosts / lab-start):
-#   A1: HAB_CGROUP_PROFILE=small-4c16g
-#   A2/A3/A5/A6/A7: HAB_CGROUP_PROFILE=medium-8c32g
-#   A4: HAB_CGROUP_PROFILE=large-16c64g
+# Resource caps:
+#   A1–A6 are applied by run-a-matrix-all.sh / run-bench-flow.sh
+#     A1 small-4c16g; A2/A3/A5/A6 medium-8c32g; A4 large-16c64g
+#   A7 and a7s34 set HAB_CGROUP_PROFILE=medium-8c32g when it is unset
+#
+# Round isolation (default on): before each job, stop every other lab database
+# and start this job's database so host memory is not shared across products.
+#   --no-isolate or HAB_ISOLATE_DB=0 keeps co-resident databases running.
 #
 # Flow gates (align docs/database-bench.excalidraw + single-run-automation-flow):
 #   --preflight              run check-bench-preflight.sh --base before jobs
@@ -40,6 +44,9 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+# shellcheck source=lib/lab-env.sh
+. "${ROOT}/scripts/lab/lib/lab-env.sh"
+hab_load_lab_env
 # shellcheck source=lib/bench-flow-common.sh
 . "${ROOT}/scripts/lab/lib/bench-flow-common.sh"
 export HAB_FLOW_ROOT="${ROOT}"
@@ -60,9 +67,13 @@ DO_PREFLIGHT="${HAB_BENCH_PREFLIGHT:-0}"
 REQUIRE_REPORT_GATE="${HAB_REQUIRE_REPORT_GATE:-0}"
 REQUIRE_COMPLETE="${HAB_REQUIRE_COMPLETE:-0}"
 PREFLIGHT_PROFILE="${HAB_CGROUP_PROFILE:-}"
+case "${HAB_ISOLATE_DB:-1}" in
+  0|false|FALSE|no|NO) ISOLATE_DB=0 ;;
+  *) ISOLATE_DB=1 ;;
+esac
 
 usage() {
-  sed -n '2,42p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,43p' "$0" | sed 's/^# \{0,1\}//'
   exit 0
 }
 
@@ -82,6 +93,7 @@ while [[ $# -gt 0 ]]; do
     --preflight) DO_PREFLIGHT=1; shift ;;
     --require-report-gate) REQUIRE_REPORT_GATE=1; shift ;;
     --require-complete) REQUIRE_COMPLETE=1; shift ;;
+    --no-isolate) ISOLATE_DB=0; shift ;;
     --resume)
       RESUME_BATCH="${2:-}"
       [[ -n "${RESUME_BATCH}" ]] || { echo "ERROR: --resume needs batch dir" >&2; exit 2; }
@@ -99,6 +111,35 @@ case "${CONTINUE_ON_ERROR}" in
   0|false|FALSE|no|NO) CONTINUE_ON_ERROR=0 ;;
   *) CONTINUE_ON_ERROR=1 ;;
 esac
+
+# A7 plan cap. A1–A6 keep whatever the caller exported (matrix / bench-flow).
+case "${SUITE}" in
+  a7|a7s34)
+    if [[ -z "${HAB_CGROUP_PROFILE:-}" ]]; then
+      HAB_CGROUP_PROFILE="$(hab_suite_cgroup_profile "${SUITE}")"
+      export HAB_CGROUP_PROFILE
+    fi
+    ;;
+esac
+PREFLIGHT_PROFILE="${HAB_CGROUP_PROFILE:-}"
+
+# Map an experiment yaml basename to the lab database id used by isolate-round-db.sh.
+job_db_id() {
+  local name="$1"
+  case "$name" in
+    *postgresql*) printf '%s\n' postgresql ;;
+    *influx*) printf '%s\n' influxdb ;;
+    *mysql*) printf '%s\n' mysql ;;
+    *tidb*) printf '%s\n' tidb ;;
+    *kaiwudb*) printf '%s\n' kaiwudb ;;
+    *oceanbase*) printf '%s\n' oceanbase ;;
+    *cockroach*) printf '%s\n' cockroachdb ;;
+    *yugabyte*) printf '%s\n' yugabyte ;;
+    *tdengine*) printf '%s\n' tdengine ;;
+    *iotdb*) printf '%s\n' iotdb ;;
+    *) printf '\n' ;;
+  esac
+}
 
 # JOBS entries: label|rel_dir_under_generated/compare|yaml_basename_without_.yaml
 load_jobs() {
@@ -381,6 +422,28 @@ run_one() {
   touch "${marker}"
   sleep 1
 
+  if [[ "${ISOLATE_DB}" == "1" ]]; then
+    local dbid iso_rc=0
+    dbid="$(job_db_id "${name}")"
+    if [[ -z "${dbid}" ]]; then
+      log "ERROR: cannot map ${name} to a database id for isolation"
+      echo "${label}|${name}|FAIL|rc=2|" >>"${BATCH_DIR}/results.tsv"
+      return 2
+    fi
+    log "isolate round db=${dbid} (stop other databases)"
+    if [[ "${DRY_RUN}" -eq 1 ]]; then
+      bash "${ROOT}/scripts/lab/isolate-round-db.sh" --db "${dbid}" --dry-run
+    else
+      bash "${ROOT}/scripts/lab/isolate-round-db.sh" --db "${dbid}"
+    fi
+    iso_rc=$?
+    if [[ "${iso_rc}" -ne 0 ]]; then
+      log "ERROR: isolate ${dbid} failed (rc=${iso_rc})"
+      echo "${label}|${name}|FAIL|rc=${iso_rc}|" >>"${BATCH_DIR}/results.tsv"
+      return "${iso_rc}"
+    fi
+  fi
+
   if [[ "${DRY_RUN}" -eq 1 ]]; then
     log "DRY-RUN: would run ${yaml}"
     echo "${label}|${name}|DRY|rc=0|" >>"${BATCH_DIR}/results.tsv"
@@ -541,6 +604,7 @@ run_suite_once() {
   : >"${BATCH_DIR}/results.tsv"
 
   log "---- suite ${suite_name}: ${#JOBS[@]} jobs → ${BATCH_DIR} ----"
+  log "cgroup_profile=${HAB_CGROUP_PROFILE:-<unset>}"
   log "continue_on_error=${CONTINUE_ON_ERROR} resume_batch=${RESUME_BATCH:--} preflight=${DO_PREFLIGHT} report_gate=${REQUIRE_REPORT_GATE} require_complete=${REQUIRE_COMPLETE}"
   preflight_jobs
 

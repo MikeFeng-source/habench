@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Block commits that stage lab secrets / credential files.
+# Install: ./scripts/git-hooks/install.sh
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel 2>/dev/null || true)"
+if [[ -z "${ROOT}" ]]; then
+  echo "pre-commit: not a git repo" >&2
+  exit 1
+fi
+
+CHECK="${ROOT}/scripts/ci/check_no_secrets.py"
+if [[ ! -f "${CHECK}" ]]; then
+  echo "pre-commit: missing ${CHECK}" >&2
+  exit 1
+fi
+
+exec python3 "${CHECK}"

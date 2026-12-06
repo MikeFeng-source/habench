@@ -16,6 +16,7 @@
 
 package com.github.habench.bench.tsbs.load;
 
+import com.github.habench.bench.tsbs.ShigSchema;
 import com.github.habench.bench.tsbs.TsbsFormat;
 import com.github.habench.bench.tsbs.TsbsLoopTimeShift;
 import com.github.habench.bench.tsbs.model.TsbsLine;
@@ -38,6 +39,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
@@ -60,11 +62,11 @@ public final class IotdbLoader implements TsbsLoader {
     long lastReportRows = 0;
     int batchSize = Math.max(1, cfg.getBatchSize());
     String useDb = "USE " + cfg.getDbName();
-    String metricCols = metricColumnList(cfg.getColumns());
     String tagCols = "hostname,region,datacenter,rack,os,arch,team,service,"
         + "service_version,service_environment";
-    String insertPrefix = "INSERT INTO " + TABLE + "(time," + metricCols + ',' + tagCols
-        + ") VALUES ";
+    String cpuPrefix = "INSERT INTO " + TABLE + "(time," + metricColumnList(cfg.getColumns())
+        + ',' + tagCols + ") VALUES ";
+    boolean shig = ShigSchema.isShig(cfg.getUseCase());
 
     try (TsbsJdbcWritePool writers = new TsbsJdbcWritePool(cfg, jdbc, stop, useDb)) {
       Map<String, String> tagsByDevice = new HashMap<String, String>();
@@ -74,7 +76,7 @@ public final class IotdbLoader implements TsbsLoader {
         if (loopPass > 0) {
           log.info("TSBS IoTDB loopData pass={} timeShiftMs={}", loopPass, timeShiftMs);
         }
-        List<String> pendingValues = new ArrayList<String>(batchSize);
+        Map<String, List<String>> pendingByTable = new LinkedHashMap<String, List<String>>();
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(
             new FileInputStream(dataFile), StandardCharsets.UTF_8))) {
           String line;
@@ -95,12 +97,23 @@ public final class IotdbLoader implements TsbsLoader {
               }
               String payload = TsbsLoopTimeShift.shiftLeadingEpochMs(
                   parsed.getSqlPayload(), timeShiftMs);
+              String table = ShigSchema.tableForDevice(parsed.getDevice());
+              if (!shig || ShigSchema.columns(table) == null) {
+                table = TABLE;
+              }
+              List<String> pendingValues = pendingByTable.get(table);
+              if (pendingValues == null) {
+                pendingValues = new ArrayList<String>(batchSize);
+                pendingByTable.put(table, pendingValues);
+              }
               pendingValues.add(buildValueTuple(payload, tags));
               metricsLoaded.addAndGet(Math.max(0, parsed.getFieldCount() - 1));
               long rows = rowsLoaded.incrementAndGet();
               if (pendingValues.size() >= batchSize) {
-                submitValues(writers, insertPrefix, pendingValues);
-                pendingValues = new ArrayList<String>(batchSize);
+                String prefix = shig && ShigSchema.columns(table) != null
+                    ? shigInsertPrefix(table, tagCols) : cpuPrefix;
+                submitValues(writers, prefix, pendingValues);
+                pendingByTable.put(table, new ArrayList<String>(batchSize));
               }
               long now = System.currentTimeMillis();
               if (now - lastReport >= cfg.getReportingPeriodSec() * 1000L) {
@@ -112,8 +125,15 @@ public final class IotdbLoader implements TsbsLoader {
             }
           }
         }
-        if (!pendingValues.isEmpty() && stop.running()) {
-          submitValues(writers, insertPrefix, pendingValues);
+        if (stop.running()) {
+          for (Map.Entry<String, List<String>> entry : pendingByTable.entrySet()) {
+            if (entry.getValue().isEmpty()) {
+              continue;
+            }
+            String prefix = shig && ShigSchema.columns(entry.getKey()) != null
+                ? shigInsertPrefix(entry.getKey(), tagCols) : cpuPrefix;
+            submitValues(writers, prefix, entry.getValue());
+          }
         }
         loopPass++;
       } while (cfg.isLoopData() && stop.running());
@@ -172,6 +192,16 @@ public final class IotdbLoader implements TsbsLoader {
     try (Connection conn = jdbc.openConnection(); Statement stmt = conn.createStatement()) {
       execIgnoreExists(stmt, "CREATE DATABASE IF NOT EXISTS " + db);
       exec(stmt, "USE " + db);
+      if (ShigSchema.isShig(cfg.getUseCase())) {
+        for (String table : ShigSchema.TABLES) {
+          execIgnoreExists(stmt, "CREATE TABLE IF NOT EXISTS " + table + " ("
+              + "hostname STRING TAG, region STRING TAG, datacenter STRING TAG, "
+              + "rack STRING TAG, os STRING TAG, arch STRING TAG, team STRING TAG, "
+              + "service STRING TAG, service_version STRING TAG, service_environment STRING TAG, "
+              + ShigSchema.iotdbFieldDefs(table) + ")");
+        }
+        return;
+      }
       StringBuilder fieldDefs = new StringBuilder();
       fieldDefs.append("hostname STRING TAG, region STRING TAG, datacenter STRING TAG, "
           + "rack STRING TAG, os STRING TAG, arch STRING TAG, team STRING TAG, "
@@ -186,6 +216,11 @@ public final class IotdbLoader implements TsbsLoader {
       }
       execIgnoreExists(stmt, "CREATE TABLE IF NOT EXISTS " + TABLE + " (" + fieldDefs + ")");
     }
+  }
+
+  private static String shigInsertPrefix(String table, String tagCols) {
+    return "INSERT INTO " + table + "(time," + ShigSchema.columnList(table) + ',' + tagCols
+        + ") VALUES ";
   }
 
   private static String metricColumnList(int columns) {

@@ -89,6 +89,15 @@ public class JMeterLoadDriver implements LoadDriver, HaQuiesceable {
     if (!seed.isDirectory()) {
       throw new IllegalStateException("seedConfPath not found: " + seed.getAbsolutePath());
     }
+    if (JMeterScenes.SHIG.equals(scene)) {
+      String db = ctx.getExperiment().getDatabaseId();
+      if (db != null && !db.trim().isEmpty() && !"kaiwudb".equalsIgnoreCase(db.trim())) {
+        throw new IllegalStateException(
+            "JMeter shig plan.jmx is KaiwuDB-only. For " + db.trim()
+                + " set driver.type=tsbs and tsbs.useCase=shig"
+                + " (tables cnc, electmeter, tighten).");
+      }
+    }
     requireJar(libDir, "kaiwudb-svt-sampler-1.2.0-SNAPSHOT.jar");
     requireJar(libDir, "kaiwudb-jdbc-2.1.0.jar");
     if (JMeterScenes.SGCC.equals(scene)) {

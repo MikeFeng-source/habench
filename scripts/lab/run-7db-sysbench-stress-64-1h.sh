@@ -15,6 +15,9 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+# shellcheck source=lib/bench-flow-common.sh
+. "${ROOT}/scripts/lab/lib/bench-flow-common.sh"
+export HAB_FLOW_ROOT="${ROOT}"
 PROFILE_DIR="${PROFILE_DIR:-${ROOT}/generated/compare/sysbench-stress}"
 RUN_DIR="${RUN_DIR:-${ROOT}/target/run}"
 REPORTS_DIR="${REPORTS_DIR:-${ROOT}/generated/reports}"
@@ -236,6 +239,12 @@ run_one() {
   log "==== BEGIN ${label} (${name}) ===="
   touch "${marker}"
   sleep 1
+
+  if ! hab_isolate_round "${name}" "${DRY_RUN}"; then
+    log "ERROR: isolate failed for ${name}"
+    echo "${label}|${name}|FAIL|rc=1|" >>"${BATCH_DIR}/results.tsv"
+    return 1
+  fi
 
   if [[ "${DRY_RUN}" -eq 1 ]]; then
     log "DRY-RUN: would run ${yaml}"

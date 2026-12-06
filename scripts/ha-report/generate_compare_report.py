@@ -410,6 +410,7 @@ def load_host_resource(dir_path: Path, text: str) -> Dict[str, Any]:
         "hosts": 0,
         "hw_rows": [],
         "has_metrics": False,
+        "limit_relative": False,
         "disk_devices": [],
         "disk_io_unreliable": False,
         "disk_io_note": "",
@@ -505,8 +506,18 @@ def load_host_resource(dir_path: Path, text: str) -> Dict[str, Any]:
                 reader = csvmod.DictReader(f)
                 for row in reader:
                     try:
-                        cpu_all.append(float(row.get("cpu_util") or 0))
-                        mem_all.append(float(row.get("mem_used_pct") or 0))
+                        cpu_raw = row.get("cg_cpu_util")
+                        if cpu_raw is None or str(cpu_raw).strip() == "":
+                            cpu_raw = row.get("cpu_util")
+                        else:
+                            out["limit_relative"] = True
+                        mem_raw = row.get("cg_mem_pct")
+                        if mem_raw is None or str(mem_raw).strip() == "":
+                            mem_raw = row.get("mem_used_pct")
+                        else:
+                            out["limit_relative"] = True
+                        cpu_all.append(float(cpu_raw or 0))
+                        mem_all.append(float(mem_raw or 0))
                         r_all.append(float(row.get("disk_read_bps") or 0))
                         w_all.append(float(row.get("disk_write_bps") or 0))
                     except ValueError:
@@ -575,11 +586,15 @@ def merge_evidence_into_report(report: Dict[str, Any], evidence: Optional[dict])
     hw = evidence.get("hardware") or {}
     if perf.get("tps_success_avg") is not None:
         report["tps_avg"] = perf.get("tps_success_avg")
-    elif perf.get("tps_avg") is not None:
+        report["tps_success_locked"] = True
+        report["primary_tps"] = perf.get("tps_success_avg")
+    elif perf.get("tps_avg") is not None and not report.get("tps_success_locked"):
         report["tps_avg"] = perf.get("tps_avg")
+        report["primary_tps"] = perf.get("tps_avg")
     if perf.get("tps_success_max") is not None:
         report["tps_max"] = perf.get("tps_success_max")
-    elif perf.get("tps_max") is not None:
+        report["tps_success_locked"] = True
+    elif perf.get("tps_max") is not None and not report.get("tps_success_locked"):
         report["tps_max"] = perf.get("tps_max")
     if perf.get("tpmc_success_avg") is not None:
         report["tpmc_avg"] = perf.get("tpmc_success_avg")
@@ -756,8 +771,6 @@ def load_report(dir_path: Path, label: str) -> Dict[str, Any]:
         avg_tps = window.get("avg")
     if peak_tps is None:
         peak_tps = window.get("max")
-    # stress reports: prefer window avg/peak as primary numbers
-    primary_tps = avg_tps if avg_tps is not None else steady
 
     rto = md_cell(text, "业务 RTO（最差）") or "—"
     phase = md_meta(text, "阶段") or "—"
@@ -793,6 +806,46 @@ def load_report(dir_path: Path, label: str) -> Dict[str, Any]:
         except (TypeError, ValueError, json.JSONDecodeError) as e:
             print(f"warn: bad tps_series.json in {dir_path}: {e}", file=sys.stderr)
 
+    # Series/stats beat forged Markdown cells — but never overwrite TPC-C「仅成功」.
+    # Raw tps_series is often the driver window (may include failures).
+    success_locked = tps_success_avg is not None
+    series_vals = [v for _, v in series if v is not None and float(v) > 0]
+    stats_doc = None
+    stats_path = dir_path / "tps_stats.json"
+    if stats_path.is_file():
+        try:
+            stats_doc = json.loads(stats_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError, TypeError, ValueError) as e:
+            print(f"warn: bad tps_stats.json in {dir_path}: {e}", file=sys.stderr)
+            stats_doc = None
+    series_avg = series_peak = series_min = None
+    series_n = None
+    if series_vals:
+        series_avg = float(sum(series_vals) / len(series_vals))
+        series_peak = float(max(series_vals))
+        series_min = float(min(series_vals))
+        series_n = len(series)
+    if success_locked:
+        # Keep success avg/peak; series extrema stay secondary for charts/debug.
+        if series_min is None and isinstance(stats_doc, dict) and stats_doc.get("min") is not None:
+            series_min = float(stats_doc["min"])
+        if series_n is None and isinstance(stats_doc, dict) and stats_doc.get("n") is not None:
+            series_n = int(float(stats_doc["n"]))
+    elif series_vals:
+        avg_tps = series_avg
+        peak_tps = series_peak
+    elif isinstance(stats_doc, dict) and stats_doc.get("avg") is not None \
+            and stats_doc.get("max") is not None and stats_doc.get("min") is not None:
+        avg_tps = float(stats_doc["avg"])
+        peak_tps = float(stats_doc["max"])
+        series_min = float(stats_doc["min"])
+        series_n = int(float(stats_doc["n"])) if stats_doc.get("n") is not None else None
+    else:
+        series_min = window.get("min")
+        series_n = window.get("n")
+
+    primary_tps = avg_tps if avg_tps is not None else steady
+
     png = None
     for name in ("tps.png", "report_tps.png"):
         cand = dir_path / name
@@ -818,10 +871,13 @@ def load_report(dir_path: Path, label: str) -> Dict[str, Any]:
         "conclusion": conclusion,
         "steady_tps": steady,
         "tps_avg": avg_tps if avg_tps is not None else window.get("avg"),
-        "tps_min": window.get("min"),
+        "tps_min": series_min,
         "tps_max": peak_tps if peak_tps is not None else window.get("max"),
         "primary_tps": primary_tps,
-        "tps_n": window.get("n"),
+        "tps_success_locked": success_locked,
+        "tps_series_avg": series_avg,
+        "tps_series_max": series_peak,
+        "tps_n": series_n,
         "tpmc_avg": avg_tpmc,
         "tpmc_max": peak_tpmc,
         "tpmc_snap": snap_tpmc,
@@ -1207,6 +1263,8 @@ def build_markdown(reports: List[Dict[str, Any]], overlay_rel: Optional[str]) ->
     parts.append("")
     parts.append(
         "CPU/内存/磁盘 IO 来自各单库 `host_metrics/*/metrics.csv`（跨主机样本合并后的 avg/max）。"
+        "含 `cg_cpu_util` / `cg_mem_pct` 时，CPU 与内存的 100% 分别是该节点 cgroup `cpu.max` 与 `memory.max`；"
+        "没有这两列时仍是整机 `/proc`。"
     )
     if bad_disk_labels:
         parts.append(
@@ -1485,7 +1543,8 @@ def build_html(
                 f"{html.escape(str(r['label']))}（{html.escape(str(hr.get('disk_io_note') or '采错盘'))}）"
             )
     host_meta = (
-        "<p class=\"meta\">来自各单库 host_metrics/*/metrics.csv（跨主机样本合并）。</p>"
+        "<p class=\"meta\">来自各单库 host_metrics/*/metrics.csv（跨主机样本合并）。"
+        "含 cg_cpu_util / cg_mem_pct 时，CPU 与内存的 100% 分别是该节点 cgroup cpu.max 与 memory.max。</p>"
     )
     if bad_disk_html:
         host_meta += (

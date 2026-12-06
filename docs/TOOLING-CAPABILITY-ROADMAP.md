@@ -26,6 +26,8 @@
 
 **硬约束提醒（不变）：** HA=仅分布式；TSBS=仅时序库；RPO 会计≠Jepsen；磁盘压缩对比≠HA 磁盘延迟故障。
 
+**报告数值诚实（已落地）：** `tps_series` 权威；禁止用 avg 填 peak；离线/对比报告拒不完整 `tps_stats`；`hab_report_l2_lite` 做 series↔stats 对齐（rel_tol 0.5%，有 series 必须有 stats）；对比表「仅成功」不被 raw series 覆盖；报告目录强制打包 `experiment.yaml`；formal 矩阵默认 `HABENCH_REPORT_FAIL_ON_ERROR=1`；skill 脚本 symlink 到 `scripts/ha-report/`（`check_skill_sync.sh`）；回归见 `scripts/ha-report/test_tps_stats_integrity.py`。
+
 **产品战略对齐（2026-11-26）：** 站点总纲  
 [`dbench.cn/docs/product-strategy.md`](../../dbench.cn/docs/product-strategy.md)  
 要求规划时整体优先：证据同批导出、HA·RTO·RPO（L1）产品化、**Jepsen（L2）单独立项**（本文件 P3，禁止与 RPO 混称、禁止塞进 JDBC 发压主路径）。A8/A9 与故障类型补齐服务战略 E3。
@@ -48,7 +50,7 @@ habench 已是一套可用的 **关系型/NewSQL 性能 + 稳定性 + HA（Chaos
 1. **自定义 JMeter** 业务场景（无 LoadDriver / 编排接入）
 2. **事务/一致性正确性（Jepsen 类）**（当前「一致性」= 行数/插入会计 RPO，非线性一致性/隔离级别验证）
 3. **InfluxDB、IoTDB** 时序目标（无 Loader，亦无启停手册；IoTDB 另缺分布式 HA）
-4. **重工时序场景**（仅有 TSBS `cpu-only`）
+4. **重工时序查询与 JMeter 跨库**（写入已有 TSBS `useCase=shig`：cnc/electmeter/tighten；JMeter plan 仍仅 KaiwuDB）
 5. **openGauss** 实验室交付（配置生成有 preset，缺 props/**安装启停文档**/对比报告；单机 → 无 HA 要求）
 6. 分布式库故障模型中 **磁盘延迟、节点断电** 自动化弱于节点进程/网络类
 7. 运维命令集对计划 11 库尚未**全量对齐**（见 §3.6）；**TDengine 分布式 HA** 仍薄
@@ -190,7 +192,7 @@ ChaosBlade 内置场景 ID（`ChaosScenarioCatalog`）：`kill-db-process`、`ki
 
 - **计划 TSBS 目标库：** KaiwuDB、TDengine、InfluxDB（待建）、IoTDB（待建）
 - 实现现状：`kaiwudb2.0`（及旧版本）、`TDengine`；另有 `postgresql` loader — **保留实现，但不作为时序竞品对比口径**
-- use-case：以 **cpu-only** 为主；**重工场景**尚未建设
+- use-case：**cpu-only**（正式 A7）与 **shig**（重工写入：cnc / electmeter / tighten，四库）；shig 暂不跑内置 cpu 查询族
 - 纯关系库（TiDB/OB/YB/CRDB/PG/MySQL/openGauss）：**不做 TSBS 正式矩阵**（G6 不再列为缺口）
 
 ### 3.6 数据库运维命令收录（安装 / 启停）
@@ -230,7 +232,7 @@ ChaosBlade 内置场景 ID（`ChaosScenarioCatalog`）：`kill-db-process`、`ki
 | G1 | 无 JMeter 接入 | 自定义关系业务场景 | 无法覆盖客户真实 JDBC/HTTP 脚本 |
 | G2 | 无 Jepsen/事务正确性 | 事务测试；部分「一致性」期望 | 无法宣称串行化/线性一致性结论 |
 | G3 | 无 InfluxDB / IoTDB | 时序矩阵 | 缺 Loader + 启停；IoTDB 另缺分布式 HA |
-| G4 | 无重工时序场景 | 时序业务真实性 | 仅限时序库产品 |
+| G4 | 重工查询 / 非 Kaiwu JMeter 仍薄 | 时序业务真实性 | 写入四库 `useCase=shig` 已可用 |
 | G5 | openGauss 仅有 preset | 关系性能/稳定/启停 | 单机 → **不要求 HA** |
 | G6 | （已取消） | — | 纯关系库不做 TSBS，不再追 MySQL-wire TSBS |
 | G7 | disk / power-off 自动化弱 | **分布式** HA 覆盖面 | 勿与单机中断测试混淆 |
@@ -269,14 +271,14 @@ ChaosBlade 内置场景 ID（`ChaosScenarioCatalog`）：`kill-db-process`、`ki
 | P1-2 | **InfluxDB：Loader + 安装启停章节** | `lab-db-ops-runbook` 收录安装/start/stop/restart；写入吞吐进入 `tsbs-write` 对比 |
 | P1-3 | **IoTDB：Loader + 安装启停 + HA 骨架** | Loader + runbook；分布式 inject/recover 最小可跑 |
 | P1-4 | **TDengine HA 最小闭环** | inject/recover + 1 次业务 RTO；与 runbook 对齐 |
-| P1-5 | **TSBS use-case 扩展**（仅时序库） | cpu-only 外增 1 个 use-case；对比仅含时序产品 |
+| P1-5 | **TSBS use-case 扩展**（仅时序库） | **已落地** `tsbs.useCase=shig`（四库写入 cnc/electmeter/tighten）；查询族仍待 |
 | P1-6 | **磁盘压缩对比 v1** | 按 `data_paths_hint` 采集占用；关系/时序两套 compare；报告含算法与路径；勿与 HA disk 故障混淆 | 至少 3 关系库 + 2 时序库样例报告 |
 
 ### 5.3 P2 — 重工场景与 HA 深度（建议 6–12 周，可与 P1 部分并行）
 
 | 项 | 内容 | 验收标准 |
 |----|------|----------|
-| P2-1 | **重工时序场景 v1** | 仅挂时序库（KaiwuDB + ≥1 竞品时序）；领域 schema/写入/查询 | 场景文档 + 性能报告模板 |
+| P2-1 | **重工时序场景 v1** | 写入：四库 `useCase=shig` 已可用；深化：领域查询、JMeter 非 Kaiwu 路径、对账按三表 | 场景文档 + 性能报告模板 |
 | P2-2 | **disk 故障一等公民**（分布式 HA） | ChaosScenarioCatalog + YAML + 盘符约定 | 与 taxonomy `disk` 对齐 |
 | P2-3 | **power-off 流水线**（分布式 HA） | IPMI/BMC 或受控 reboot；RTO 拆分上电 vs 业务恢复 | 报告字段固定 |
 | P2-4 | **分布式 HA × 会计一致性矩阵** | 多分布式库 × 多故障；时序侧用 TSBS write，关系侧用 insert-only | 可重复 compare 报告 |

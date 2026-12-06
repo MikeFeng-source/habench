@@ -41,6 +41,12 @@ run_one() {
   local yaml="${PROFILE_DIR}/tsbs-${db}-scenario-${SCENARIO}-${MODE}.yaml"
   [[ -f "${yaml}" ]] || { echo "ERROR: missing ${yaml}" >&2; exit 1; }
   echo "==== TSBS scenario ${SCENARIO} ${MODE} ${db} ===="
+  case "${HAB_ISOLATE_DB:-1}" in
+    0|false|FALSE|no|NO) ;;
+    *)
+      bash "${ROOT}/scripts/lab/isolate-round-db.sh" --db "${db}"
+      ;;
+  esac
   ( cd "${RUN_DIR}" && ./runExperiment.sh "${yaml}" )
 }
 

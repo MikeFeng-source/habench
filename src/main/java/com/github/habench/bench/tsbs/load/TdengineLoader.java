@@ -16,6 +16,7 @@
 
 package com.github.habench.bench.tsbs.load;
 
+import com.github.habench.bench.tsbs.ShigSchema;
 import com.github.habench.bench.tsbs.TsbsFormat;
 import com.github.habench.bench.tsbs.TsbsLoopTimeShift;
 import com.github.habench.bench.tsbs.model.TsbsLine;
@@ -57,7 +58,7 @@ public final class TdengineLoader implements TsbsLoader {
       throws Exception {
     if (cfg.getColumns() != 10) {
       throw new IllegalArgumentException(
-          "TDengine TSBS load currently supports columns=10 (cpu-only); got: " + cfg.getColumns());
+          "TDengine TSBS load currently supports columns=10; got: " + cfg.getColumns());
     }
     if (cfg.isDoCreateDb()) {
       createSchema(cfg, jdbc);
@@ -187,6 +188,26 @@ public final class TdengineLoader implements TsbsLoader {
           "CREATE DATABASE IF NOT EXISTS " + db + " KEEP 36500 PRECISION 'ms'");
       execIgnoreError(stmt, "ALTER DATABASE " + db + " KEEP 36500");
       exec(stmt, "USE " + db);
+      if (ShigSchema.isShig(cfg.getUseCase())) {
+        for (String table : ShigSchema.TABLES) {
+          execIgnoreExists(stmt,
+              "CREATE STABLE IF NOT EXISTS " + table + " ("
+                  + "ts TIMESTAMP," + ShigSchema.tdengineColumnDefs(table)
+                  + ") TAGS ("
+                  + "hostname BINARY(30),"
+                  + "region BINARY(30),"
+                  + "datacenter BINARY(30),"
+                  + "rack BINARY(30),"
+                  + "os BINARY(30),"
+                  + "arch BINARY(30),"
+                  + "team BINARY(30),"
+                  + "service BINARY(30),"
+                  + "service_version BINARY(30),"
+                  + "service_environment BINARY(30)"
+                  + ")");
+        }
+        return;
+      }
       execIgnoreExists(stmt,
           "CREATE STABLE IF NOT EXISTS " + SUPER_TABLE + " ("
               + "ts TIMESTAMP,"
@@ -227,8 +248,12 @@ public final class TdengineLoader implements TsbsLoader {
       return;
     }
     for (TsbsLine row : batch) {
+      String stable = ShigSchema.tableForDevice(row.getDevice());
+      if (ShigSchema.columns(stable) == null) {
+        stable = SUPER_TABLE;
+      }
       String sql = "CREATE TABLE IF NOT EXISTS " + row.getDevice()
-          + " USING " + SUPER_TABLE
+          + " USING " + stable
           + " (" + TAG_COLUMNS + ") TAGS " + row.getSqlPayload();
       try {
         exec(cfg, jdbc, sql);

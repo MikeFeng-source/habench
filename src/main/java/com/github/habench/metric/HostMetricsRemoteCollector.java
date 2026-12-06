@@ -159,12 +159,14 @@ public final class HostMetricsRemoteCollector {
       String remoteOut = remoteOutDir(expId, ep.getTargetHost());
       runSsh(ep, "mkdir -p " + shellQuote(REMOTE_BASE));
       scpTo(ep, localScript, REMOTE_SCRIPT);
+      String cgroupDb = inferCgroupDb(run.getConfig());
       String startCmd = "chmod +x " + shellQuote(REMOTE_SCRIPT)
           + " && mkdir -p " + shellQuote(remoteOut)
           + " && " + shellQuote(REMOTE_SCRIPT)
           + " start --out " + shellQuote(remoteOut)
           + " --interval " + intervalSec
           + (pathsCsv.isEmpty() ? "" : " --paths " + shellQuote(pathsCsv))
+          + (cgroupDb.isEmpty() ? "" : " --cgroup-db " + shellQuote(cgroupDb))
           + " --experiment-id " + shellQuote(expId);
       ChaosSshExecutor.Captured cap = runSsh(ep, startCmd);
       if (cap.exitCode != 0) {
@@ -294,6 +296,52 @@ public final class HostMetricsRemoteCollector {
     Files.writeString(outJson.toPath(), GSON.toJson(aggregate) + "\n", StandardCharsets.UTF_8);
     log.info("Host metrics fetched to {} (datadir_size={})",
         localOutDir.getAbsolutePath(), outJson.getAbsolutePath());
+  }
+
+  /**
+   * Cgroup leaf id for host-metrics sampling. Prefers {@code experiment.databaseId},
+   * then a token in the experiment name (postgresql, tidb, …).
+   */
+  static String inferCgroupDb(ExperimentConfig cfg) {
+    if (cfg == null) {
+      return "";
+    }
+    String id = cfg.getDatabaseId();
+    if (id != null && !id.trim().isEmpty()) {
+      return id.trim().toLowerCase();
+    }
+    String name = cfg.getName() == null ? "" : cfg.getName().toLowerCase();
+    if (name.contains("postgresql")) {
+      return "postgresql";
+    }
+    if (name.contains("influx")) {
+      return "influxdb";
+    }
+    if (name.contains("mysql")) {
+      return "mysql";
+    }
+    if (name.contains("tidb")) {
+      return "tidb";
+    }
+    if (name.contains("kaiwudb")) {
+      return "kaiwudb";
+    }
+    if (name.contains("oceanbase")) {
+      return "oceanbase";
+    }
+    if (name.contains("cockroach")) {
+      return "cockroachdb";
+    }
+    if (name.contains("yugabyte")) {
+      return "yugabyte";
+    }
+    if (name.contains("tdengine")) {
+      return "tdengine";
+    }
+    if (name.contains("iotdb")) {
+      return "iotdb";
+    }
+    return "";
   }
 
   /** Integrate disk read/write bytes from metrics.csv; returns [read, write]. */

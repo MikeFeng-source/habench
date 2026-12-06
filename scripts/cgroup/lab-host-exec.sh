@@ -27,7 +27,11 @@ is_local_lab_host() {
 lab_ssh() {
   local host="$1"
   shift
-  ssh -p "${SSH_PORT}" -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=accept-new \
+  local ident=()
+  if [[ -n "${HAB_SSH_IDENTITY:-}" && -f "${HAB_SSH_IDENTITY}" ]]; then
+    ident=(-i "${HAB_SSH_IDENTITY}" -o IdentitiesOnly=yes)
+  fi
+  ssh -p "${SSH_PORT}" "${ident[@]}" -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=accept-new \
     "${SSH_USER}@${host}" "$@"
 }
 

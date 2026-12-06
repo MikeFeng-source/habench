@@ -199,10 +199,28 @@ public final class ExperimentPreflightChecker {
       return;
     }
     String useCase = tsbs.getUseCase() != null ? tsbs.getUseCase().trim() : "";
-    if (!"cpu-only".equalsIgnoreCase(useCase)) {
-      failures.add("[TSBS] Java TSBS driver currently supports use-case cpu-only only");
+    boolean shig = "shig".equalsIgnoreCase(useCase);
+    if (!shig && !"cpu-only".equalsIgnoreCase(useCase)) {
+      failures.add("[TSBS] Java TSBS driver supports use-case cpu-only and shig only");
     }
-    if (tsbs.isRunQueries()) {
+    if (shig) {
+      try {
+        TsbsTarget target = TsbsTarget.parse(tsbs.getTarget());
+        if (target == TsbsTarget.POSTGRESQL) {
+          failures.add("[TSBS] shig use-case supports kaiwudb, TDengine, influxdb, and iotdb");
+        }
+      } catch (Exception ignored) {
+        // target parse failure already recorded above
+      }
+      if (tsbs.getColumns() != 10) {
+        failures.add("[TSBS] shig use-case requires columns=10");
+      }
+      if (tsbs.isRunQueries()) {
+        failures.add("[TSBS] shig use-case is write-oriented; set runQueries=false "
+            + "(cpu-only query families do not apply to cnc/electmeter/tighten)");
+      }
+    }
+    if (tsbs.isRunQueries() && !shig) {
       String qt = tsbs.getQueryType() != null ? tsbs.getQueryType().trim() : "";
       String qf = tsbs.getQueryFile() != null ? tsbs.getQueryFile().trim() : "";
       if (qt.isEmpty() && qf.isEmpty()) {

@@ -5,11 +5,44 @@ Outputs under generated/compare/a8-ha-1h/
 """
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "generated" / "compare" / "a8-ha-1h"
 REMOTE = "/data/fyx/habenchmark"
+
+
+def _load_lab_env_file() -> None:
+    """Best-effort load config/lab.env into os.environ (no overwrite of existing)."""
+    for candidate in (
+        os.environ.get("LAB_ENV_FILE", "").strip(),
+        str(ROOT / "config" / "lab.env"),
+        str(ROOT / ".env.lab"),
+    ):
+        if not candidate:
+            continue
+        path = Path(candidate)
+        if not path.is_file():
+            continue
+        for line in path.read_text(encoding="utf-8").splitlines():
+            s = line.strip()
+            if not s or s.startswith("#") or "=" not in s:
+                continue
+            k, v = s.split("=", 1)
+            k = k.strip()
+            v = v.strip().strip("'").strip('"')
+            if k and k not in os.environ:
+                os.environ[k] = v
+        break
+
+
+def _ob_password_yaml() -> str:
+    _load_lab_env_file()
+    pw = (os.environ.get("HAB_OB_PASSWORD") or os.environ.get("OB_PASS") or "").strip()
+    if not pw:
+        return '""'
+    return '"' + pw.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 # 1h load window; ~every 15m kill → ≥2 inject rounds
 LOAD = 3600
@@ -307,27 +340,31 @@ IOTDB_CONN = """    - name: db-n1
       role: standby
       failover: on-error"""
 
-OB_CONN = """    - name: db-n1
+def ob_conn_block() -> str:
+    """OceanBase JDBC block; password from config/lab.env (HAB_OB_PASSWORD)."""
+    pw = _ob_password_yaml()
+    return f"""    - name: db-n1
       url: jdbc:mysql://10.110.105.75:2881/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&rewriteBatchedStatements=true&useUnicode=true&characterEncoding=utf-8&connectTimeout=2000&socketTimeout=120000
       driver: com.mysql.cj.jdbc.Driver
       user: root@sys
-      password: WUcSTSzwKapJv2GaGxZZ
+      password: {pw}
       role: primary
       failover: on-error
     - name: db-n2
       url: jdbc:mysql://10.110.105.76:2881/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&rewriteBatchedStatements=true&useUnicode=true&characterEncoding=utf-8&connectTimeout=2000&socketTimeout=120000
       driver: com.mysql.cj.jdbc.Driver
       user: root@sys
-      password: WUcSTSzwKapJv2GaGxZZ
+      password: {pw}
       role: replica
       failover: on-error
     - name: db-n3
       url: jdbc:mysql://10.110.105.77:2881/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&rewriteBatchedStatements=true&useUnicode=true&characterEncoding=utf-8&connectTimeout=2000&socketTimeout=120000
       driver: com.mysql.cj.jdbc.Driver
       user: root@sys
-      password: WUcSTSzwKapJv2GaGxZZ
+      password: {pw}
       role: replica
       failover: on-error"""
+
 
 TIDB_CONN = """    - name: db-n1
       url: jdbc:mysql://10.110.105.75:4000/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&rewriteBatchedStatements=true&tcpKeepAlive=true&connectTimeout=2000&socketTimeout=120000
@@ -448,7 +485,7 @@ def main() -> None:
             "sysbench-oceanbase-ha-1h-q500",
             props="props.oceanbase.local",
             strategy="round-robin",
-            connections=OB_CONN,
+            connections=ob_conn_block(),
             process="observer",
             port=2881,
             script="oceanbase",

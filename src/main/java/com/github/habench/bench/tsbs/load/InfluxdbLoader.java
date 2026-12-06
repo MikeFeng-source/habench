@@ -16,6 +16,7 @@
 
 package com.github.habench.bench.tsbs.load;
 
+import com.github.habench.bench.tsbs.ShigSchema;
 import com.github.habench.bench.tsbs.TsbsAccounting;
 import com.github.habench.bench.tsbs.TsbsFormat;
 import com.github.habench.bench.tsbs.TsbsRuntime;
@@ -106,7 +107,9 @@ public final class InfluxdbLoader implements TsbsLoader {
           if (tags == null) {
             tags = "('host_0','','','','','','','','','')";
           }
-          pendingLines.add(toLineProtocol(parsed.getSqlPayload(), tags, cfg.getColumns()));
+          pendingLines.add(toLineProtocol(
+              parsed.getSqlPayload(), tags, cfg.getColumns(),
+              ShigSchema.tableForDevice(parsed.getDevice())));
           metricsLoaded.addAndGet(Math.max(0, parsed.getFieldCount() - 1));
           long rows = rowsLoaded.incrementAndGet();
           if (pendingLines.size() >= batchSize) {
@@ -244,6 +247,11 @@ public final class InfluxdbLoader implements TsbsLoader {
    * Insert: {@code (tsMs,m1,...,mN,'hostname')}; tags: {@code ('h','region',...)}.
    */
   public static String toLineProtocol(String insertPayload, String tagTuple, int columns) {
+    return toLineProtocol(insertPayload, tagTuple, columns, "cpu");
+  }
+
+  public static String toLineProtocol(String insertPayload, String tagTuple, int columns,
+      String measurement) {
     String payload = insertPayload.trim();
     if (payload.startsWith("(") && payload.endsWith(")")) {
       payload = payload.substring(1, payload.length() - 1);
@@ -259,7 +267,9 @@ public final class InfluxdbLoader implements TsbsLoader {
       throw new IllegalArgumentException("insert payload missing metrics: " + insertPayload);
     }
     List<String> tagVals = splitCsv(stripParens(tagTuple));
-    StringBuilder lp = new StringBuilder(TABLE);
+    String[] shigCols = ShigSchema.columns(measurement);
+    String table = shigCols != null ? measurement : TABLE;
+    StringBuilder lp = new StringBuilder(table);
     for (int i = 0; i < TAG_KEYS.length && i < tagVals.size(); i++) {
       String v = unquote(tagVals.get(i));
       if (v == null || v.isEmpty()) {
@@ -268,7 +278,7 @@ public final class InfluxdbLoader implements TsbsLoader {
       lp.append(',').append(escapeTag(TAG_KEYS[i])).append('=').append(escapeTag(v));
     }
     lp.append(' ');
-    String[] metricNames = metricNames(columns);
+    String[] metricNames = shigCols != null ? shigCols : metricNames(columns);
     int metricCount = Math.min(metricNames.length, metricEnd - 1);
     for (int i = 0; i < metricCount; i++) {
       if (i > 0) {

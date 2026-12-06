@@ -83,8 +83,36 @@ DBS = {
 }
 
 
+def _load_lab_env_file() -> None:
+    for candidate in (
+        os.environ.get("LAB_ENV_FILE", "").strip(),
+        str(ROOT / "config" / "lab.env"),
+        str(ROOT / ".env.lab"),
+    ):
+        if not candidate:
+            continue
+        path = Path(candidate)
+        if not path.is_file():
+            continue
+        for line in path.read_text(encoding="utf-8").splitlines():
+            s = line.strip()
+            if not s or s.startswith("#") or "=" not in s:
+                continue
+            k, v = s.split("=", 1)
+            k = k.strip()
+            v = v.strip().strip("'").strip('"')
+            if k and k not in os.environ:
+                os.environ[k] = v
+        break
+
+
 def _read_influx_token() -> str:
-    env = os.environ.get("INFLUX_TOKEN", "").strip()
+    _load_lab_env_file()
+    env = (
+        os.environ.get("HAB_INFLUX_TOKEN")
+        or os.environ.get("INFLUX_TOKEN")
+        or ""
+    ).strip()
     if env:
         return env
     token_file = os.environ.get(
@@ -139,16 +167,17 @@ def _yaml_str(value: str) -> str:
     return value
 
 
-def render(db: str, scenario: int, mode: str) -> str:
+def render(db: str, scenario: int, mode: str, use_case: str = "cpu-only") -> str:
     s = SCENARIOS[scenario]
     meta = DBS[db]
-    run_queries = mode == "read"
-    name = f"tsbs-{db}-scenario-{scenario}-{mode}"
+    shig = use_case == "shig"
+    run_queries = mode == "read" and not shig
+    name = f"{'shig' if shig else 'tsbs'}-{db}-scenario-{scenario}-{mode}"
     pw = _yaml_str(meta["password"])
     user = _yaml_str(meta["user"])
 
     lines: list[str] = [
-        f"# TSBS scenario {scenario} ({mode}) — {db}",
+        f"# {'重工 shig' if shig else 'TSBS'} scenario {scenario} ({mode}) — {db}",
         f"# scale={s['scale']} window={s['start']} → {s['end']}",
         f"# matrix: A7 formal (scenarios 1–2); regenerate via scripts/lab/generate_tsbs_scenarios.py",
         "experiment:",
@@ -158,7 +187,7 @@ def render(db: str, scenario: int, mode: str) -> str:
         f"    propertiesFile: {meta['properties']}",
         "    tsbs:",
         f"      target: {meta['target']}",
-        "      useCase: cpu-only",
+        f"      useCase: {use_case}",
         f"      scale: {s['scale']}",
         "      seed: 123",
         f'      timestampStart: "{s["start"]}"',
@@ -172,7 +201,7 @@ def render(db: str, scenario: int, mode: str) -> str:
         "      batchSize: 1000",
         "      reportingPeriodSec: 10",
         "      doCreateDb: true",
-        "      dbName: benchmark",
+        f"      dbName: {'db_shig' if shig else 'benchmark'}",
         f"      user: {user}",
         f"      password: {pw}",
         f"      partition: {'true' if meta['partition'] else 'false'}",
@@ -264,6 +293,12 @@ def main() -> None:
         choices=sorted(DBS),
         help="Limit to db id (repeatable); default all four",
     )
+    parser.add_argument(
+        "--use-case",
+        choices=("cpu-only", "shig"),
+        default="cpu-only",
+        help="shig writes cnc/electmeter/tighten on the four timeseries DBs",
+    )
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     scenarios = args.scenario or sorted(SCENARIOS)
@@ -271,8 +306,10 @@ def main() -> None:
     for db in dbs:
         for scenario in scenarios:
             for mode in ("write", "read"):
-                path = args.out / f"tsbs-{db}-scenario-{scenario}-{mode}.yaml"
-                path.write_text(render(db, scenario, mode), encoding="utf-8")
+                prefix = "shig" if args.use_case == "shig" else "tsbs"
+                path = args.out / f"{prefix}-{db}-scenario-{scenario}-{mode}.yaml"
+                path.write_text(
+                    render(db, scenario, mode, args.use_case), encoding="utf-8")
                 print(path)
 
 

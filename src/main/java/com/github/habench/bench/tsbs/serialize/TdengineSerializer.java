@@ -16,6 +16,7 @@
 
 package com.github.habench.bench.tsbs.serialize;
 
+import com.github.habench.bench.tsbs.ShigSchema;
 import com.github.habench.bench.tsbs.TsbsFormat;
 import com.github.habench.bench.tsbs.generate.DevopsHost;
 import com.github.habench.bench.tsbs.generate.TsbsPoint;
@@ -35,11 +36,13 @@ public final class TdengineSerializer implements TsbsSerializer {
   @Override
   public void serialize(TsbsPoint point, Writer out) throws IOException {
     DevopsHost host = point.getHost();
-    String subTable = host.getName();
+    String measurement = point.getMeasurement() == null || point.getMeasurement().isEmpty()
+        ? "cpu" : point.getMeasurement();
+    String subTable = ShigSchema.deviceId(measurement, host.getName());
     if (!knownDevices.contains(subTable)) {
       knownDevices.add(subTable);
-      out.write(TsbsFormat.CREATE_TABLE + ",cpu," + subTable + ",(");
-      quote(out, host.getName());
+      out.write(TsbsFormat.CREATE_TABLE + "," + measurement + "," + subTable + ",(");
+      quote(out, subTable);
       out.write(',');
       quote(out, host.getRegion());
       out.write(',');

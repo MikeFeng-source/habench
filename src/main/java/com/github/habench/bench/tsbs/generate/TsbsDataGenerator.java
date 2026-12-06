@@ -16,6 +16,7 @@
 
 package com.github.habench.bench.tsbs.generate;
 
+import com.github.habench.bench.tsbs.ShigSchema;
 import com.github.habench.bench.tsbs.TsbsTarget;
 import com.github.habench.bench.tsbs.serialize.KaiwudbSerializer;
 import com.github.habench.bench.tsbs.serialize.TdengineSerializer;
@@ -27,24 +28,28 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
+import java.util.function.Consumer;
 
 /** Generates TSBS data files in-process (no external Go binary). */
 public final class TsbsDataGenerator {
   private TsbsDataGenerator() {}
 
   public static void generate(TsbsConfig cfg, TsbsTarget target, File outputFile) throws Exception {
-    if (!"cpu-only".equalsIgnoreCase(cfg.getUseCase())) {
+    boolean shig = ShigSchema.isShig(cfg.getUseCase());
+    if (!shig && !"cpu-only".equalsIgnoreCase(cfg.getUseCase())) {
       throw new IllegalArgumentException(
-          "Java TSBS generator currently supports use-case cpu-only only, got: "
-              + cfg.getUseCase());
+          "Java TSBS generator supports use-case cpu-only and shig, got: " + cfg.getUseCase());
     }
-  CpuOnlySimulator sim = new CpuOnlySimulator(
-        cfg.getScale(),
-        cfg.getSeed(),
-        cfg.getTimestampStart(),
-        cfg.getTimestampEnd(),
-        cfg.getLogInterval(),
-        resolveOrderQuantity(cfg));
+    if (shig) {
+      if (cfg.getColumns() != 10) {
+        throw new IllegalArgumentException("shig use-case requires columns=10");
+      }
+      if (target == TsbsTarget.POSTGRESQL) {
+        throw new IllegalArgumentException(
+            "shig use-case supports kaiwudb, TDengine, influxdb, and iotdb");
+      }
+    }
+    final int orderQuantity = resolveOrderQuantity(cfg);
     TsbsSerializer serializer = newSerializer(target, cfg.getColumns());
     File parent = outputFile.getParentFile();
     if (parent != null) {
@@ -52,13 +57,22 @@ public final class TsbsDataGenerator {
     }
     try (BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(
         new FileOutputStream(outputFile), StandardCharsets.UTF_8))) {
-      sim.forEachPoint(point -> {
+      Consumer<TsbsPoint> emit = point -> {
         try {
           serializer.serialize(point, writer);
         } catch (Exception e) {
           throw new IllegalStateException("serialize failed: " + e.getMessage(), e);
         }
-      });
+      };
+      if (shig) {
+        new ShigSimulator(
+            cfg.getScale(), cfg.getSeed(), cfg.getTimestampStart(), cfg.getTimestampEnd(),
+            cfg.getLogInterval(), orderQuantity).forEachPoint(emit);
+      } else {
+        new CpuOnlySimulator(
+            cfg.getScale(), cfg.getSeed(), cfg.getTimestampStart(), cfg.getTimestampEnd(),
+            cfg.getLogInterval(), orderQuantity).forEachPoint(emit);
+      }
       serializer.flush(writer);
     }
   }

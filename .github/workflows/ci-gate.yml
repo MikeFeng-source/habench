@@ -44,5 +44,5 @@ jobs:
             if [ "${{ inputs.all_unit }}" = "true" ]; then ARGS+=(--all-unit); fi
             if [ "${{ inputs.with_l1_smoke }}" = "true" ]; then ARGS+=(--with-l1-smoke); fi
           fi
-          chmod +x scripts/ci-gate.sh scripts/ci/check_ha_node_env_quoting.py
+          chmod +x scripts/ci-gate.sh scripts/ci/check_ha_node_env_quoting.py scripts/ci/check_no_secrets.py
           ./scripts/ci-gate.sh "${ARGS[@]}"

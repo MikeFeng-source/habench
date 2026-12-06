@@ -18,11 +18,11 @@ SSH: `root@<host> -p 2233`
 | MySQL | `75:3306` | MySQL | `root` / `root` / db `test` |
 | TiDB | `75/76/77:4000` | MySQL | `root` / empty / db `test` |
 | KaiwuDB | `75:26267`, `76:26268`, `77:26269` | PG | `root` / empty / `defaultdb` |
-| OceanBase | `75/76/77:2881` | MySQL | `root@sys` / `WUcSTSzwKapJv2GaGxZZ` / `test` |
+| OceanBase | `75/76/77:2881` | MySQL | `root@sys` / `HAB_OB_PASSWORD`（config/lab.env） / `test` |
 | CockroachDB | `75:26367`, `76:26368`, `77:26369` | PG | `root` / empty / `defaultdb` |
 | Yugabyte | `75/76/77:5433` | PG | `yugabyte` / `yugabyte` / `yugabyte` |
 
-Env overrides for the script: `MYSQL_PASS`, `PG_PASS`, `OB_USER`, `OB_PASS`, `YB_PASS`, `SSH_PORT`.
+Env overrides: `MYSQL_PASS`, `PG_PASS`, `OB_USER`, `OB_PASS`/`HAB_OB_PASSWORD`, `YB_PASS`, `SSH_PORT`. Prefer `config/lab.env` (gitignored).
 
 ## Expected processes (per host)
 

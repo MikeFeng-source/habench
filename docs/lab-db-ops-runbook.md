@@ -77,7 +77,7 @@ SSH：`root@<host> -p 2233`（部分组件用 `fengyouxu` 跑 tiup/obd）。
 | TiDB | `root` | （空） | `test` | `com.mysql.cj.jdbc.Driver` · `jdbc:mysql://h:4000/test?...` |
 | PostgreSQL | `postgres` | `postgres`（按你们账号策略） | `postgres` | `org.postgresql.Driver` · `jdbc:postgresql://h:5432/postgres?sslmode=disable` |
 | MySQL | `root` | `root` | `test` | `com.mysql.cj.jdbc.Driver` · `jdbc:mysql://h:3306/test?...` |
-| OceanBase | `root@sys` | 见 obd `root_password`（现网 `WUcSTSzwKapJv2GaGxZZ`） | `test` | MySQL Driver · `jdbc:mysql://h:2881/test?...` |
+| OceanBase | `root@sys` | 见 obd `root_password`（本地 `config/lab.env` → `HAB_OB_PASSWORD`，勿入库） | `test` | MySQL Driver · `jdbc:mysql://h:2881/test?...` |
 | TDengine | `root` | `taosdata` | `benchmark` | `com.taosdata.jdbc.TSDBDriver` · `jdbc:TAOS-WS://h:6042/` |
 
 生成实验 YAML：
@@ -714,7 +714,9 @@ Profile：`small-4c8g` / `medium-16c32g` / `large-32c64g` / `unlimited`（默认
 | CockroachDB | `bash .../lab-start/cockroachdb-start.sh` |
 | Yugabyte | `bash .../lab-start/yugabyte-start.sh` |
 
-HA recover 脚本在检测到 `cgroup/` 后会自动 `db-reattach`；**无需为压测停其它库**。
+HA recover 脚本在检测到 `cgroup/` 后会自动 `db-reattach`。不带 `--profile` 时沿用该库上次写下的 stamp，并继续由 `limit-keeper.sh` 保持上限；只有 `--profile unlimited` 会清掉上限。
+
+正式矩阵在**开启该轮次数据库之前**会停掉同机其它库（`scripts/lab/isolate-round-db.sh`，由 `run-a-suite.sh` 默认调用）。有数字配额时，报告里的 CPU、内存以 `cpu.max` / `memory.max` 为总量。跳过独占：`--no-isolate` 或 `HAB_ISOLATE_DB=0`。
 
 ### 14.4 状态
 

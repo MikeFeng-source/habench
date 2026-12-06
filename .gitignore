@@ -25,5 +25,15 @@ src/main/ui/dist/
 /generated/logs/
 /generated/ha-node-bundle/
 
+# Local lab secrets / tokens (never commit)
+/config/lab.env
+/.env
+/.env.lab
+/generated/lab/influx-admin-token.txt
+/generated/local/
+**/influx-admin-token.txt
+src/main/resources/props.*.local
+src/main/resources/props.*.local.*
+
 # Local IDE / modernize tooling (not project CI)
 .github/modernize/

@@ -20,6 +20,7 @@
 #   SSH_USER / SSH_PORT / HAB_CGROUP_PROFILE / HAB_CGROUP_REMOTE_DIR
 #   MYSQL_* / PG_* / OB_* / YB_* / CRDB_USER (default root)
 #   MIN_DISK_GB (default 80)
+#   Secrets: config/lab.env (see config/lab.env.example)
 #
 # Exit 0 only when fail=0 (WARN does not fail unless noted).
 # IMPORTANT: run outside Cursor sandbox (host netns for 10.110.105.x).
@@ -27,6 +28,9 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 BASE_CHECK="${ROOT}/scripts/lab/check-7db-lab.sh"
+# shellcheck source=lib/lab-env.sh
+. "${ROOT}/scripts/lab/lib/lab-env.sh"
+hab_load_lab_env
 
 SSH_USER="${SSH_USER:-root}"
 SSH_PORT="${SSH_PORT:-${HAB_SSH_PORT:-2233}}"
@@ -47,7 +51,7 @@ MYSQL_PASS="${MYSQL_PASS:-root}"
 PG_USER="${PG_USER:-postgres}"
 PG_PASS="${PG_PASS:-postgres}"
 OB_USER="${OB_USER:-root@sys}"
-OB_PASS="${OB_PASS:-WUcSTSzwKapJv2GaGxZZ}"
+OB_PASS="${OB_PASS:-${HAB_OB_PASSWORD:-}}"
 YB_USER="${YB_USER:-yugabyte}"
 YB_PASS="${YB_PASS:-yugabyte}"
 CRDB_USER="${CRDB_USER:-root}"

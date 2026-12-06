@@ -32,14 +32,15 @@ public final class TsbsAccounting {
       return "cpu";
     }
     TsbsTarget target = TsbsTarget.parse(cfg.getTarget());
+    String table = ShigSchema.isShig(cfg.getUseCase()) ? "cnc" : "cpu";
     if (target == TsbsTarget.TDENGINE) {
-      return "cpu";
+      return table;
     }
     if (target == TsbsTarget.IOTDB || target == TsbsTarget.INFLUXDB) {
-      return "cpu";
+      return table;
     }
     String db = cfg.getDbName() != null && !cfg.getDbName().isEmpty() ? cfg.getDbName() : "benchmark";
-    return db + ".cpu";
+    return db + "." + table;
   }
 
   public static void recordInserts(TsbsConfig cfg, long rows) {

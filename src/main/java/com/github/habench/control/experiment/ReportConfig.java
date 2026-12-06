@@ -30,6 +30,7 @@ package com.github.habench.control.experiment;
  *     logicalDataBytes: 0    # optional; compression_ratio = logical / dir_after
  *     dataPaths: []          # override db-capabilities data_paths_hint
  *     onFailed: false        # also generate when phase is FAILED
+ *     failOnError: false     # when true, report script failure fails the experiment
  *     uiUrl: ""              # default HABENCH_UI_URL or http://127.0.0.1:8080
  *     outDir: ""             # default &lt;repo&gt;/generated/reports/&lt;experimentId&gt;
  *     script: ""             # path to generate_ha_report.py (auto-resolve if empty)
@@ -44,6 +45,7 @@ package com.github.habench.control.experiment;
  *   <li>{@code -Dhabench.report.collectHw=true} / {@code HABENCH_REPORT_COLLECT_HW=1}</li>
  *   <li>{@code -Dhabench.report.collectHostMetrics=true} /
  *       {@code HABENCH_REPORT_COLLECT_HOST_METRICS=1}</li>
+ *   <li>{@code -Dhabench.report.failOnError=true} / {@code HABENCH_REPORT_FAIL_ON_ERROR=1}</li>
  * </ul>
  */
 public class ReportConfig {
@@ -67,6 +69,11 @@ public class ReportConfig {
   private java.util.List<String> dataPaths = new java.util.ArrayList<String>();
   /** Also generate when the experiment ends in FAILED. */
   private boolean onFailed = false;
+  /**
+   * When true, a failed {@code generate_ha_report.py} run fails the experiment instead of
+   * soft-skipping. Formal matrix sets {@code HABENCH_REPORT_FAIL_ON_ERROR=1}.
+   */
+  private boolean failOnError = false;
   /** Console base URL for live TPS/SQL charts; empty = env / default localhost. */
   private String uiUrl = "";
   /** Output directory; empty = {@code <repo>/generated/reports/<experimentId>}. */
@@ -136,6 +143,14 @@ public class ReportConfig {
 
   public void setOnFailed(boolean onFailed) {
     this.onFailed = onFailed;
+  }
+
+  public boolean isFailOnError() {
+    return failOnError;
+  }
+
+  public void setFailOnError(boolean failOnError) {
+    this.failOnError = failOnError;
   }
 
   public String getUiUrl() {
@@ -249,6 +264,18 @@ public class ReportConfig {
       return parseBool(env, collectHostMetrics);
     }
     return collectHostMetrics;
+  }
+
+  public boolean isEffectivelyFailOnError() {
+    String prop = System.getProperty("habench.report.failOnError");
+    if (prop != null && !prop.trim().isEmpty()) {
+      return parseBool(prop, failOnError);
+    }
+    String env = System.getenv("HABENCH_REPORT_FAIL_ON_ERROR");
+    if (env != null && !env.trim().isEmpty()) {
+      return parseBool(env, failOnError);
+    }
+    return failOnError;
   }
 
   private static boolean parseBool(String raw, boolean fallback) {

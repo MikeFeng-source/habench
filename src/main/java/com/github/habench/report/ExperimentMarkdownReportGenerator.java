@@ -21,6 +21,7 @@ import java.io.File;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -39,7 +40,9 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 
 /**
- * Invokes {@code generate_ha_report.py} after an experiment finishes (soft-fail).
+ * Invokes {@code generate_ha_report.py} after an experiment finishes.
+ * Soft-fail by default; set {@code report.failOnError} /
+ * {@code HABENCH_REPORT_FAIL_ON_ERROR=1} to fail the experiment on report errors.
  */
 public final class ExperimentMarkdownReportGenerator {
   private static final Logger log = LogManager.getLogger(ExperimentMarkdownReportGenerator.class);
@@ -97,6 +100,10 @@ public final class ExperimentMarkdownReportGenerator {
     try {
       return Optional.ofNullable(generate(run, leanReportJson, cfg));
     } catch (Exception e) {
+      if (cfg.isEffectivelyFailOnError()) {
+        throw new IllegalStateException(
+            "report generation failed for " + run.getExperimentId() + ": " + e.getMessage(), e);
+      }
       log.warn("Auto report generation failed for {}: {}", run.getExperimentId(), e.getMessage());
       log.debug("Auto report failure detail", e);
       return Optional.empty();
@@ -121,6 +128,9 @@ public final class ExperimentMarkdownReportGenerator {
     Map<String, Object> snap = ExperimentStatePublisher.snapshot(run);
     Files.writeString(richJson.toPath(), GSON.toJson(snap) + "\n", StandardCharsets.UTF_8);
 
+    String yamlPath = run.getConfig().getSourceYamlPath();
+    bundleExperimentYaml(outDir, yamlPath);
+
     File mdOut = new File(outDir, "report.md");
     List<String> cmd = new ArrayList<String>();
     String python = cfg.getPython() != null && !cfg.getPython().trim().isEmpty()
@@ -139,7 +149,6 @@ public final class ExperimentMarkdownReportGenerator {
       cmd.add(richJson.getAbsolutePath());
     }
 
-    String yamlPath = run.getConfig().getSourceYamlPath();
     if (yamlPath != null && !yamlPath.trim().isEmpty() && new File(yamlPath).isFile()) {
       cmd.add("--experiment-yaml");
       cmd.add(new File(yamlPath).getAbsolutePath());
@@ -318,6 +327,27 @@ public final class ExperimentMarkdownReportGenerator {
     }
     File base = repoRoot != null ? repoRoot : new File(".").getAbsoluteFile();
     return new File(new File(base, "generated/reports"), run.getExperimentId());
+  }
+
+  /** Copy source YAML into the report dir as {@code experiment.yaml} for dbench packs. */
+  private static void bundleExperimentYaml(File outDir, String yamlPath) {
+    if (yamlPath == null || yamlPath.trim().isEmpty()) {
+      return;
+    }
+    File src = new File(yamlPath.trim());
+    if (!src.isFile()) {
+      return;
+    }
+    File dest = new File(outDir, "experiment.yaml");
+    try {
+      if (src.getCanonicalFile().equals(dest.getCanonicalFile())) {
+        return;
+      }
+      Files.copy(src.toPath(), dest.toPath(), StandardCopyOption.REPLACE_EXISTING);
+      log.info("Bundled experiment.yaml into {}", dest.getAbsolutePath());
+    } catch (Exception e) {
+      log.warn("Could not bundle experiment.yaml: {}", e.getMessage());
+    }
   }
 
   private static File resolveBenchmarkLog(ReportConfig cfg) {

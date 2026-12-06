@@ -16,6 +16,7 @@
 
 package com.github.habench.bench.tsbs.load;
 
+import com.github.habench.bench.tsbs.ShigSchema;
 import com.github.habench.bench.tsbs.TsbsFormat;
 import com.github.habench.bench.tsbs.TsbsLoopTimeShift;
 import com.github.habench.bench.tsbs.TsbsRuntime;
@@ -64,9 +65,9 @@ public final class KaiwudbLoader implements TsbsLoader {
     long lastReport = started;
     long lastReportRows = 0;
     int batchSize = Math.max(1, cfg.getBatchSize());
-    String metricCols = metricColumnList(cfg.getColumns());
-    String insertPrefix = "INSERT INTO " + cfg.getDbName()
-        + ".cpu (k_timestamp," + metricCols + ",hostname) VALUES ";
+    boolean shig = ShigSchema.isShig(cfg.getUseCase());
+    String cpuPrefix = "INSERT INTO " + cfg.getDbName()
+        + ".cpu (k_timestamp," + metricColumnList(cfg.getColumns()) + ",hostname) VALUES ";
 
     try (TsbsJdbcWritePool writers = new TsbsJdbcWritePool(cfg, jdbc, stop, "");
         LoadConnection session = new LoadConnection(jdbc)) {
@@ -105,17 +106,19 @@ public final class KaiwudbLoader implements TsbsLoader {
                 flushCreateBatch(cfg, session, createBatch, stop);
                 createBatch.clear();
               }
-              List<String> bucket = insertByHost.get(parsed.getDevice());
+              String bucketKey = shig
+                  ? ShigSchema.tableForDevice(parsed.getDevice()) : parsed.getDevice();
+              List<String> bucket = insertByHost.get(bucketKey);
               if (bucket == null) {
                 bucket = new ArrayList<String>();
-                insertByHost.put(parsed.getDevice(), bucket);
+                insertByHost.put(bucketKey, bucket);
               }
               bucket.add(TsbsLoopTimeShift.shiftLeadingEpochMs(
                   parsed.getSqlPayload(), timeShiftMs));
               metricsLoaded.addAndGet(Math.max(0, parsed.getFieldCount() - 1));
               long rows = rowsLoaded.incrementAndGet();
               if (rows % batchSize == 0) {
-                submitInserts(writers, insertPrefix, insertByHost);
+                submitInserts(writers, cfg, shig, cpuPrefix, insertByHost);
                 insertByHost.clear();
               }
               long now = System.currentTimeMillis();
@@ -132,7 +135,7 @@ public final class KaiwudbLoader implements TsbsLoader {
           flushCreateBatch(cfg, session, createBatch, stop);
         }
         if (!insertByHost.isEmpty() && stop.running()) {
-          submitInserts(writers, insertPrefix, insertByHost);
+          submitInserts(writers, cfg, shig, cpuPrefix, insertByHost);
         }
         schemaPassDone = true;
         loopPass++;
@@ -151,12 +154,14 @@ public final class KaiwudbLoader implements TsbsLoader {
         totalRows, elapsedSec, String.format("%.1f", rowRate), cfg.getWorkers(), cfg.isLoopData());
   }
 
-  private static void submitInserts(TsbsJdbcWritePool writers, String insertPrefix,
-      Map<String, List<String>> insertByHost) throws Exception {
-    for (List<String> values : insertByHost.values()) {
+  private static void submitInserts(TsbsJdbcWritePool writers, TsbsConfig cfg, boolean shig,
+      String cpuPrefix, Map<String, List<String>> insertByHost) throws Exception {
+    for (Map.Entry<String, List<String>> entry : insertByHost.entrySet()) {
+      List<String> values = entry.getValue();
       if (values.isEmpty()) {
         continue;
       }
+      String insertPrefix = shig ? shigInsertPrefix(cfg, entry.getKey()) : cpuPrefix;
       StringBuilder sql = new StringBuilder(insertPrefix.length() + values.size() * 64);
       sql.append(insertPrefix);
       for (int i = 0; i < values.size(); i++) {
@@ -175,6 +180,27 @@ public final class KaiwudbLoader implements TsbsLoader {
     try (LoadConnection session = new LoadConnection(jdbc);
         Statement stmt = session.connection().createStatement()) {
       execIgnoreExists(stmt, "CREATE TS DATABASE " + db + " PARTITION INTERVAL 1d");
+      if (ShigSchema.isShig(cfg.getUseCase())) {
+        for (String table : ShigSchema.TABLES) {
+          String createTable = String.format(
+              "CREATE TABLE %s.%s (k_timestamp timestamp not null, %s) "
+                  + "TAGS (hostname char(30) not null,region char(30),datacenter char(30),"
+                  + "rack char(30),os char(30),arch char(30),team char(30),service char(30),"
+                  + "service_version char(30),service_environment char(30)) "
+                  + "PRIMARY TAGS(hostname)",
+              db, table, ShigSchema.kaiwuColumnDefs(table));
+          execIgnoreExists(stmt, createTable);
+          if (cfg.isPartition()) {
+            execIgnoreExists(stmt, String.format(
+                "ALTER TABLE %s.%s PARTITION BY HASHPOINT("
+                    + "PARTITION p0 VALUES FROM (0) TO (666), "
+                    + "PARTITION p1 VALUES FROM (666) TO (1332), "
+                    + "PARTITION p2 VALUES FROM (1332) TO (2000))",
+                db, table));
+          }
+        }
+        return;
+      }
       StringBuilder colDefs = new StringBuilder();
       for (int i = 1; i <= columns / 10; i++) {
         if (i > 1) {
@@ -212,17 +238,38 @@ public final class KaiwudbLoader implements TsbsLoader {
     if (batch.isEmpty()) {
       return;
     }
-    StringBuilder sql = new StringBuilder();
-    sql.append("INSERT INTO ").append(cfg.getDbName())
-        .append(".cpu (hostname,region,datacenter,rack,os,arch,team,service,"
-            + "service_version,service_environment) VALUES ");
-    for (int i = 0; i < batch.size(); i++) {
-      if (i > 0) {
-        sql.append(',');
+    Map<String, List<TsbsLine>> byTable = new LinkedHashMap<String, List<TsbsLine>>();
+    for (TsbsLine row : batch) {
+      String table = ShigSchema.tableForDevice(row.getDevice());
+      if (ShigSchema.columns(table) == null) {
+        table = "cpu";
       }
-      sql.append(batch.get(i).getSqlPayload());
+      List<TsbsLine> rows = byTable.get(table);
+      if (rows == null) {
+        rows = new ArrayList<TsbsLine>();
+        byTable.put(table, rows);
+      }
+      rows.add(row);
     }
-    execWithReconnect(session, sql.toString(), stop);
+    for (Map.Entry<String, List<TsbsLine>> entry : byTable.entrySet()) {
+      StringBuilder sql = new StringBuilder();
+      sql.append("INSERT INTO ").append(cfg.getDbName()).append('.').append(entry.getKey())
+          .append(" (hostname,region,datacenter,rack,os,arch,team,service,"
+              + "service_version,service_environment) VALUES ");
+      List<TsbsLine> rows = entry.getValue();
+      for (int i = 0; i < rows.size(); i++) {
+        if (i > 0) {
+          sql.append(',');
+        }
+        sql.append(rows.get(i).getSqlPayload());
+      }
+      execWithReconnect(session, sql.toString(), stop);
+    }
+  }
+
+  private static String shigInsertPrefix(TsbsConfig cfg, String table) {
+    return "INSERT INTO " + cfg.getDbName() + "." + table
+        + " (k_timestamp," + ShigSchema.columnList(table) + ",hostname) VALUES ";
   }
 
   private static String metricColumnList(int columns) {

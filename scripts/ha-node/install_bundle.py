@@ -86,6 +86,7 @@ CGROUP_NAMES = (
     "db-start.sh",
     "db-reattach.sh",
     "db-status.sh",
+    "limit-keeper.sh",
     "README.md",
 )
 

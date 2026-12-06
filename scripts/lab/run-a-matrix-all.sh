@@ -19,6 +19,7 @@
 #   ./scripts/lab/run-a-matrix-all.sh --apply-cgroup --suite a1   # apply limits only (no benchmark)
 #   ./scripts/lab/run-a-matrix-all.sh --verify-cgroup --suite a1  # check limits match A1 profile
 #   ./scripts/lab/run-a-matrix-all.sh --no-cgroup             # skip cgroup (not formal)
+#   ./scripts/lab/run-a-matrix-all.sh --no-isolate            # leave other databases running
 #   ./scripts/lab/run-a-matrix-all.sh --suite a2 --formal     # lock+preflight+gates+cgroup rollback
 #
 # Pass-through to run-a-suite.sh: --no-ui --fail-fast --compare-only
@@ -32,6 +33,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 RUN_SUITE="${ROOT}/scripts/lab/run-a-suite.sh"
 INSTALL_CG="${ROOT}/scripts/cgroup/install-to-lab.sh"
+# shellcheck source=lib/lab-env.sh
+. "${ROOT}/scripts/lab/lib/lab-env.sh"
+hab_load_lab_env
 # shellcheck source=lib/bench-flow-common.sh
 . "${ROOT}/scripts/lab/lib/bench-flow-common.sh"
 export HAB_FLOW_ROOT="${ROOT}"
@@ -91,11 +95,14 @@ while [[ $# -gt 0 ]]; do
       DO_LOCK=1
       DO_ROLLBACK=1
       SUITE_EXTRA+=(--preflight --require-report-gate --require-complete)
+      # Bind Java auto-report soft-fail off for formal matrix (R3).
+      export HABENCH_REPORT_FAIL_ON_ERROR="${HABENCH_REPORT_FAIL_ON_ERROR:-1}"
       shift
       ;;
     --lab-lock) DO_LOCK=1; shift ;;
     --cgroup-rollback) DO_ROLLBACK=1; shift ;;
     --no-cgroup) NO_CGROUP=1; shift ;;
+    --no-isolate) SUITE_EXTRA+=(--no-isolate); shift ;;
     --install-cgroup) INSTALL_CGROUP=1; shift ;;
     --install-only) INSTALL_CGROUP=1; INSTALL_ONLY=1; shift ;;
     --apply-cgroup) APPLY_CGROUP=1; shift ;;
@@ -111,15 +118,7 @@ stamp() { date '+%Y-%m-%d %H:%M:%S %z'; }
 log() { printf '[%s] %s\n' "$(stamp)" "$*"; }
 
 suite_profile() {
-  case "$1" in
-    a1) printf '%s' "small-4c16g" ;;
-    a2|a3|a5|a6) printf '%s' "medium-8c32g" ;;
-    a4) printf '%s' "large-16c64g" ;;
-    *)
-      echo "ERROR: unknown suite '$1'" >&2
-      return 2
-      ;;
-  esac
+  hab_suite_cgroup_profile "$1"
 }
 
 # Rollback OS caps to unlimited after a suite (flow step 9).

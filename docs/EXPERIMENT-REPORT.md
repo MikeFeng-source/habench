@@ -43,6 +43,10 @@ experiment:
 
 ## 主机资源与目录占用（`collectHostMetrics`）
 
+有数字 cgroup 配额时，报告里的 CPU、内存以该配额为总量：CPU 的 100% 是叶子 `cpu.max`（`cpu.stat` 的 `usage_usec` 增量 ÷ 配额），内存的 100% 是 `memory.max`，用量是 `memory.current`。整机 `/proc/stat` 与 `MemTotal − MemAvailable` 另记在 `host_*` 列，不拿来和档位比较。「超过上限」只在 `memory.current` 大于数字 `memory.max` 时成立。叶子由实验名或 `databaseId` 对应 `/sys/fs/cgroup/habench/<db>`。
+
+正式矩阵每个任务开跑前会停掉其它库（`scripts/lab/isolate-round-db.sh`），拉起被测库后核对 `cpu.max` / `memory.max`。数值档位会写到节点 stamp，并由 `limit-keeper.sh` 每隔几秒重写上限、把新进程拉回叶子。HA recover 不带 profile 时沿用这份 stamp，不会把上限清成 `max`。只有显式 `--profile unlimited` 才解除。
+
 **不在压测中反复 SSH。** 流程：
 
 1. `prepare()` 完成后：scp 上传 [`scripts/ha-node/host_metrics_collector.sh`](../scripts/ha-node/host_metrics_collector.sh)，远端 `nohup` 启动，并 `du` 记**初始目录**（recreateSchema drop 之后）

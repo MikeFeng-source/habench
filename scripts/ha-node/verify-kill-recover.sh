@@ -10,13 +10,19 @@
 #
 # Env (optional):
 #   SSH_USER=root SSH_PORT=2233 HAB_REMOTE_DIR=/data/fyx/habench
-#   OB_PASSWORD=...   (OceanBase root@sys password)
+#   HAB_OB_PASSWORD / OB_PASSWORD / OB_PASS  (OceanBase root@sys; prefer config/lab.env)
 #
 # Prerequisite: node.env.<db> on the target host (multi-db safe).
 #   python3 scripts/ha-node/install_bundle.py --bundle generated/ha-node-bundle --ssh-port 2233
 # Or let this script sync per-db env via --db (default).
 #
 set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+# shellcheck source=../lab/lib/lab-env.sh
+. "${REPO_ROOT}/scripts/lab/lib/lab-env.sh"
+hab_load_lab_env
 
 # Lab root@*:2233 keys live in gnome-keyring; without SSH_AUTH_SOCK, BatchMode
 # SSH fails with "Permission denied (publickey,password)".
@@ -33,13 +39,11 @@ fi
 SSH_USER="${SSH_USER:-root}"
 SSH_PORT="${SSH_PORT:-2233}"
 REMOTE_DIR="${HAB_REMOTE_DIR:-/data/fyx/habench}"
-OB_PASSWORD="${OB_PASSWORD:-WUcSTSzwKapJv2GaGxZZ}"
+OB_PASSWORD="${OB_PASSWORD:-${HAB_OB_PASSWORD:-${OB_PASS:-}}}"
 CONNECT_TIMEOUT="${CONNECT_TIMEOUT:-3}"
 SLEEP_BETWEEN_FAIL="${SLEEP_BETWEEN_FAIL:-1}"
 # Hard cap so recover never hangs the verifier (tidb systemctl used to block forever).
 SSH_CMD_TIMEOUT="${SSH_CMD_TIMEOUT:-150}"
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 BUNDLE_ROOT="${HAB_BUNDLE_ROOT:-$REPO_ROOT/generated/ha-node-bundle}"
 
 HOST_DEFAULT="10.110.105.75"

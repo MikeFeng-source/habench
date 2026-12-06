@@ -9,7 +9,9 @@
 #   host_metrics_collector.sh run-loop --out DIR --interval SEC --disk DEV   # internal
 #
 # Outputs under --out:
-#   metrics.csv   epoch_ms,cpu_util,mem_used_bytes,mem_used_pct,disk_read_bps,disk_write_bps,disk_util
+#   metrics.csv   epoch_ms,cpu_util,mem_used_bytes,mem_used_pct,disk_read_bps,disk_write_bps,disk_util,cg_mem_current,cg_mem_max,cg_mem_over,cg_cpu_util,cg_cpu_quota_cores,cg_mem_pct,host_cpu_util,host_mem_used_bytes,host_mem_used_pct
+#                 When the leaf has a numeric cpu.max / memory.max, cpu_util and mem_* use that cap as the total
+#                 (100% = quota). host_* stays the whole machine. cg_* is empty when the leaf is missing or unlimited.
 #   summary.json  bytes_before / bytes_after / disk_device / …
 #   collector.pid
 set -euo pipefail
@@ -24,6 +26,7 @@ INTERVAL_SEC=10
 DATA_PATHS=""
 EXPERIMENT_ID=""
 DISK_DEV=""
+CGROUP_DB=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -32,6 +35,7 @@ while [[ $# -gt 0 ]]; do
     --paths) DATA_PATHS="$2"; shift 2 ;;
     --experiment-id) EXPERIMENT_ID="$2"; shift 2 ;;
     --disk) DISK_DEV="$2"; shift 2 ;;
+    --cgroup-db) CGROUP_DB="$2"; shift 2 ;;
     *) echo "unknown arg: $1" >&2; exit 2 ;;
   esac
 done
@@ -68,6 +72,72 @@ read_mem() {
       printf "%.0f %.2f\n", used, pct
     }
   ' /proc/meminfo
+}
+
+cgroup_leaf() {
+  local db="$1"
+  db="$(printf '%s' "$db" | tr '[:upper:]' '[:lower:]')"
+  if [[ -z "$db" ]]; then
+    return 0
+  fi
+  printf '%s/%s' "${HAB_CGROUP_ROOT:-/sys/fs/cgroup/habench}" "$db"
+}
+
+# cgroup v2 memory for the database under test. Prints "current,max,over".
+# max and over are empty when the leaf is missing or memory.max is "max".
+read_cgroup_mem() {
+  local db="$1" leaf cur max
+  db="$(printf '%s' "$db" | tr '[:upper:]' '[:lower:]')"
+  if [[ -z "$db" ]]; then
+    printf ',,'
+    return 0
+  fi
+  leaf="$(cgroup_leaf "$db")"
+  if [[ -z "$leaf" ]]; then
+    printf ',,'
+    return 0
+  fi
+  if [[ ! -r "$leaf/memory.current" ]]; then
+    printf ',,'
+    return 0
+  fi
+  cur="$(tr -d '[:space:]' <"$leaf/memory.current")"
+  max="$(tr -d '[:space:]' <"$leaf/memory.max" 2>/dev/null || echo max)"
+  if [[ -z "$cur" || "$max" == "max" || -z "$max" ]]; then
+    printf '%s,,' "${cur:-}"
+    return 0
+  fi
+  if [[ "$cur" -gt "$max" ]]; then
+    printf '%s,%s,1' "$cur" "$max"
+  else
+    printf '%s,%s,0' "$cur" "$max"
+  fi
+}
+
+# cpu.stat snapshot: "usage_usec nr_throttled". Zeros when the leaf is missing.
+read_cgroup_cpu_snap() {
+  local leaf
+  leaf="$(cgroup_leaf "$1")"
+  if [[ -z "$leaf" || ! -r "$leaf/cpu.stat" ]]; then
+    printf '0 0'
+    return 0
+  fi
+  awk '/^usage_usec /{u=$2} /^nr_throttled /{t=$2} END{printf "%d %d\n", u+0, t+0}' "$leaf/cpu.stat"
+}
+
+# Empty when cpu.max is missing or "max". Otherwise quota cores (quota/period).
+read_cgroup_cpu_quota_cores() {
+  local leaf q p
+  leaf="$(cgroup_leaf "$1")"
+  if [[ -z "$leaf" || ! -r "$leaf/cpu.max" ]]; then
+    return 0
+  fi
+  read -r q p <"$leaf/cpu.max"
+  if [[ -z "$q" || "$q" == "max" ]]; then
+    return 0
+  fi
+  p="${p:-100000}"
+  awk -v q="$q" -v p="$p" 'BEGIN{ if (p+0<=0) exit; printf "%.4f", (q+0)/(p+0) }'
 }
 
 resolve_disk_dev() {
@@ -262,8 +332,14 @@ do_run_loop() {
   read -r prev_rd prev_wr prev_ms < <(read_diskstats "$disk_dev")
   prev_rd=${prev_rd:-0}; prev_wr=${prev_wr:-0}; prev_ms=${prev_ms:-0}
   prev_ts=$(now_ms)
+  local prev_cg_usage=0 prev_cg_throttled=0
+  if [[ -n "${CGROUP_DB}" ]]; then
+    read -r prev_cg_usage prev_cg_throttled < <(read_cgroup_cpu_snap "$CGROUP_DB")
+  fi
+  prev_cg_usage=${prev_cg_usage:-0}
+  prev_cg_throttled=${prev_cg_throttled:-0}
 
-  echo "epoch_ms,cpu_util,mem_used_bytes,mem_used_pct,disk_read_bps,disk_write_bps,disk_util" >"$CSV_FILE"
+  echo "epoch_ms,cpu_util,mem_used_bytes,mem_used_pct,disk_read_bps,disk_write_bps,disk_util,cg_mem_current,cg_mem_max,cg_mem_over,cg_cpu_util,cg_cpu_quota_cores,cg_mem_pct,host_cpu_util,host_mem_used_bytes,host_mem_used_pct" >"$CSV_FILE"
 
   while true; do
     sleep "$INTERVAL_SEC" || true
@@ -292,7 +368,42 @@ do_run_loop() {
       u=100.0*(a-b)/(s*1000.0); if(u<0)u=0; if(u>100)u=100; printf "%.2f", u
     }')
 
-    echo "${ts},${cpu_util},${used_b},${used_pct},${read_bps},${write_bps},${disk_util}" >>"$CSV_FILE"
+    local cg cg_cpu_util="" cg_cpu_quota="" cg_mem_pct=""
+    local host_cpu="$cpu_util" host_mem_b="$used_b" host_mem_pct="$used_pct"
+    cg="$(read_cgroup_mem "${CGROUP_DB}")"
+    local cg_cur cg_max cg_over
+    IFS=',' read -r cg_cur cg_max cg_over <<<"$cg"
+    if [[ -n "${CGROUP_DB}" ]]; then
+      local snap_u snap_t du
+      read -r snap_u snap_t < <(read_cgroup_cpu_snap "$CGROUP_DB")
+      snap_u=${snap_u:-0}
+      snap_t=${snap_t:-0}
+      cg_cpu_quota="$(read_cgroup_cpu_quota_cores "$CGROUP_DB")"
+      du=$((snap_u - prev_cg_usage))
+      if [[ "$du" -lt 0 ]]; then
+        du=0
+      fi
+      if [[ -n "$cg_cpu_quota" ]]; then
+        cg_cpu_util="$(awk -v du="$du" -v s="$elapsed_s" -v q="$cg_cpu_quota" 'BEGIN{
+          if (s+0 <= 0 || q+0 <= 0) exit
+          cores = (du+0) / 1000000.0 / (s+0)
+          printf "%.2f", 100.0 * cores / (q+0)
+        }')"
+        if [[ -n "$cg_cpu_util" ]]; then
+          cpu_util="$cg_cpu_util"
+        fi
+      fi
+      prev_cg_usage=$snap_u
+      prev_cg_throttled=$snap_t
+    fi
+    if [[ -n "$cg_cur" && -n "$cg_max" ]]; then
+      used_b="$cg_cur"
+      cg_mem_pct="$(awk -v c="$cg_cur" -v m="$cg_max" 'BEGIN{ if (m+0<=0) exit; printf "%.2f", 100.0*(c+0)/(m+0) }')"
+      if [[ -n "$cg_mem_pct" ]]; then
+        used_pct="$cg_mem_pct"
+      fi
+    fi
+    echo "${ts},${cpu_util},${used_b},${used_pct},${read_bps},${write_bps},${disk_util},${cg},${cg_cpu_util},${cg_cpu_quota},${cg_mem_pct},${host_cpu},${host_mem_b},${host_mem_pct}" >>"$CSV_FILE"
 
     prev_total=$total; prev_idle=$idle
     prev_rd=$rd; prev_wr=$wr; prev_ms=$ms
@@ -331,12 +442,14 @@ do_start() {
     echo "INTERVAL_SEC=$INTERVAL_SEC"
     echo "EXPERIMENT_ID=$EXPERIMENT_ID"
     echo "DISK_DEV=$disk_dev"
+    echo "CGROUP_DB=$CGROUP_DB"
     echo "STARTED_AT_MS=$started"
     # store before JSON in a sidecar file (may contain quotes)
     echo "$before" >"$OUT_DIR/bytes_before.json"
   } >"$ENV_FILE"
 
   nohup "$SELF" run-loop --out "$OUT_DIR" --interval "$INTERVAL_SEC" --disk "$disk_dev" \
+    --cgroup-db "$CGROUP_DB" \
     >>"$LOG_FILE" 2>&1 &
   echo $! >"$PID_FILE"
   echo "started pid=$(cat "$PID_FILE") out=$OUT_DIR disk=$disk_dev"

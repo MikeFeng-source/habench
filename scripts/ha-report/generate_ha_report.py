@@ -8,6 +8,7 @@ import base64
 import html
 import json
 import re
+import shutil
 import subprocess
 import sys
 import urllib.error
@@ -254,7 +255,9 @@ def tps_conclusion_metrics(
     peak = None
     if tpcc_success and num(tpcc_success.get("success_tps_avg")) > 0:
         avg = num(tpcc_success.get("success_tps_avg"))
-        peak = num(tpcc_success.get("success_tps_max")) or avg
+        # Never substitute avg for a missing peak — that produced "峰值=平均" on site.
+        peak_raw = num(tpcc_success.get("success_tps_max"))
+        peak = peak_raw if peak_raw > 0 else None
     elif tps_stats:
         avg = tps_stats.get("avg")
         peak = tps_stats.get("max")
@@ -1004,8 +1007,17 @@ def compute_tpcc_success_metrics(
         if not out.get("success_tps_avg") or float(out["success_tps_avg"]) > max(800.0, post_tps * 2.5):
             out["success_tps_avg"] = round(post_tps, 1)
             out["success_tps_source"] = "post_success_count"
-        if out.get("success_tps_max") and float(out["success_tps_max"]) > float(out["success_tps_avg"]) * 3:
-            out["success_tps_max"] = round(float(out["success_tps_avg"]) * 1.15, 1)
+        # Do not silently clamp peak to ~avg — that forged published "峰值" numbers.
+        if out.get("success_tps_max") and float(out["success_tps_max"]) > float(
+            out["success_tps_avg"]
+        ) * 3:
+            print(
+                "warn: success_tps_max "
+                f"{out['success_tps_max']} > 3× avg {out['success_tps_avg']}; "
+                "keeping raw value (no silent clamp)",
+                file=sys.stderr,
+            )
+            out["success_tps_max_outlier"] = True
     if overall_tpmc and overall_tpmc > 0:
         post_tps = float(out.get("post_success_tps_avg") or out.get("success_tps_avg") or 0)
         min_plausible_tpmc = post_tps * 60.0 * 0.25 if post_tps > 0 else 0.0
@@ -2015,14 +2027,26 @@ def collect_db_version(
         "mysql -h 127.0.0.1 -P 4000 -uroot --connect-timeout=3 -N -e 'SELECT VERSION()' 2>/dev/null | head -n 1",
         "tidb-server -V 2>/dev/null | head -n 3",
     ]
-    cmds_ob = [
-        # Lab OB password; empty-password root@sys often fails.
-        "mysql -h 127.0.0.1 -P 2881 -uroot@sys -pWUcSTSzwKapJv2GaGxZZ --connect-timeout=3 -N "
-        "-e 'SELECT VERSION()' 2>/dev/null | head -n 1",
-        "mysql -h 127.0.0.1 -P 2881 -uroot@sys --connect-timeout=3 -N "
-        "-e 'SELECT VERSION()' 2>/dev/null | head -n 1",
-        "obd cluster display my_ob_cluster 2>/dev/null | head -n 30",
-    ]
+    import os
+    import shlex
+
+    # Password from local config/lab.env (HAB_OB_PASSWORD / OB_PASS) — never hardcode.
+    ob_pw = (os.environ.get("HAB_OB_PASSWORD") or os.environ.get("OB_PASS") or "").strip()
+    cmds_ob: List[str] = []
+    if ob_pw:
+        cmds_ob.append(
+            "MYSQL_PWD="
+            + shlex.quote(ob_pw)
+            + " mysql -h 127.0.0.1 -P 2881 -uroot@sys --connect-timeout=3 -N "
+            "-e 'SELECT VERSION()' 2>/dev/null | head -n 1"
+        )
+    cmds_ob.extend(
+        [
+            "mysql -h 127.0.0.1 -P 2881 -uroot@sys --connect-timeout=3 -N "
+            "-e 'SELECT VERSION()' 2>/dev/null | head -n 1",
+            "obd cluster display my_ob_cluster 2>/dev/null | head -n 30",
+        ]
+    )
     cmds_mysql = [
         "mysql -h 127.0.0.1 -P 3306 -uroot -proot --connect-timeout=3 -N -e 'SELECT VERSION()' 2>/dev/null | head -n 1",
         "mysql -h 127.0.0.1 -P 3306 -uroot --connect-timeout=3 -N -e 'SELECT VERSION()' 2>/dev/null | head -n 1",
@@ -2064,18 +2088,119 @@ def collect_db_version(
     return "—"
 
 
+# Relative tolerance for tps_stats ↔ series extrema (matches dbench check-public 7c).
+TPS_STATS_REL_TOL = 0.005
+
+
+def series_positive_extrema(
+    series: List[Tuple[float, float]],
+) -> Optional[Dict[str, float]]:
+    """min/max/avg over positive samples; n is total series length (same as stats writer)."""
+    if not series:
+        return None
+    vals = [float(v) for _, v in series if v is not None and float(v) > 0]
+    if not vals:
+        return None
+    return {
+        "min": float(min(vals)),
+        "max": float(max(vals)),
+        "avg": float(sum(vals) / len(vals)),
+        "n": float(len(series)),
+    }
+
+
+def assert_stats_match_series(
+    stats: Optional[Dict[str, float]],
+    series: List[Tuple[float, float]],
+    *,
+    label: str = "tps",
+    rel_tol: float = TPS_STATS_REL_TOL,
+) -> None:
+    """Fail hard when summary extrema disagree with the authoritative series."""
+    if not series or not stats:
+        return
+    expected = series_positive_extrema(series)
+    if expected is None:
+        return
+    for key in ("min", "max", "avg"):
+        if stats.get(key) is None:
+            raise SystemExit(
+                f"[report-integrity] {label}.{key} missing while series has "
+                f"{len(series)} point(s)"
+            )
+        got = float(stats[key])
+        exp = float(expected[key])
+        denom = max(abs(exp), 1e-9)
+        if abs(got - exp) / denom > rel_tol:
+            raise SystemExit(
+                f"[report-integrity] {label}.{key}={got} mismatches series "
+                f"{key}={exp} (rel_tol={rel_tol})"
+            )
+
+
+def load_honest_tps_stats_dict(saved: dict) -> Optional[Dict[str, float]]:
+    """Accept a saved stats object only when avg/min/max are all present (no avg fill-in)."""
+    if not isinstance(saved, dict) or saved.get("avg") is None:
+        return None
+    if saved.get("max") is None or saved.get("min") is None:
+        print(
+            "warn: refusing tps_stats with missing min/max (will not fill from avg)",
+            file=sys.stderr,
+        )
+        return None
+    return {
+        "avg": float(saved["avg"]),
+        "max": float(saved["max"]),
+        "min": float(saved["min"]),
+        "n": float(saved["n"]) if saved.get("n") is not None else 0.0,
+    }
+
+
+def copy_experiment_yaml_into_report(
+    report_dir: Path, yaml_path: str
+) -> Optional[Path]:
+    """Bundle the experiment YAML next to report.md so dbench packs keep parameters."""
+    if not yaml_path or not str(yaml_path).strip():
+        return None
+    src = Path(yaml_path).expanduser()
+    try:
+        src = src.resolve()
+    except OSError:
+        return None
+    if not src.is_file():
+        return None
+    dest = report_dir / "experiment.yaml"
+    try:
+        report_dir.mkdir(parents=True, exist_ok=True)
+        if dest.resolve() != src:
+            shutil.copy2(src, dest)
+        return dest
+    except OSError as e:
+        print(f"warn: could not copy experiment.yaml into report: {e}", file=sys.stderr)
+        return None
+
+
 def _tps_stats_and_markers(
     exp: dict, series: List[Tuple[float, float]]
 ) -> Tuple[Optional[Dict[str, float]], List[Tuple[float, float]], List[Tuple[float, str]]]:
     if not series:
         return None, [], []
-    vals = [v for _, v in series if v > 0]
-    stats = {
-        "min": min(vals) if vals else 0.0,
-        "max": max(vals) if vals else 0.0,
-        "avg": (sum(vals) / len(vals)) if vals else 0.0,
-        "n": float(len(series)),
-    }
+    extrema = series_positive_extrema(series)
+    stats = (
+        {
+            "min": extrema["min"],
+            "max": extrema["max"],
+            "avg": extrema["avg"],
+            "n": extrema["n"],
+        }
+        if extrema
+        else {
+            "min": 0.0,
+            "max": 0.0,
+            "avg": 0.0,
+            "n": float(len(series)),
+        }
+    )
     markers: List[Tuple[float, str]] = []
     for m in exp.get("markers") or []:
         kind = str(m.get("kind") or "")
@@ -2679,6 +2804,27 @@ def load_host_metrics_dir(report_dir: Path) -> List[Dict[str, Any]]:
             "disk_read_bps": [],
             "disk_write_bps": [],
             "disk_util": [],
+            "cg_mem_current": [],
+            "cg_mem_max": [],
+            "cg_mem_over": [],
+            "cg_cpu_util": [],
+            "cg_cpu_quota_cores": [],
+            "cg_mem_pct": [],
+            "host_cpu_util": [],
+            "host_mem_used_bytes": [],
+            "host_mem_used_pct": [],
+        }
+        # Empty cells stay missing so an old CSV is not turned into zeros.
+        cg_keys = {
+            "cg_mem_current",
+            "cg_mem_max",
+            "cg_mem_over",
+            "cg_cpu_util",
+            "cg_cpu_quota_cores",
+            "cg_mem_pct",
+            "host_cpu_util",
+            "host_mem_used_bytes",
+            "host_mem_used_pct",
         }
         if csv_path.is_file():
             try:
@@ -2694,8 +2840,11 @@ def load_host_metrics_dir(report_dir: Path) -> List[Dict[str, Any]]:
                         if ts <= 0:
                             continue
                         for key in series:
+                            raw = row.get(key)
+                            if key in cg_keys and (raw is None or str(raw).strip() == ""):
+                                continue
                             try:
-                                series[key].append((ts, float(row.get(key) or 0)))
+                                series[key].append((ts, float(raw or 0)))
                             except ValueError:
                                 pass
             except OSError as e:
@@ -2995,8 +3144,17 @@ def plot_host_metrics_charts(
         plt.close(fig)
         rels[filename.replace(".png", "").replace("host_", "")] = filename
 
-    _draw("host_cpu.png", "CPU %util", "cpu_util")
-    _draw("host_mem.png", "Memory %used", "mem_used_pct")
+    has_cg_cpu = any((h.get("series") or {}).get("cg_cpu_util") for h in hosts)
+    has_cg_mem_pct = any((h.get("series") or {}).get("cg_mem_pct") for h in hosts)
+    if has_cg_cpu:
+        _draw("host_cpu.png", "CPU % of cgroup quota", "cg_cpu_util")
+    else:
+        _draw("host_cpu.png", "CPU %util", "cpu_util")
+    if has_cg_mem_pct:
+        _draw("host_mem.png", "Memory % of cgroup limit", "cg_mem_pct")
+    else:
+        _draw("host_mem.png", "Host memory %used", "mem_used_pct")
+    _draw("host_cgroup_mem.png", "cgroup memory bytes", "cg_mem_current", "cg_mem_max", "limit")
     # disk: read + write bps — Y-axis auto-scaled to KB/s, MB/s, or GB/s
     fig, ax = plt.subplots(figsize=(11, 3.8), dpi=120)
     any_pts = False
@@ -3061,6 +3219,8 @@ def plot_host_metrics_charts(
         mapped["mem"] = "host_mem.png"
     if (report_dir / "host_disk_io.png").is_file():
         mapped["disk_io"] = "host_disk_io.png"
+    if (report_dir / "host_cgroup_mem.png").is_file():
+        mapped["cgroup_mem"] = "host_cgroup_mem.png"
     return mapped
 
 
@@ -3069,6 +3229,18 @@ def series_avg_max(pts: List[Tuple[float, float]]) -> Tuple[str, str]:
         return "—", "—"
     ys = [v for _, v in pts]
     return f"{sum(ys) / len(ys):.1f}", f"{max(ys):.1f}"
+
+
+def format_cpu_quota(pts: List[Tuple[float, float]]) -> str:
+    """cpu.max as a core count. Empty series means no numeric quota."""
+    if not pts:
+        return "不限制"
+    v = float(pts[-1][1])
+    if v <= 0:
+        return "不限制"
+    if abs(v - round(v)) < 0.05:
+        return f"{int(round(v))} 核"
+    return f"{v:.2f} 核"
 
 
 def trim_tps_edge_zeros(
@@ -3608,14 +3780,22 @@ def build_report(
         if hcharts.get("mem"):
             lines.append(f"![Memory](./{hcharts['mem']})")
             lines.append("")
+        if hcharts.get("cgroup_mem"):
+            lines.append(f"![Cgroup memory](./{hcharts['cgroup_mem']})")
+            lines.append("")
         if hcharts.get("disk_io"):
             lines.append(f"![Disk IO](./{hcharts['disk_io']})")
             lines.append("")
+        has_limit = any(
+            (h.get("series") or {}).get("cg_cpu_util")
+            or (h.get("series") or {}).get("cg_mem_pct")
+            for h in host_list
+        )
+        has_cg = any((h.get("series") or {}).get("cg_mem_current") for h in host_list)
+        has_host_split = any((h.get("series") or {}).get("host_cpu_util") for h in host_list)
         rows = []
         for h in host_list:
             ser = h.get("series") or {}
-            cpu_avg, cpu_max = series_avg_max(ser.get("cpu_util") or [])
-            mem_avg, mem_max = series_avg_max(ser.get("mem_used_pct") or [])
 
             def _rate_cell(key: str) -> str:
                 pts = ser.get(key) or []
@@ -3627,21 +3807,96 @@ def build_report(
                     f"peak {_human_bytes(max(ys))}/s"
                 )
 
-            rows.append(
-                [
+            if has_limit:
+                cpu_pts = ser.get("cg_cpu_util") or []
+                if not cpu_pts:
+                    cpu_pts = ser.get("host_cpu_util") or ser.get("cpu_util") or []
+                cpu_avg, cpu_max = series_avg_max(cpu_pts)
+                mem_pts = ser.get("cg_mem_pct") or []
+                if not mem_pts:
+                    mem_pts = ser.get("host_mem_used_pct") or ser.get("mem_used_pct") or []
+                mem_avg, mem_max = series_avg_max(mem_pts)
+                row = [
+                    str(h.get("host") or "—"),
+                    f"{cpu_avg} / {cpu_max}",
+                    format_cpu_quota(ser.get("cg_cpu_quota_cores") or []),
+                    f"{mem_avg} / {mem_max}",
+                ]
+                cur = ser.get("cg_mem_current") or []
+                cap = ser.get("cg_mem_max") or []
+                over = ser.get("cg_mem_over") or []
+                if cur:
+                    cavg = sum(v for _, v in cur) / len(cur)
+                    cpeak = max(v for _, v in cur)
+                    row.append(f"{_human_bytes(cavg)} / {_human_bytes(cpeak)}")
+                else:
+                    row.append("—")
+                row.append(_human_bytes(max(v for _, v in cap)) if cap else "不限制")
+                over_n = sum(1 for _, v in over if v >= 1)
+                row.append(f"{over_n} 个采样超过上限" if over_n else "未超过")
+                if has_host_split:
+                    hcpu_avg, hcpu_max = series_avg_max(ser.get("host_cpu_util") or [])
+                    hmem_avg, hmem_max = series_avg_max(ser.get("host_mem_used_pct") or [])
+                    row.extend([f"{hcpu_avg} / {hcpu_max}", f"{hmem_avg} / {hmem_max}"])
+            else:
+                cpu_avg, cpu_max = series_avg_max(ser.get("cpu_util") or [])
+                mem_avg, mem_max = series_avg_max(ser.get("mem_used_pct") or [])
+                row = [
                     str(h.get("host") or "—"),
                     f"{cpu_avg} / {cpu_max}",
                     f"{mem_avg} / {mem_max}",
-                    _rate_cell("disk_read_bps"),
-                    _rate_cell("disk_write_bps"),
                 ]
+                if has_cg:
+                    cur = ser.get("cg_mem_current") or []
+                    cap = ser.get("cg_mem_max") or []
+                    over = ser.get("cg_mem_over") or []
+                    if not cur and not cap:
+                        row.extend(["—", "—", "—"])
+                    else:
+                        if cur:
+                            cavg = sum(v for _, v in cur) / len(cur)
+                            cpeak = max(v for _, v in cur)
+                            row.append(f"{_human_bytes(cavg)} / {_human_bytes(cpeak)}")
+                        else:
+                            row.append("—")
+                        row.append(_human_bytes(max(v for _, v in cap)) if cap else "不限制")
+                        over_n = sum(1 for _, v in over if v >= 1)
+                        row.append(f"{over_n} 个采样超过上限" if over_n else "未超过")
+            row.extend([_rate_cell("disk_read_bps"), _rate_cell("disk_write_bps")])
+            rows.append(row)
+        if has_limit:
+            headers = [
+                "主机",
+                "CPU avg/max %",
+                "CPU 配额",
+                "内存 avg/max %",
+                "内存用量 avg/max",
+                "内存上限",
+                "相对上限",
+            ]
+            if has_host_split:
+                headers.extend(["整机 CPU avg/max %", "整机内存 avg/max %"])
+        else:
+            headers = ["主机", "CPU avg/max %", "整机内存 avg/max %"]
+            if has_cg:
+                headers.extend(["cgroup 内存 avg/max", "cgroup 上限", "相对上限"])
+        headers.extend(["磁盘读", "磁盘写"])
+        lines.append(md_table(headers, rows))
+        if has_limit:
+            lines.append("")
+            lines.append(
+                "CPU 的 100% 是该节点 cgroup `cpu.max`（配额打满）。"
+                "内存的 100% 是 `memory.max`，用量是本轮数据库叶子的 `memory.current`"
+                "（含该组页缓存）。只有 `memory.current` 大于数字上限才记为超过。"
+                "整机列仍是 `/proc/stat` 与 `/proc/meminfo`，不作为这两项目的总量。"
             )
-        lines.append(
-            md_table(
-                ["主机", "CPU avg/max %", "内存 avg/max %", "磁盘读", "磁盘写"],
-                rows,
+        elif has_cg:
+            lines.append("")
+            lines.append(
+                "整机内存是 `/proc/meminfo`（含操作系统）。"
+                "cgroup 列是本轮数据库叶子 `memory.current` / `memory.max`；"
+                "只有 `memory.current` 大于数字上限时才记为超过。"
             )
-        )
         lines.append("")
     else:
         lines.append("无主机资源时序（未开启 `collectHostMetrics` 或取回失败）。")
@@ -4597,7 +4852,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         benchmark_log=bench_log,
         sidecar_series=tps_sidecar or None,
     )
-    # Offline rewrite: prefer explicit tps_stats.json / prior evidence when live series missing.
+    # Offline rewrite: series is authoritative; never fill missing min/max from avg.
+    if sidecar_dir and (not tps_stats or tps_stats.get("avg") is None):
+        sidecar_xy = load_sidecar_xy_series(sidecar_dir / "tps_series.json")
+        if sidecar_xy:
+            tps_stats, series, _m = _tps_stats_and_markers(exp, sidecar_xy)
+            if not markers:
+                markers = _m
     if sidecar_dir and (not tps_stats or tps_stats.get("avg") is None):
         saved = None
         stats_path = sidecar_dir / "tps_stats.json"
@@ -4606,24 +4867,23 @@ def main(argv: Optional[List[str]] = None) -> int:
                 saved = json.loads(stats_path.read_text(encoding="utf-8"))
             except (OSError, json.JSONDecodeError):
                 saved = None
-        if isinstance(saved, dict) and saved.get("avg") is not None:
-            tps_stats = {
-                "avg": float(saved["avg"]),
-                "max": float(saved["max"]) if saved.get("max") is not None else float(saved["avg"]),
-                "min": float(saved["min"]) if saved.get("min") is not None else float(saved["avg"]),
-                "n": int(saved.get("n") or 1),
-            }
+        honest = load_honest_tps_stats_dict(saved) if saved else None
+        if honest is not None:
+            tps_stats = honest
     if sidecar_dir and (not tps_stats or tps_stats.get("avg") is None):
         try:
             prev = json.loads((sidecar_dir / "evidence.json").read_text(encoding="utf-8"))
             perf = prev.get("performance") or {}
-            if perf.get("tps_avg") is not None:
-                tps_stats = {
-                    "avg": float(perf["tps_avg"]),
-                    "max": float(perf["tps_max"] if perf.get("tps_max") is not None else perf["tps_avg"]),
-                    "min": float(perf["tps_min"] if perf.get("tps_min") is not None else perf["tps_avg"]),
-                    "n": 1,
+            honest = load_honest_tps_stats_dict(
+                {
+                    "avg": perf.get("tps_avg"),
+                    "max": perf.get("tps_max"),
+                    "min": perf.get("tps_min"),
+                    "n": perf.get("tps_n") or perf.get("n"),
                 }
+            )
+            if honest is not None:
+                tps_stats = honest
         except (OSError, json.JSONDecodeError, TypeError, ValueError):
             pass
     nopm_stats, nopm_series = fetch_nopm_series(
@@ -4852,6 +5112,10 @@ def main(argv: Optional[List[str]] = None) -> int:
             elif p.name == "sql_latency.png":
                 sql_chart_rels["latency"] = p.name
 
+    # Series is the source of truth for window throughput summaries.
+    assert_stats_match_series(tps_stats, series, label="tps")
+    assert_stats_match_series(nopm_stats, nopm_series, label="nopm")
+
     host_metrics = load_host_metrics_dir(report_dir)
     datadir_size = enrich_datadir_size(
         load_datadir_size(report_dir),
@@ -4901,6 +5165,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     out.write_text(md, encoding="utf-8")
     print(str(out.resolve()))
 
+    yaml_src = args.experiment_yaml or str(exp.get("source_yaml_path") or "")
+    bundled_yaml = copy_experiment_yaml_into_report(report_dir, yaml_src)
+    if bundled_yaml is not None:
+        print(str(bundled_yaml.resolve()))
+
     repo_root = None
     for cand in [Path.cwd(), *Path(__file__).resolve().parents]:
         if (cand / "pom.xml").is_file():
@@ -4915,9 +5184,11 @@ def main(argv: Optional[List[str]] = None) -> int:
             tpcc_success=tpcc_success or None,
             sql_bundle=sql_bundle,
             statements=statements,
-            experiment_yaml=args.experiment_yaml or str(exp.get("source_yaml_path") or ""),
+            experiment_yaml=yaml_src,
             repo_root=repo_root,
         )
+        if bundled_yaml is not None:
+            evidence["experiment_yaml_bundled"] = "experiment.yaml"
         write_evidence_file(report_dir / "evidence.json", evidence)
         print(str((report_dir / "evidence.json").resolve()))
         client_doc = meta.get("_client") or {}

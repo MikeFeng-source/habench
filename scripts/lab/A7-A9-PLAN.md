@@ -53,11 +53,12 @@
 
 ### 参数建议
 
-- `useCase: cpu-only`，`workers` 与 scenarios README 对齐（当前生成器约 10）
-- `runQueries: false`（write）/ `true`（read）
+- `useCase: cpu-only`（正式 A7）；重工写入另用 `python3 scripts/lab/generate_tsbs_scenarios.py --use-case shig`（`runQueries` 强制 false）
+- `workers` 与 scenarios README 对齐（当前生成器约 10）
+- `runQueries: false`（write）/ `true`（read；仅 cpu-only）
 - `chaos.enabled: false`
 - 写路径：`snapshot` + 对账（`accountingHa` / TSBS 自动 insert-HA）建议 **默认开**，便于与 A8 口径衔接
-- cgroup：建议 `medium-8c32g`（与 A2/A5 同档）
+- cgroup：`medium-8c32g`（与 A2/A5 同档）。`run-a-suite.sh` 在 `HAB_CGROUP_PROFILE` 未设置时写入该档，覆盖 A7 与 a7s34
 
 ### 产物（已落地）
 

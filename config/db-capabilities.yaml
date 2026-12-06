@@ -41,10 +41,12 @@ scene_rules:
   heavy_industry:
     requires_models: [timeseries]
     formal_matrix: true
-    note: "落地场景为 shig（山东重工 kwjdbc-svt plan.jmx）"
-  # kwjdbc-svt industry JMeter scenes (driver.type == scene id)
+    note: "KaiwuDB 可跑 JMeter plan.jmx；KaiwuDB/TDengine/InfluxDB/IoTDB 用 tsbs.useCase=shig（cnc、electmeter、tighten）"
+  # kwjdbc-svt industry JMeter scenes (driver.type == scene id);
+  # non-Kaiwu 重工写入走 driver.type=tsbs + tsbs.useCase=shig（不走本 scene id）
   shig:
     requires_models: [timeseries]
+    note: "JMeter plan.jmx 仅 KaiwuDB；四库写入用 tsbs.useCase=shig"
   baoguang:
     requires_models: [timeseries]
   digital_ent:
@@ -98,6 +100,7 @@ databases:
     topology: distributed
     models: [relational, timeseries]
     scenes: [sysbench, tpcc, tsbs, shig, baoguang, digital_ent, pipec, sgcc]
+    # shig JMeter plan stays Kaiwu-only; the same three series also load via tsbs.useCase=shig
     transactions:
       enabled: true
       isolation_levels: [read_committed, repeatable_read, serializable]
@@ -241,7 +244,7 @@ databases:
     display_name: TDengine
     topology: distributed
     models: [timeseries]
-    scenes: [tsbs]
+    scenes: [tsbs, shig]
     transactions:
       enabled: false
       isolation_levels: []
@@ -249,7 +252,7 @@ databases:
     tsbs_formal: true
     tsbs_impl: true
     tsbs_target: TDengine
-    notes: "纯时序；不可跑 sysbench/tpcc；可 HA"
+    notes: "纯时序；不可跑 sysbench/tpcc；可 HA。重工走 tsbs.useCase=shig，不是 JMeter plan.jmx"
     disk_compression:
       supported: true
       algorithms: [lz4, zlib]
@@ -281,7 +284,7 @@ databases:
     display_name: InfluxDB
     topology: standalone
     models: [timeseries]
-    scenes: [tsbs]
+    scenes: [tsbs, shig]
     transactions:
       enabled: false
       isolation_levels: []
@@ -289,7 +292,7 @@ databases:
     tsbs_formal: true
     tsbs_impl: true
     tsbs_target: influxdb
-    notes: "InfluxDB 3.x SQL via HTTP /api/v3/query_sql"
+    notes: "InfluxDB 3.x SQL via HTTP /api/v3/query_sql。重工走 tsbs.useCase=shig"
     disk_compression:
       supported: true
       algorithms: [snappy, gzip]
@@ -301,7 +304,7 @@ databases:
     display_name: Apache IoTDB
     topology: distributed
     models: [timeseries]
-    scenes: [tsbs]
+    scenes: [tsbs, shig]
     transactions:
       enabled: false
       isolation_levels: []
@@ -309,7 +312,7 @@ databases:
     tsbs_formal: true
     tsbs_impl: true
     tsbs_target: iotdb
-    notes: "IoTDB table-model SQL INSERT；HA 骨架待补"
+    notes: "IoTDB table-model SQL INSERT；HA 骨架待补。重工走 tsbs.useCase=shig"
     disk_compression:
       supported: true
       algorithms: [snappy, lz4, gzip]

@@ -2,6 +2,7 @@
 # habench CI gate — no live DB install required.
 #
 # Default (PR / push gate):
+#   0) Secret / credential scan (tracked tree)
 #   1) Compile
 #   2) HA / RPO / accounting / recovery unit tests
 #   3) L0 vendor YAML fixtures (OB/TiDB/KaiwuDB shapes)
@@ -84,6 +85,10 @@ fail() {
 }
 
 section "CI gate start (all_unit=${ALL_UNIT} l1=${WITH_L1} l0_only=${L0_ONLY})"
+
+section "Secret / credential scan"
+python3 scripts/ci/check_no_secrets.py --self-test
+python3 scripts/ci/check_no_secrets.py --all
 
 if [[ "${L0_ONLY}" -eq 1 ]]; then
   section "L0 vendor fixtures only"

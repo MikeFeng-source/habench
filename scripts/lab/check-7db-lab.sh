@@ -17,10 +17,16 @@
 # Env overrides:
 #   SSH_USER / SSH_PORT / TCP_TIMEOUT_SEC / SQL_TIMEOUT_SEC
 #   MYSQL_PASS / PG_PASS / OB_USER / OB_PASS / YB_PASS
+#   Secrets: copy config/lab.env.example → config/lab.env (gitignored)
 #
 # Exit 0 only when all selected checks pass.
 # IMPORTANT: run outside Cursor agent sandbox (needs host netns for 10.110.105.x).
 set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+# shellcheck source=lib/lab-env.sh
+. "${ROOT}/scripts/lab/lib/lab-env.sh"
+hab_load_lab_env
 
 SSH_USER="${SSH_USER:-root}"
 SSH_PORT="${SSH_PORT:-${HAB_SSH_PORT:-2233}}"
@@ -41,7 +47,7 @@ MYSQL_PASS="${MYSQL_PASS:-root}"
 PG_USER="${PG_USER:-postgres}"
 PG_PASS="${PG_PASS:-postgres}"
 OB_USER="${OB_USER:-root@sys}"
-OB_PASS="${OB_PASS:-WUcSTSzwKapJv2GaGxZZ}"
+OB_PASS="${OB_PASS:-${HAB_OB_PASSWORD:-}}"
 YB_USER="${YB_USER:-yugabyte}"
 YB_PASS="${YB_PASS:-yugabyte}"
 

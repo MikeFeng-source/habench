@@ -57,6 +57,8 @@ db_defaults:
   tdengine: unlimited
   cockroachdb: unlimited
   yugabyte: unlimited
+  iotdb: unlimited
+  influxdb: unlimited
 
 # Process patterns for db-reattach.sh (pgrep -x unless pattern: prefix)
 db_process_patterns:
@@ -82,3 +84,9 @@ db_process_patterns:
     - yb-master
     - yb-tserver
     - yugabyted
+  iotdb:
+    # Leading bracket so pgrep -f does not match its own argv.
+    - "pattern:[o]rg.apache.iotdb.confignode.service.ConfigNode"
+    - "pattern:[o]rg.apache.iotdb.db.service.DataNode"
+  influxdb:
+    - "pattern:[i]nfluxdb3"

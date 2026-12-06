@@ -13,7 +13,7 @@ habench 将五个行业时序场景作为一等公民 `driver.type`：
    - `kaiwudb-svt-sampler-1.2.0-SNAPSHOT.jar`
    - `kaiwudb-jdbc-2.1.0.jar`  
    缺失时执行：`third_party/kwjdbc-svt/scripts/sync-jars.sh [path-to-kwjdbc-svt/docker/mvn/jars]`
-3. **目标库**：能力表目前仅 **KaiwuDB**（`databaseId: kaiwudb`）。`connections[0].url` 会映射为 `-Juser.db.url`（及 baoguang 的 `db_user` / `db_name`）。
+3. **目标库**：JMeter `plan.jmx` 仅 **KaiwuDB**。TDengine、InfluxDB、IoTDB（以及 KaiwuDB）的重工写入走 TSBS `useCase: shig`，三张表 `cnc` / `electmeter` / `tighten`。生成配置：`python3 scripts/lab/generate_tsbs_scenarios.py --use-case shig`。`connections[0].url` 会映射为 `-Juser.db.url`（及 baoguang 的 `db_user` / `db_name`）。
 4. **sgcc**：必须配置 `driver.jmeter.sampleDataFile` 指向写入用 `data.csv`；HTTP 读侧 webapp 可选（`-Juser.read.webapp_*`）。
 
 ## 性能示例

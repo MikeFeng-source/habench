@@ -139,15 +139,118 @@ hab_cgroup_apply_limits() {
   fi
 }
 
+hab_cgroup_state_dir() {
+  local d="${HAB_CGROUP_STATE_DIR:-/var/lib/habench/cgroup-active}"
+  if mkdir -p "$d" 2>/dev/null && [[ -w "$d" ]]; then
+    printf '%s' "$d"
+    return 0
+  fi
+  if [[ -n "${HAB_CGROUP_STATE_DIR:-}" ]]; then
+    echo "hab_cgroup: cannot write state dir ${HAB_CGROUP_STATE_DIR}" >&2
+    return 1
+  fi
+  d="$(hab_cgroup_script_dir)/active"
+  mkdir -p "$d"
+  printf '%s' "$d"
+}
+
+hab_cgroup_stamp_file() {
+  local dir
+  dir="$(hab_cgroup_state_dir)"
+  printf '%s/%s' "$dir" "$(hab_cgroup_sanitize_db "$1")"
+}
+
+hab_cgroup_keeper_pidfile() {
+  local dir
+  dir="$(hab_cgroup_state_dir)"
+  printf '%s/%s.keeper.pid' "$dir" "$(hab_cgroup_sanitize_db "$1")"
+}
+
+hab_cgroup_write_stamp() {
+  local db="$1" f tmp
+  f="$(hab_cgroup_stamp_file "$db")"
+  tmp="${f}.tmp.$$"
+  cat >"$tmp" <<EOF
+profile=${HAB_CG_PROFILE:-}
+cpu_max=${HAB_CG_CPU_MAX:-max}
+memory_max=${HAB_CG_MEMORY_MAX:-max}
+EOF
+  mv -f "$tmp" "$f"
+}
+
+hab_cgroup_read_stamp_profile() {
+  local f
+  f="$(hab_cgroup_stamp_file "$1")" || return 0
+  [[ -f "$f" ]] || return 0
+  awk -F= '$1=="profile" { print $2; exit }' "$f"
+}
+
+hab_cgroup_clear_stamp() {
+  local f
+  f="$(hab_cgroup_stamp_file "$1")" || return 0
+  rm -f "$f"
+}
+
+hab_cgroup_keeper_stop() {
+  local db="$1" pidfile pid i
+  pidfile="$(hab_cgroup_keeper_pidfile "$db")" || return 0
+  [[ -f "$pidfile" ]] || return 0
+  pid="$(tr -d '[:space:]' <"$pidfile" 2>/dev/null || true)"
+  if [[ -n "$pid" ]]; then
+    kill "$pid" 2>/dev/null || true
+    for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+      kill -0 "$pid" 2>/dev/null || break
+      sleep 0.1
+    done
+    kill -9 "$pid" 2>/dev/null || true
+  fi
+  rm -f "$pidfile"
+}
+
+hab_cgroup_keeper_start() {
+  local db="$1" dir pidfile pid self
+  dir="$(hab_cgroup_state_dir)"
+  pidfile="${dir}/$(hab_cgroup_sanitize_db "$db").keeper.pid"
+  if [[ -f "$pidfile" ]]; then
+    pid="$(tr -d '[:space:]' <"$pidfile" 2>/dev/null || true)"
+    if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
+      return 0
+    fi
+  fi
+  self="$(hab_cgroup_script_dir)/limit-keeper.sh"
+  [[ -f "$self" ]] || return 0
+  # The child must see the same stamp directory this process just wrote.
+  nohup env HAB_CGROUP_STATE_DIR="$dir" bash "$self" "$db" >>"${dir}/$(hab_cgroup_sanitize_db "$db").keeper.log" 2>&1 &
+  echo $! >"$pidfile"
+}
+
+# Drop a previously applied cap. Only for an explicit unlimited request.
+hab_cgroup_release() {
+  local db="$1" leaf
+  hab_cgroup_keeper_stop "$db"
+  hab_cgroup_clear_stamp "$db"
+  leaf="$(hab_cgroup_leaf_path "$db")"
+  if [[ -d "$leaf" ]]; then
+    echo max >"$leaf/cpu.max" 2>/dev/null || true
+    echo max >"$leaf/memory.max" 2>/dev/null || true
+  fi
+}
+
 hab_cgroup_move_pid() {
   local db="$1"
   local pid="$2"
-  local leaf procs
+  local leaf procs keeper
   leaf="$(hab_cgroup_leaf_path "$db")"
   procs="$leaf/cgroup.procs"
   [[ -d "$leaf" ]] || return 0
   [[ "$pid" =~ ^[0-9]+$ ]] || return 0
   [[ -e "/proc/$pid" ]] || return 0
+  local pidfile=""
+  pidfile="$(hab_cgroup_keeper_pidfile "$db" 2>/dev/null || true)"
+  if [[ -n "$pidfile" && -f "$pidfile" ]]; then
+    keeper="$(tr -d '[:space:]' <"$pidfile" 2>/dev/null || true)"
+    [[ -n "$keeper" && "$pid" == "$keeper" ]] && return 0
+  fi
   echo "$pid" >>"$procs" 2>/dev/null || true
 }
 

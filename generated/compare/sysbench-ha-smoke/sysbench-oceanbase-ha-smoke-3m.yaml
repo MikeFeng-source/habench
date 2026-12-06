@@ -120,20 +120,20 @@ experiment:
       url: jdbc:mysql://10.110.105.75:2881/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&cachePrepStmts=true&prepStmtCacheSize=256&prepStmtCacheSqlLimit=2048&rewriteBatchedStatements=true&useUnicode=true&characterEncoding=utf-8&connectTimeout=2000&socketTimeout=120000
       driver: com.mysql.cj.jdbc.Driver
       user: root@sys
-      password: WUcSTSzwKapJv2GaGxZZ
+      password: ""
       role: primary
       failover: on-error
     - name: db-n2
       url: jdbc:mysql://10.110.105.76:2881/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&cachePrepStmts=true&prepStmtCacheSize=256&prepStmtCacheSqlLimit=2048&rewriteBatchedStatements=true&useUnicode=true&characterEncoding=utf-8&connectTimeout=2000&socketTimeout=120000
       driver: com.mysql.cj.jdbc.Driver
       user: root@sys
-      password: WUcSTSzwKapJv2GaGxZZ
+      password: ""
       role: replica
       failover: on-error
     - name: db-n3
       url: jdbc:mysql://10.110.105.77:2881/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&cachePrepStmts=true&prepStmtCacheSize=256&prepStmtCacheSqlLimit=2048&rewriteBatchedStatements=true&useUnicode=true&characterEncoding=utf-8&connectTimeout=2000&socketTimeout=120000
       driver: com.mysql.cj.jdbc.Driver
       user: root@sys
-      password: WUcSTSzwKapJv2GaGxZZ
+      password: ""
       role: replica
       failover: on-error

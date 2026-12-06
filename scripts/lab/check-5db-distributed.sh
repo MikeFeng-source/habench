@@ -9,9 +9,14 @@
 #   ./scripts/lab/check-5db-distributed.sh --db tidb,oceanbase
 #
 # Exit 0 only when all selected checks pass.
+# Secrets: config/lab.env (HAB_OB_PASSWORD) — see config/lab.env.example
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+# shellcheck source=lib/lab-env.sh
+. "${ROOT}/scripts/lab/lib/lab-env.sh"
+hab_load_lab_env
+
 SSH_USER="${SSH_USER:-root}"
 SSH_PORT="${SSH_PORT:-2233}"
 TCP_TIMEOUT_SEC="${TCP_TIMEOUT_SEC:-3}"
@@ -20,6 +25,8 @@ DO_TCP=1
 DO_SQL=1
 DO_SSH=1
 ONLY_DBS=""
+OB_USER="${OB_USER:-root@sys}"
+OB_PASS="${OB_PASS:-${HAB_OB_PASSWORD:-}}"
 
 HOSTS=(10.110.105.75 10.110.105.76 10.110.105.77)
 
@@ -179,7 +186,7 @@ if want_db oceanbase; then
   if [[ "${DO_SQL}" -eq 1 ]]; then
     # tenant user matches experiment YAML
     for h in "${HOSTS[@]}"; do
-      check_mysql_sql oceanbase "$h" 2881 'root@sys' 'WUcSTSzwKapJv2GaGxZZ' test || true
+      check_mysql_sql oceanbase "$h" 2881 "${OB_USER}" "${OB_PASS}" test || true
     done
   fi
   echo

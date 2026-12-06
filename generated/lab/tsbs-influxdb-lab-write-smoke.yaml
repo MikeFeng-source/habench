@@ -27,7 +27,7 @@ experiment:
       doCreateDb: true
       dbName: benchmark
       user: ""
-      password: "apiv3_WRdQFxWid7rpTw_8NpMHY67T009JlxTgu0EkQ7y7EISnEjf4FQGNXT9wepj8HWjRyBcl4M-tl44DVy85JFV2lg"
+      password: ""
       partition: false
       runQueries: false
   governor:
@@ -54,6 +54,6 @@ experiment:
     - name: influx-n1
       url: http://10.110.105.75:8181
       user: ""
-      password: "apiv3_WRdQFxWid7rpTw_8NpMHY67T009JlxTgu0EkQ7y7EISnEjf4FQGNXT9wepj8HWjRyBcl4M-tl44DVy85JFV2lg"
+      password: ""
       role: primary
       failover: on-error

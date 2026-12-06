@@ -58,11 +58,11 @@ trap 'rm -f "$payload"' EXIT
 tar -cf "$payload" \
   -C "$REPO/config" resource-profiles.yaml \
   -C "$ROOT" \
-  _common.sh resolve_profile.py setup-cgroup2.sh db-start.sh db-reattach.sh db-status.sh README.md lab-host-exec.sh 2>/dev/null \
+  _common.sh resolve_profile.py setup-cgroup2.sh db-start.sh db-reattach.sh db-status.sh limit-keeper.sh README.md lab-host-exec.sh 2>/dev/null \
   || tar -cf "$payload" \
     -C "$REPO/config" resource-profiles.yaml \
     -C "$ROOT" \
-    _common.sh resolve_profile.py setup-cgroup2.sh db-start.sh db-reattach.sh db-status.sh lab-host-exec.sh
+    _common.sh resolve_profile.py setup-cgroup2.sh db-start.sh db-reattach.sh db-status.sh limit-keeper.sh lab-host-exec.sh
 
 install_on_host() {
   local h="$1"
@@ -78,9 +78,16 @@ install_on_host() {
   if [[ "$DRY_RUN" -eq 1 ]]; then
     return 0
   fi
-  lab_ssh "${h}" "mkdir -p '${REMOTE_DIR}'" </dev/null
-  lab_ssh "${h}" "tar -xf - -C '${REMOTE_DIR}' && chmod +x '${REMOTE_DIR}'/*.sh '${REMOTE_DIR}'/resolve_profile.py" \
-    <"${payload}"
+  # The tree is root-owned. A non-root lab login (fengyouxu) installs with sudo.
+  if [[ "${SSH_USER}" == "root" ]]; then
+    lab_ssh "${h}" "mkdir -p '${REMOTE_DIR}'" </dev/null
+    lab_ssh "${h}" "tar -xf - -C '${REMOTE_DIR}' && chmod +x '${REMOTE_DIR}'/*.sh '${REMOTE_DIR}'/resolve_profile.py" \
+      <"${payload}"
+  else
+    lab_ssh "${h}" "sudo -n mkdir -p '${REMOTE_DIR}'" </dev/null
+    lab_ssh "${h}" "sudo -n tar -xf - -C '${REMOTE_DIR}' && sudo -n chmod +x '${REMOTE_DIR}'/*.sh '${REMOTE_DIR}'/resolve_profile.py" \
+      <"${payload}"
+  fi
 }
 
 for h in "${HOSTS[@]}"; do
